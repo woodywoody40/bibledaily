@@ -1,0 +1,21 @@
+{
+  "name": "bibledaily-api",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create bibledaily-db",
+    "db:migrate": "wrangler d1 execute bibledaily-db --remote --file=schema.sql",
+    "db:migrate:local": "wrangler d1 execute bibledaily-db --local --file=schema.sql",
+    "secrets": "echo 'Run: wrangler secret put LINE_CHANNEL_ID && wrangler secret put LINE_CHANNEL_SECRET && wrangler secret put JWT_SECRET'"
+  },
+  "dependencies": {
+    "hono": "^4.6.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241205.0",
+    "typescript": "^5.0.0",
+    "wrangler": "^3.93.0"
+  }
+}

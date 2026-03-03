@@ -1,0 +1,108 @@
+import { Hono } from 'hono';
+import type { Env } from './types';
+
+const teams = new Hono<{ Bindings: Env; Variables: { userId: string } }>();
+
+function genCode(): string {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+}
+
+// POST /api/teams — create a new team
+teams.post('/', async (c) => {
+    const userId = c.get('userId');
+    const { name } = await c.req.json<{ name: string }>();
+    if (!name?.trim()) return c.json({ error: 'name_required' }, 400);
+
+    // Generate unique 6-char code
+    let code = genCode();
+    for (let i = 0; i < 5; i++) {
+        const exists = await c.env.DB.prepare('SELECT id FROM teams WHERE id=?').bind(code).first();
+        if (!exists) break;
+        code = genCode();
+    }
+
+    await c.env.DB.batch([
+        c.env.DB.prepare('INSERT INTO teams (id, name, created_by) VALUES (?,?,?)').bind(code, name.trim(), userId),
+        c.env.DB.prepare('INSERT INTO team_members (team_id, user_id) VALUES (?,?)').bind(code, userId),
+    ]);
+
+    return c.json({ inviteCode: code, name: name.trim() }, 201);
+});
+
+// POST /api/teams/join — join via invite code
+teams.post('/join', async (c) => {
+    const userId = c.get('userId');
+    const { code } = await c.req.json<{ code: string }>();
+    if (!code) return c.json({ error: 'code_required' }, 400);
+
+    const team = await c.env.DB.prepare('SELECT * FROM teams WHERE id=?').bind(code.toUpperCase()).first<{ id: string; name: string }>();
+    if (!team) return c.json({ error: 'team_not_found' }, 404);
+
+    // Already member?
+    const already = await c.env.DB.prepare('SELECT 1 FROM team_members WHERE team_id=? AND user_id=?').bind(team.id, userId).first();
+    if (already) return c.json({ error: 'already_member' }, 409);
+
+    await c.env.DB.prepare('INSERT INTO team_members (team_id, user_id) VALUES (?,?)').bind(team.id, userId).run();
+    return c.json({ inviteCode: team.id, name: team.name });
+});
+
+// GET /api/teams/:id — team info + leaderboard
+teams.get('/:id', async (c) => {
+    const userId = c.get('userId');
+    const teamId = c.req.param('id');
+
+    const team = await c.env.DB.prepare('SELECT * FROM teams WHERE id=?').bind(teamId).first<{ id: string; name: string; created_by: string }>();
+    if (!team) return c.json({ error: 'not_found' }, 404);
+
+    // Check membership
+    const member = await c.env.DB.prepare('SELECT 1 FROM team_members WHERE team_id=? AND user_id=?').bind(teamId, userId).first();
+    if (!member) return c.json({ error: 'not_member' }, 403);
+
+    // Get all members + progress
+    const { results } = (await c.env.DB.prepare(`
+        SELECT
+            u.id, u.display_name, u.picture_url,
+            rp.start_date, rp.completed_days, rp.current_streak
+        FROM team_members tm
+        JOIN users u ON u.id = tm.user_id
+        LEFT JOIN reading_progress rp ON rp.user_id = tm.user_id
+        WHERE tm.team_id = ?
+        ORDER BY json_array_length(COALESCE(rp.completed_days,'[]')) DESC
+    `).bind(teamId).all()) as {
+        results: {
+            id: string; display_name: string; picture_url: string;
+            start_date: string; completed_days: string; current_streak: number;
+        }[];
+    };
+
+    const MS = 1000 * 60 * 60 * 24;
+    const members = results.map(m => {
+        const done = JSON.parse(m.completed_days ?? '[]') as number[];
+        const start = new Date(m.start_date ?? new Date().toISOString().slice(0, 10));
+        const today = new Date();
+        const elapsed = Math.max(0, Math.floor((today.getTime() - start.getTime()) / MS));
+        const currentDay = Math.min(elapsed + 1, 365);
+        return {
+            id: m.id,
+            name: m.display_name,
+            avatar: m.picture_url,
+            isMe: m.id === userId,
+            currentDay,
+            completedCount: done.length,
+            streak: m.current_streak ?? 0,
+        };
+    });
+
+    return c.json({ inviteCode: team.id, name: team.name, members });
+});
+
+// DELETE /api/teams/:id/leave — leave team
+teams.delete('/:id/leave', async (c) => {
+    const userId = c.get('userId');
+    const teamId = c.req.param('id');
+    await c.env.DB.prepare('DELETE FROM team_members WHERE team_id=? AND user_id=?').bind(teamId, userId).run();
+    return c.json({ ok: true });
+});
+
+export default teams;
