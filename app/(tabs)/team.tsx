@@ -116,6 +116,19 @@ function MemberCard({ member, rank, total }: { member: TeamMember; rank: number;
         </View>
     );
 }
+// ── Activity Item ─────────────────────────────────────────────────────────────
+function ActivityCard({ activity }: { activity: any }) {
+    const timeStr = new Date(activity.time * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return (
+        <View style={styles.activityCard}>
+            <View style={styles.activityDot} />
+            <Text style={styles.activityText}>
+                <Text style={{ fontWeight: '800' }}>{activity.user}</Text> 剛讀完了第 <Text style={{ color: ACC, fontWeight: '800' }}>{activity.day}</Text> 天的進度
+            </Text>
+            <Text style={styles.activityTime}>{timeStr}</Text>
+        </View>
+    );
+}
 
 // ── Setup Flow ────────────────────────────────────────────────────────────────
 type SetupMode = 'choose' | 'create' | 'join';
@@ -269,6 +282,23 @@ function TeamDashboard() {
                 ))}
             </FadeUp>
 
+            {/* Activity Feed */}
+            {useTeamStore.getState().activities.length > 0 && (
+                <FadeUp delay={200}>
+                    <View style={styles.sectionHead}>
+                        <Text style={styles.sectionTitle}>團隊動態</Text>
+                    </View>
+                    <View style={[styles.card, lifted, { padding: 12 }]}>
+                        {useTeamStore.getState().activities.map((a, i) => (
+                            <View key={i}>
+                                <ActivityCard activity={a} />
+                                {i < useTeamStore.getState().activities.length - 1 && <View style={styles.activityDivider} />}
+                            </View>
+                        ))}
+                    </View>
+                </FadeUp>
+            )}
+
             {/* Leave */}
             <FadeUp delay={250}>
                 <TouchableOpacity onPress={() => Alert.alert('離開團隊', '確定要離開這個讀經小組嗎？', [
@@ -389,4 +419,11 @@ const styles = StyleSheet.create({
         backgroundColor: '#FEF2F2',
     },
     leaveBtnText: { color: '#DC2626', fontSize: 14, fontWeight: '700' },
+
+    // Activity
+    activityCard: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 4, gap: 10 },
+    activityDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: ACC },
+    activityText: { flex: 1, fontSize: 13, color: TEXT },
+    activityTime: { fontSize: 11, color: MUTED, fontWeight: '500' },
+    activityDivider: { height: 1, backgroundColor: '#F1F5F9', marginHorizontal: 4 },
 });

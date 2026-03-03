@@ -4,18 +4,21 @@
   "main": "index.ts",
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-community/datetimepicker": "^8.6.0",
     "chinese-bible-search": "^0.0.7",
     "expo": "~55.0.4",
     "expo-clipboard": "~55.0.8",
+    "expo-device": "~55.0.9",
     "expo-haptics": "~55.0.8",
     "expo-linear-gradient": "^55.0.8",
     "expo-linking": "~55.0.7",
+    "expo-notifications": "~55.0.10",
     "expo-router": "~55.0.3",
     "expo-secure-store": "~55.0.8",
     "expo-status-bar": "~55.0.4",

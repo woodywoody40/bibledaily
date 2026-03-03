@@ -49,6 +49,7 @@ interface BibleState {
     completeDay: (day: number) => Promise<void>;
     resetProgress: () => void;
     pullData: () => Promise<void>; // Fetch from server
+    setStartDate: (date: string) => Promise<void>;
 }
 
 export const useBibleStore = create<BibleState>()(
@@ -111,6 +112,25 @@ export const useBibleStore = create<BibleState>()(
                     get().syncCurrentDay();
                 } catch (e) {
                     console.log('No remote progress found or failed to fetch, keeping local.');
+                }
+            },
+
+            setStartDate: async (date: string) => {
+                set({ startDate: date });
+                get().syncCurrentDay();
+
+                // Sync to backend if logged in
+                const authUser = useAuthStore.getState().user;
+                if (authUser) {
+                    try {
+                        await syncProgress({
+                            completedDays: get().completedDays,
+                            currentStreak: get().currentStreak,
+                            startDate: date,
+                        });
+                    } catch (e) {
+                        console.error('Failed to sync progress:', e);
+                    }
                 }
             }
         }),

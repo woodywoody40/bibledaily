@@ -1,0 +1,14 @@
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+java.io.UncheckedIOException: Could not move temporary workspace (C:\Users\吳東謙\Desktop\projects\bibledaliy\android\.gradle\8.10.2\dependencies-accessors\490262987ad5d1bcfd21d6176ef82339f41607b9-085b908a-84ba-4f1e-bcf1-1d93e28cc081) to immutable location (C:\Users\吳東謙\Desktop\projects\bibledaliy\android\.gradle\8.10.2\dependencies-accessors\490262987ad5d1bcfd21d6176ef82339f41607b9)
+> Could not move temporary workspace (C:\Users\吳東謙\Desktop\projects\bibledaliy\android\.gradle\8.10.2\dependencies-accessors\490262987ad5d1bcfd21d6176ef82339f41607b9-085b908a-84ba-4f1e-bcf1-1d93e28cc081) to immutable location (C:\Users\吳東謙\Desktop\projects\bibledaliy\android\.gradle\8.10.2\dependencies-accessors\490262987ad5d1bcfd21d6176ef82339f41607b9)
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 11s

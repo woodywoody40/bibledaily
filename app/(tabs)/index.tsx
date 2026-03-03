@@ -8,6 +8,8 @@ import { useRouter } from 'expo-router';
 import Svg, { Path, Circle, Defs, LinearGradient as SvgGrad, Stop } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useBibleStore } from '../../src/store/useBibleStore';
+import { useAuthStore } from '../../src/services/auth';
+import { GOLDEN_VERSES } from '../../src/constants/goldenVerses';
 import { ACC, ACCL, ACCM, CARD, TEXT, MUTED, SHD, GRAD, GRAD_LOC, GRAD_START, GRAD_END } from '../../src/constants/theme';
 
 const { width } = Dimensions.get('window');
@@ -77,6 +79,7 @@ function FadeUp({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
 export default function DashboardScreen() {
     const router = useRouter();
     const { currentStreak, completedDays, currentDay } = useBibleStore();
+    const { user, login, loading } = useAuthStore();
     const done = completedDays.length;
     const pct = ((done / 365) * 100).toFixed(1);
 
@@ -97,12 +100,45 @@ export default function DashboardScreen() {
                         </View>
                     </FadeUp>
 
+                    {/* 登入 Banner */}
+                    {!user ? (
+                        <FadeUp delay={40}>
+                            <TouchableOpacity
+                                style={styles.loginBanner}
+                                onPress={login}
+                                activeOpacity={0.85}
+                                disabled={loading}
+                            >
+                                <View style={styles.loginBannerLeft}>
+                                    <Text style={styles.loginBannerTitle}>
+                                        {loading ? '登入中...' : '🔐 登入以同步進度'}
+                                    </Text>
+                                    <Text style={styles.loginBannerSub}>
+                                        用 LINE 登入，讀經進度自動雲端保存
+                                    </Text>
+                                </View>
+                                <View style={styles.loginBannerArrow}>
+                                    <Text style={{ color: '#fff', fontSize: 18 }}>›</Text>
+                                </View>
+                            </TouchableOpacity>
+                        </FadeUp>
+                    ) : (
+                        <FadeUp delay={40}>
+                            <View style={styles.userGreeting}>
+                                <Text style={styles.greetingText}>👋 {user.name}</Text>
+                                <Text style={styles.greetingSync}>進度已同步</Text>
+                            </View>
+                        </FadeUp>
+                    )}
+
                     <FadeUp delay={80}>
                         <View style={[styles.card, floatStyle]}>
                             <View style={styles.streakRow}>
                                 <View style={styles.streakLeft}>
-                                    <Text style={styles.streakNum}>{currentStreak}</Text>
-                                    <Text style={styles.streakLabel}>天連續閱讀</Text>
+                                    <View style={styles.streakDisplay}>
+                                        <Text style={styles.streakNum}>{currentStreak}</Text>
+                                        <Text style={styles.streakLabel}>天連續閱讀</Text>
+                                    </View>
                                     <View style={styles.miniStats}>
                                         <View style={styles.miniStat}>
                                             <Text style={styles.miniNum}>{done}</Text>
@@ -120,6 +156,22 @@ export default function DashboardScreen() {
                                     <Text style={styles.pct}>{pct}%</Text>
                                 </View>
                             </View>
+                        </View>
+                    </FadeUp>
+
+                    {/* 金句 */}
+                    <FadeUp delay={120}>
+                        <View style={[styles.card, floatStyle, { paddingVertical: 20 }]}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                                <View style={styles.quoteIcon}>
+                                    <Text style={{ fontSize: 18 }}>✨</Text>
+                                </View>
+                                <Text style={styles.secTitle}>每日金句</Text>
+                            </View>
+                            <Text style={styles.verseBody}>
+                                「{GOLDEN_VERSES[currentDay % GOLDEN_VERSES.length].text}」
+                            </Text>
+                            <Text style={styles.verseRef}>— {GOLDEN_VERSES[currentDay % GOLDEN_VERSES.length].ref}</Text>
                         </View>
                     </FadeUp>
 
@@ -221,4 +273,40 @@ const styles = StyleSheet.create({
     ctaSub: { color: 'rgba(255,255,255,0.65)', fontSize: 11, fontWeight: '600', marginBottom: 3 },
     ctaMain: { color: '#fff', fontSize: 20, fontWeight: '900', letterSpacing: -0.3 },
     ctaCircle: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
+
+    // Login banner
+    loginBanner: {
+        backgroundColor: ACC, borderRadius: 18,
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+        paddingHorizontal: 20, paddingVertical: 14,
+        shadowColor: ACC, shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.35, shadowRadius: 16, elevation: 10,
+    },
+    loginBannerLeft: { flex: 1, gap: 3 },
+    loginBannerTitle: { color: '#fff', fontSize: 15, fontWeight: '800' },
+    loginBannerSub: { color: 'rgba(255,255,255,0.75)', fontSize: 12, fontWeight: '500' },
+    loginBannerArrow: {
+        width: 32, height: 32, borderRadius: 16,
+        backgroundColor: 'rgba(255,255,255,0.2)',
+        alignItems: 'center', justifyContent: 'center', marginLeft: 12,
+    },
+
+    // User greeting
+    userGreeting: {
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+        backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: 16,
+        paddingHorizontal: 18, paddingVertical: 12,
+        borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)',
+    },
+    greetingText: { fontSize: 15, fontWeight: '700', color: TEXT },
+    greetingSync: { fontSize: 12, fontWeight: '600', color: ACC },
+
+    // Verse section
+    streakDisplay: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+    quoteIcon: { width: 32, height: 32, borderRadius: 10, backgroundColor: '#FFF0F3', alignItems: 'center', justifyContent: 'center' },
+    verseBody: {
+        fontSize: 15, lineHeight: 26, color: TEXT, fontWeight: '500',
+        ...(Platform.OS === 'ios' ? { fontFamily: 'Georgia' } : { fontStyle: 'italic' }),
+    },
+    verseRef: { fontSize: 12, fontWeight: '700', color: MUTED, textAlign: 'right', marginTop: 10 },
 });

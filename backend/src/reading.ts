@@ -46,10 +46,14 @@ reading.patch('/', async (c) => {
             JSON.stringify(body.completedDays ?? []),
             body.currentStreak ?? 0,
         ).run();
+        return c.json({ completedDays: body.completedDays ?? [] });
     } else {
         // Merge completed days (union — never remove days on server)
         const serverDone = JSON.parse(existing.completed_days) as number[];
         const clientDone = body.completedDays ?? [];
+
+        // Find newly completed days to log them
+        const newDays = clientDone.filter(d => !serverDone.includes(d));
         const merged = [...new Set([...serverDone, ...clientDone])].sort((a, b) => a - b);
 
         const fields: string[] = ['completed_days = ?', 'updated_at = unixepoch()'];
@@ -57,16 +61,24 @@ reading.patch('/', async (c) => {
 
         if (body.startDate) { fields.push('start_date = ?'); values.push(body.startDate); }
         if (body.currentStreak !== undefined) { fields.push('current_streak = ?'); values.push(body.currentStreak); }
-        values.push(userId);
 
-        await c.env.DB.prepare(
-            `UPDATE reading_progress SET ${fields.join(', ')} WHERE user_id = ?`
-        ).bind(...values).run();
+        const setClause = fields.join(', ');
+
+        // Use batch to update progress and insert logs
+        const statements = [
+            c.env.DB.prepare(`UPDATE reading_progress SET ${setClause} WHERE user_id = ?`).bind(...values, userId)
+        ];
+
+        for (const day of newDays) {
+            statements.push(
+                c.env.DB.prepare('INSERT INTO reading_logs (user_id, day_num) VALUES (?, ?)').bind(userId, day)
+            );
+        }
+
+        await c.env.DB.batch(statements);
 
         return c.json({ completedDays: merged });
     }
-
-    return c.json({ ok: true });
 });
 
 export default reading;

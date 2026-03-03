@@ -64,6 +64,7 @@ export interface RemoteMember {
 }
 export interface RemoteTeam {
     inviteCode: string; name: string; members: RemoteMember[];
+    activities: { user: string; day: number; time: number }[];
 }
 
 export async function createTeam(name: string): Promise<{ inviteCode: string; name: string }> {

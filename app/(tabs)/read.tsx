@@ -246,49 +246,50 @@ function CalendarView({ currentDay, completedDays, startDate, onSelectDay }: {
                                 ))}
                             </View>
 
-                            {/* Calendar grid */}
-                            <View style={S.calGrid}>
-                                {cells.map((dateNum, i) => {
-                                    if (dateNum === null) {
-                                        return <View key={`e-${i}`} style={{ width: CELL_W, height: CELL_W + 8 }} />;
-                                    }
-                                    const cellDate = new Date(viewYear, viewMonth, dateNum);
-                                    const planDay = dateToPlanDay(cellDate, startDate);
-                                    const status = getDayStatus(planDay, currentDay, completedDays);
-                                    const isToday = isSameDay(cellDate, today);
-                                    const tappable = planDay !== null && status !== 'future';
+                            {/* Calendar grid — rendered as explicit rows */}
+                            {Array.from({ length: Math.ceil(cells.length / 7) }, (_, rowIdx) => (
+                                <View key={rowIdx} style={S.calRow}>
+                                    {cells.slice(rowIdx * 7, rowIdx * 7 + 7).map((dateNum, colIdx) => {
+                                        if (dateNum === null) {
+                                            return <View key={`e-${rowIdx}-${colIdx}`} style={S.calCellEmpty} />;
+                                        }
+                                        const cellDate = new Date(viewYear, viewMonth, dateNum);
+                                        const planDay = dateToPlanDay(cellDate, startDate);
+                                        const status = getDayStatus(planDay, currentDay, completedDays);
+                                        const isToday = isSameDay(cellDate, today);
+                                        const tappable = planDay !== null && status !== 'future';
 
-                                    const Wrapper: any = tappable ? TouchableOpacity : View;
+                                        const Wrapper: any = tappable ? TouchableOpacity : View;
 
-                                    const bg =
-                                        status === 'done' ? ACC :
-                                            status === 'today' ? CARD :
-                                                status === 'missed' ? '#FFF7ED' :
-                                                    status === 'none' ? 'transparent' :
-                                                        '#F2EFF4'; // future
+                                        const bg =
+                                            status === 'done' ? ACC :
+                                                status === 'today' ? CARD :
+                                                    status === 'missed' ? '#FFF7ED' :
+                                                        status === 'none' ? '#F2EFF4' :  // before plan start → same as future
+                                                            '#F2EFF4'; // future
 
-                                    const border = isToday ? { borderWidth: 2, borderColor: ACC } : {};
+                                        const border = isToday ? { borderWidth: 2, borderColor: ACC } : {};
 
-                                    return (
-                                        <Wrapper key={`d-${dateNum}`}
-                                            onPress={tappable ? () => planDay && onSelectDay(planDay) : undefined}
-                                            activeOpacity={0.7}
-                                            style={[S.calCell, { backgroundColor: bg, width: CELL_W, height: CELL_W + 8 }, border]}
-                                        >
-                                            <Text style={[S.calCellDate,
-                                            status === 'done' ? { color: '#fff' } :
-                                                isToday ? { color: ACC, fontWeight: '900' } :
-                                                    status === 'missed' ? { color: '#B35A14' } :
-                                                        status === 'none' ? { color: 'transparent' } :
+                                        return (
+                                            <Wrapper key={`d-${dateNum}`}
+                                                onPress={tappable ? () => planDay && onSelectDay(planDay) : undefined}
+                                                activeOpacity={0.7}
+                                                style={[S.calCell, { backgroundColor: bg }, border]}
+                                            >
+                                                <Text style={[S.calCellDate,
+                                                status === 'done' ? { color: '#fff' } :
+                                                    isToday ? { color: ACC, fontWeight: '900' } :
+                                                        status === 'missed' ? { color: '#B35A14' } :
                                                             { color: '#BDB5C0' },
-                                            ]}>{dateNum}</Text>
-                                            {status === 'done' && <Check size={9} color="#fff" />}
-                                            {status === 'missed' && <View style={S.missedDot} />}
-                                            {isToday && !todayDone && <View style={S.todayDot} />}
-                                        </Wrapper>
-                                    );
-                                })}
-                            </View>
+                                                ]}>{dateNum}</Text>
+                                                {status === 'done' && <Check size={9} color="#fff" />}
+                                                {status === 'missed' && <View style={S.missedDot} />}
+                                                {isToday && !todayDone && <View style={S.todayDot} />}
+                                            </Wrapper>
+                                        );
+                                    })}
+                                </View>
+                            ))}
 
                             {/* Legend */}
                             <View style={S.legend}>
@@ -530,9 +531,10 @@ const S = StyleSheet.create({
     monthNavBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
     monthTitle: { fontSize: 15, fontWeight: '800', color: TEXT },
     weekRow: { flexDirection: 'row', gap: CELL_GAP },
-    weekHeader: { textAlign: 'center', fontSize: 10, fontWeight: '700', color: MUTED, paddingBottom: 4 },
-    calGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: CELL_GAP },
-    calCell: { borderRadius: 9, alignItems: 'center', justifyContent: 'center', gap: 2 },
+    weekHeader: { flex: 1, textAlign: 'center', fontSize: 10, fontWeight: '700', color: MUTED, paddingBottom: 4 },
+    calRow: { flexDirection: 'row', gap: CELL_GAP, marginBottom: CELL_GAP },
+    calCellEmpty: { flex: 1, height: CELL_W + 8 },
+    calCell: { flex: 1, height: CELL_W + 8, borderRadius: 9, alignItems: 'center', justifyContent: 'center', gap: 2 },
     calCellDate: { fontSize: 12, fontWeight: '700' },
     missedDot: { width: 5, height: 5, borderRadius: 2.5, backgroundColor: '#E07830' },
     todayDot: { width: 5, height: 5, borderRadius: 2.5, backgroundColor: ACC },

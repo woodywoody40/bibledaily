@@ -35,22 +35,28 @@ export const useAuthStore = create<AuthState>()(
             login: async () => {
                 set({ loading: true });
                 try {
-                    const loginUrl = getLineLoginUrl();
-                    const redirectUrl = Linking.createURL('auth'); // bibledaily://auth
+                    const redirectUrl = Linking.createURL('auth'); // App callback, e.g. exp://.../--/auth
+                    const loginUrl = `${getLineLoginUrl()}?redirect_to=${encodeURIComponent(redirectUrl)}`;
 
                     const result = await WebBrowser.openAuthSessionAsync(loginUrl, redirectUrl);
 
                     if (result.type === 'success') {
-                        const url = new URL(result.url);
-                        const token = url.searchParams.get('token');
-                        const error = url.searchParams.get('error');
+                        const parsedUrl = Linking.parse(result.url);
+                        const token = parsedUrl.queryParams?.token as string | undefined;
+                        const error = parsedUrl.queryParams?.error as string | undefined;
 
                         if (token) {
                             await setToken(token);
                             const me = await fetchMe();
                             set({ user: me, loading: false });
+                            // 登入後立即從資料庫拉進度
+                            try {
+                                const { useBibleStore } = await import('../store/useBibleStore');
+                                await useBibleStore.getState().pullData();
+                                useBibleStore.getState().syncCurrentDay();
+                            } catch (_) { }
                         } else {
-                            console.warn('LINE login error:', error);
+                            console.warn('LINE login error:', error, '| full url:', result.url);
                             set({ loading: false });
                         }
                     } else {
@@ -72,6 +78,7 @@ export const useAuthStore = create<AuthState>()(
                 try {
                     const me = await fetchMe();
                     set({ user: me });
+                    // session 有效 → pullData 由 _layout.tsx 統一在 restoreSession 之後呼叫
                 } catch {
                     // Token expired or missing — stay logged out
                     await clearToken();

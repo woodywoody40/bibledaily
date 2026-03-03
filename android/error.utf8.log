@@ -1,0 +1,50 @@
+﻿.\gradlew : 
+位於 線路:1 字元:1
++ .\gradlew assembleRelease 
+--console=plain > error.log 
+2>&1
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : 
+    NotSpecified: (:String)   
+  [], RemoteException
+    + FullyQualifiedErrorId : 
+    NativeCommandError
+ 
+FAILURE: Build failed with an 
+exception.
+
+* Where:
+Settings file 'C:\Users\吳東謙\De
+sktop\projects\bibledaliy\andr
+oid\settings.gradle' line: 21
+
+* What went wrong:
+Error resolving plugin [id: 
+'com.facebook.react.settings']
+> 
+java.io.UncheckedIOException: 
+Could not move temporary 
+workspace (C:\Users\吳東謙\Deskto
+p\projects\bibledaliy\android\
+.gradle\8.10.2\dependencies-ac
+cessors\7fcb0c0ad2c738bd0405ef
+d8c2e211751e56733e-0421ecd2-f9
+8d-4a2d-b06c-9f5309968ddd) to 
+immutable location (C:\Users\吳
+東謙\Desktop\projects\bibledaliy
+\android\.gradle\8.10.2\depend
+encies-accessors\7fcb0c0ad2c73
+8bd0405efd8c2e211751e56733e)
+
+* Try:
+> Run with --stacktrace 
+option to get the stack trace.
+> Run with --info or --debug 
+option to get more log output.
+> Run with --scan to get full 
+insights.
+> Get more help at 
+https://help.gradle.org.
+
+BUILD FAILED in 1s

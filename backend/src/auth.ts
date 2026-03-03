@@ -5,8 +5,12 @@ const auth = new Hono<{ Bindings: Env }>();
 
 // ── Step 1: Redirect user to LINE Login ────────────────────────────────────
 auth.get('/line', (c) => {
-    const state = crypto.randomUUID();
+    const redirectTo = c.req.query('redirect_to') || `${c.env.APP_SCHEME}://auth`;
     const callbackUrl = `${new URL(c.req.url).origin}/auth/line/callback`;
+
+    // Encode redirectTo inside state to retrieve it in the callback
+    const state = btoa(JSON.stringify({ r: redirectTo, s: crypto.randomUUID() }));
+
     const lineAuthUrl = new URL('https://access.line.me/oauth2/v2.1/authorize');
     lineAuthUrl.searchParams.set('response_type', 'code');
     lineAuthUrl.searchParams.set('client_id', c.env.LINE_CHANNEL_ID);
@@ -20,10 +24,20 @@ auth.get('/line', (c) => {
 auth.get('/line/callback', async (c) => {
     const code = c.req.query('code');
     const error = c.req.query('error');
+    const state = c.req.query('state');
     const callbackUrl = `${new URL(c.req.url).origin}/auth/line/callback`;
 
+    // Decode state to get original redirect app url
+    let returnUrl = `${c.env.APP_SCHEME}://auth`;
+    try {
+        if (state) {
+            const decoded = JSON.parse(atob(state));
+            if (decoded.r) returnUrl = decoded.r;
+        }
+    } catch { }
+
     if (error || !code) {
-        return c.redirect(`${c.env.APP_SCHEME}://auth?error=${error ?? 'cancelled'}`);
+        return c.redirect(`${returnUrl}?error=${error ?? 'cancelled'}`);
     }
 
     try {
@@ -86,11 +100,22 @@ auth.get('/line/callback', async (c) => {
         };
         const token = await signJWT(payload, c.env.JWT_SECRET);
 
-        // 5. Redirect back to app with token
-        return c.redirect(`${c.env.APP_SCHEME}://auth?token=${token}`);
+        let finalRedirect: string;
+        try {
+            const finalUrl = new URL(returnUrl);
+            finalUrl.searchParams.set('token', token);
+            finalRedirect = finalUrl.toString();
+        } catch {
+            // Fallback for custom schemes like exp:// that may fail `new URL` parser
+            const separator = returnUrl.includes('?') ? '&' : '?';
+            finalRedirect = `${returnUrl}${separator}token=${encodeURIComponent(token)}`;
+        }
+        return c.redirect(finalRedirect);
     } catch (err) {
-        console.error('LINE callback error:', err);
-        return c.redirect(`${c.env.APP_SCHEME}://auth?error=server_error`);
+        const errMsg = err instanceof Error ? err.message : String(err);
+        console.error('LINE callback error:', errMsg);
+        const sep = returnUrl.includes('?') ? '&' : '?';
+        return c.redirect(`${returnUrl}${sep}error=${encodeURIComponent(errMsg)}`);
     }
 });
 
@@ -108,13 +133,22 @@ export async function verifyJWT(token: string, secret: string): Promise<JWTPaylo
     const [header, body, sig] = parts;
     const expected = await hmacSHA256(`${header}.${body}`, secret);
     if (!timingSafeEqual(sig, expected)) return null;
-    const payload = JSON.parse(atob(body.replace(/-/g, '+').replace(/_/g, '/'))) as JWTPayload;
+    // Decode UTF-8 bytes from base64url (handles Chinese names etc.)
+    const base64 = body.replace(/-/g, '+').replace(/_/g, '/');
+    const binStr = atob(base64);
+    const bytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+    const payload = JSON.parse(new TextDecoder().decode(bytes)) as JWTPayload;
     if (payload.exp < Math.floor(Date.now() / 1000)) return null;
     return payload;
 }
 
 function b64url(s: string): string {
-    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+    // Must handle Unicode (e.g. Chinese display names from LINE)
+    const bytes = new TextEncoder().encode(s);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 }
 
 async function hmacSHA256(data: string, secret: string): Promise<string> {

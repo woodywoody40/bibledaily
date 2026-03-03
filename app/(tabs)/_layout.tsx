@@ -65,6 +65,18 @@ function SearchIcon({ color, filled }: { color: string; filled?: boolean }) {
     );
 }
 
+function UserIcon({ color, filled }: { color: string; filled?: boolean }) {
+    return (
+        <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
+            <Path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"
+                stroke={color} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
+            <Circle cx="12" cy="7" r="4"
+                fill={filled ? color : 'none'}
+                stroke={filled ? 'none' : color} strokeWidth={1.7} />
+        </Svg>
+    );
+}
+
 // ── Tab Icon Wrapper ──────────────────────────────────────────────────────────
 
 function TabIcon({
@@ -109,6 +121,10 @@ export default function TabLayout() {
             <Tabs.Screen
                 name="bible"
                 options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={SearchIcon} focused={focused} /> }}
+            />
+            <Tabs.Screen
+                name="profile"
+                options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={UserIcon} focused={focused} /> }}
             />
         </Tabs>
     );

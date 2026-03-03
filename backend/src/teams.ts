@@ -94,7 +94,25 @@ teams.get('/:id', async (c) => {
         };
     });
 
-    return c.json({ inviteCode: team.id, name: team.name, members });
+    // Get recent activities (last 5)
+    const { results: logs } = await c.env.DB.prepare(`
+        SELECT
+            l.day_num, l.created_at, u.display_name
+        FROM reading_logs l
+        JOIN users u ON u.id = l.user_id
+        JOIN team_members tm ON tm.user_id = l.user_id
+        WHERE tm.team_id = ?
+        ORDER BY l.created_at DESC
+        LIMIT 5
+    `).bind(teamId).all() as { results: { day_num: number; created_at: number; display_name: string }[] };
+
+    const activities = logs.map(l => ({
+        user: l.display_name,
+        day: l.day_num,
+        time: l.created_at,
+    }));
+
+    return c.json({ inviteCode: team.id, name: team.name, members, activities });
 });
 
 // DELETE /api/teams/:id/leave — leave team

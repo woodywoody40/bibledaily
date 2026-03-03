@@ -13,10 +13,17 @@ export interface TeamMember {
     streak: number;
 }
 
+export interface TeamActivity {
+    user: string;
+    day: number;
+    time: number;
+}
+
 interface TeamState {
     teamId: string | null;
     teamName: string;
     members: TeamMember[];
+    activities: TeamActivity[];
     loading: boolean;
     error: string | null;
 
@@ -32,6 +39,7 @@ export const useTeamStore = create<TeamState>()(
             teamId: null,
             teamName: '',
             members: [],
+            activities: [],
             loading: false,
             error: null,
 
@@ -72,7 +80,7 @@ export const useTeamStore = create<TeamState>()(
                 try {
                     await API.leaveTeam(id);
                 } catch (e) { } // Ignore errors when leaving
-                set({ teamId: null, teamName: '', members: [], loading: false, error: null });
+                set({ teamId: null, teamName: '', members: [], activities: [], loading: false, error: null });
             },
 
             refreshTeam: async () => {
@@ -81,10 +89,10 @@ export const useTeamStore = create<TeamState>()(
                 set({ loading: true, error: null });
                 try {
                     const res = await API.fetchTeam(id);
-                    set({ teamName: res.name, members: res.members });
+                    set({ teamName: res.name, members: res.members, activities: res.activities });
                 } catch (err: any) {
                     if (err.message === 'not_found' || err.message === 'not_member') {
-                        set({ teamId: null, teamName: '', members: [] }); // Kicked out / deleted
+                        set({ teamId: null, teamName: '', members: [], activities: [] }); // Kicked out / deleted
                     }
                     set({ error: err.message ?? '同步失敗' });
                 } finally {
