@@ -229,7 +229,7 @@ function StatsBento() {
       <div style={{ maxWidth: 1000, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20 }}>
         {stats.map((item, i) => (
           <motion.div key={item.l} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: Math.max(0, i * 0.1) }}
-            className="glass-card" style={{ padding: '40px 32px', gridColumn: item.grid === 'span 2' ? 'span 2' : 'auto', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden' }}>
+            className={`glass-card ${item.grid === 'span 2' ? 'bento-span-2' : ''}`} style={{ padding: '40px 32px', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden' }}>
             <div style={{ position: 'absolute', top: -30, right: -20, opacity: 0.03, transform: 'scale(3)' }}><item.icon size={100} /></div>
             <item.icon size={24} color="var(--primary)" style={{ marginBottom: 24 }} />
             <div style={{ fontFamily: 'var(--serif)', fontSize: 56, fontWeight: 900, color: 'var(--text-main)', lineHeight: 1, marginBottom: 12 }}>

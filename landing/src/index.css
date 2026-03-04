@@ -80,6 +80,12 @@ body {
   background-clip: text;
 }
 
+@media (min-width: 768px) {
+  .bento-span-2 {
+    grid-column: span 2;
+  }
+}
+
 /* Base keyframes for background orbs */
 @keyframes swoosh {
 
