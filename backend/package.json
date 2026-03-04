@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "predev": "cd ../landing && npm install && npm run build",
     "dev": "wrangler dev",
+    "predeploy": "cd ../landing && npm install && npm run build",
     "deploy": "wrangler deploy",
     "db:create": "wrangler d1 create bibledaily-db",
     "db:migrate": "wrangler d1 execute bibledaily-db --remote --file=schema.sql",

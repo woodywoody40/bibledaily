@@ -1,0 +1,98 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+@font-face {
+  font-family: 'Chenyuluoyan';
+  src: url('/fonts/ChenYuluoyan-2.0-Thin.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --primary: #9C7A6D;
+  --primary-light: #B8A29A;
+  --secondary: #8B9A94;
+  --accent: #7B8A9C;
+
+  --bg: #E9E4DF;
+  --text-main: #4A403C;
+  --text-muted: #8A7E78;
+
+  --glass-bg: rgba(233, 228, 223, 0.5);
+  --glass-border: rgba(255, 255, 255, 0.4);
+  --glass-blur: blur(20px);
+  --glass-shadow: 0 16px 40px rgba(156, 122, 109, 0.08);
+
+  --serif: 'Chenyuluoyan', cursive;
+  --sans: 'Noto Sans TC', sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text-main);
+  overflow-x: hidden;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(156, 122, 109, 0.4);
+  border-radius: 4px;
+}
+
+/* Selection */
+::selection {
+  background: rgba(156, 122, 109, 0.15);
+  color: var(--primary);
+}
+
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: 32px;
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, var(--primary), #FF758A);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Base keyframes for background orbs */
+@keyframes swoosh {
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  33% {
+    transform: translate(10%, -15%) scale(1.1);
+  }
+
+  66% {
+    transform: translate(-10%, 15%) scale(0.9);
+  }
+}
