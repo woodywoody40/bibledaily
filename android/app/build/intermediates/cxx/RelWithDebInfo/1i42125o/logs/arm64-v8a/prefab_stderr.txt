@@ -1,0 +1,6 @@
+'Program' ぃ琌ず场┪场㏑磅︽祘Α┪уΩ郎
+'lass-path' ぃ琌ず场┪场㏑磅︽祘Α┪уΩ郎
+'.google.prefab.cli.AppKt' ぃ琌ず场┪场㏑磅︽祘Α┪уΩ郎
+'tl' ぃ琌ず场┪场㏑磅︽祘Α┪уΩ郎
+'utput' ぃ琌ず场┪场㏑磅︽祘Α┪уΩ郎
+'"C:\\temp\\gradle\\caches\\8.13\\transforms\\03576fc970fdb9765706ec8965f85b8c\\transformed\\react-android-0.83.2-release\\prefab"' ぃ琌ず场┪场㏑磅︽祘Α┪уΩ郎

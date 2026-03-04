@@ -106,16 +106,44 @@ auth.get('/line/callback', async (c) => {
             finalUrl.searchParams.set('token', token);
             finalRedirect = finalUrl.toString();
         } catch {
-            // Fallback for custom schemes like exp:// that may fail `new URL` parser
             const separator = returnUrl.includes('?') ? '&' : '?';
             finalRedirect = `${returnUrl}${separator}token=${encodeURIComponent(token)}`;
         }
-        return c.redirect(finalRedirect);
+
+        // Return an HTML page with JavaScript redirect. 
+        // Chrome on Android blocks HTTP 302 to custom schemes, so JS redirect is required.
+        return c.html(`
+            <!DOCTYPE html>
+            <html>
+                <head><title>Authentication Successful</title></head>
+                <body style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; font-family:sans-serif;">
+                    <h2>登入成功！</h2>
+                    <p>正在返回應用程式...</p>
+                    <a href="${finalRedirect}" style="margin-top:20px; padding:10px 20px; background:#06C755; color:white; text-decoration:none; border-radius:8px;">如果沒有自動返回，請點擊這裡</a>
+                    <script>
+                        // Try redirect immediately
+                        window.location.href = "${finalRedirect}";
+                    </script>
+                </body>
+            </html>
+        `);
     } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
         console.error('LINE callback error:', errMsg);
         const sep = returnUrl.includes('?') ? '&' : '?';
-        return c.redirect(`${returnUrl}${sep}error=${encodeURIComponent(errMsg)}`);
+        const finalRedirect = `${returnUrl}${sep}error=${encodeURIComponent(errMsg)}`;
+        return c.html(`
+            <!DOCTYPE html>
+            <html>
+                <head><title>Authentication Failed</title></head>
+                <body style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; font-family:sans-serif;">
+                    <h2>登入失敗</h2>
+                    <p>${errMsg}</p>
+                    <a href="${finalRedirect}" style="margin-top:20px; padding:10px 20px; background:#DC2626; color:white; text-decoration:none; border-radius:8px;">回到應用程式</a>
+                    <script>window.location.href = "${finalRedirect}";</script>
+                </body>
+            </html>
+        `);
     }
 });
 

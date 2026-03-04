@@ -1,0 +1,8 @@
+# C/C++ build system timings
+generate_cxx_metadata
+  generate-prefab-packages
+    exec-prefab 67ms
+  generate-prefab-packages completed in 79ms
+  [gap of 10ms]
+generate_cxx_metadata completed in 112ms
+

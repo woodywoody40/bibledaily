@@ -4,7 +4,7 @@
  */
 import * as SecureStore from 'expo-secure-store';
 
-export const API_BASE = process.env.EXPO_PUBLIC_API_URL ?? 'https://bibledaily-api.YOUR_SUBDOMAIN.workers.dev';
+export const API_BASE = process.env.EXPO_PUBLIC_API_URL ?? 'https://bibledaily-api.woody40814.workers.dev';
 const TOKEN_KEY = 'bibledaily_jwt';
 
 // ── Token management ──────────────────────────────────────────────────────

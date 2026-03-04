@@ -1,0 +1,80 @@
+[
+  {
+    "level_": 0,
+    "message_": "Start JSON generation. Platform version: 24 min SDK version: arm64-v8a",
+    "file_": "C:\\Users\\吳東謙\\Desktop\\projects\\bibledaliy\\node_modules\\react-native\\ReactAndroid\\cmake-utils\\default-app-setup\\CMakeLists.txt",
+    "tag_": "release|arm64-v8a",
+    "diagnosticCode_": 0,
+    "memoizedIsInitialized": 1,
+    "unknownFields": {
+      "fields": {}
+    },
+    "memoizedSize": -1,
+    "memoizedHashCode": 0
+  },
+  {
+    "level_": 0,
+    "message_": "rebuilding JSON C:\\Users\\吳東謙\\Desktop\\projects\\bibledaliy\\android\\app\\.cxx\\RelWithDebInfo\\1i42125o\\arm64-v8a\\android_gradle_build.json due to:",
+    "file_": "C:\\Users\\吳東謙\\Desktop\\projects\\bibledaliy\\node_modules\\react-native\\ReactAndroid\\cmake-utils\\default-app-setup\\CMakeLists.txt",
+    "tag_": "release|arm64-v8a",
+    "diagnosticCode_": 0,
+    "memoizedIsInitialized": 1,
+    "unknownFields": {
+      "fields": {}
+    },
+    "memoizedSize": -1,
+    "memoizedHashCode": 0
+  },
+  {
+    "level_": 0,
+    "message_": "- no fingerprint file, will remove stale configuration folder",
+    "file_": "C:\\Users\\吳東謙\\Desktop\\projects\\bibledaliy\\node_modules\\react-native\\ReactAndroid\\cmake-utils\\default-app-setup\\CMakeLists.txt",
+    "tag_": "release|arm64-v8a",
+    "diagnosticCode_": 0,
+    "memoizedIsInitialized": 1,
+    "unknownFields": {
+      "fields": {}
+    },
+    "memoizedSize": -1,
+    "memoizedHashCode": 0
+  },
+  {
+    "level_": 0,
+    "message_": "@echo off\n\"C:\\\\Program Files\\\\Java\\\\jdk-21\\\\bin\\\\java\" ^\n  --class-path ^\n  \"C:\\\\temp\\\\gradle\\\\caches\\\\modules-2\\\\files-2.1\\\\com.google.prefab\\\\cli\\\\2.1.0\\\\aa32fec809c44fa531f01dcfb739b5b3304d3050\\\\cli-2.1.0-all.jar\" ^\n  com.google.prefab.cli.AppKt ^\n  --build-system ^\n  cmake ^\n  --platform ^\n  android ^\n  --abi ^\n  arm64-v8a ^\n  --os-version ^\n  24 ^\n  --stl ^\n  c++_shared ^\n  --ndk-version ^\n  27 ^\n  --output ^\n  \"C:\\\\Users\\\\吳東謙\\\\AppData\\\\Local\\\\Temp\\\\agp-prefab-staging873128056830991075\\\\staged-cli-output\" ^\n  \"C:\\\\temp\\\\gradle\\\\caches\\\\8.13\\\\transforms\\\\03576fc970fdb9765706ec8965f85b8c\\\\transformed\\\\react-android-0.83.2-release\\\\prefab\" ^\n  \"C:\\\\temp\\\\gradle\\\\caches\\\\8.13\\\\transforms\\\\fb9928bfeaca476f41a94538d597606c\\\\transformed\\\\hermes-android-0.14.1-release\\\\prefab\" ^\n  \"C:\\\\temp\\\\gradle\\\\caches\\\\8.13\\\\transforms\\\\b1f23f774949329b63cc174fff1692bf\\\\transformed\\\\fbjni-0.7.0\\\\prefab\"\n",
+    "file_": "C:\\Users\\吳東謙\\Desktop\\projects\\bibledaliy\\node_modules\\react-native\\ReactAndroid\\cmake-utils\\default-app-setup\\CMakeLists.txt",
+    "tag_": "release|arm64-v8a",
+    "diagnosticCode_": 0,
+    "memoizedIsInitialized": 1,
+    "unknownFields": {
+      "fields": {}
+    },
+    "memoizedSize": -1,
+    "memoizedHashCode": 0
+  },
+  {
+    "level_": 0,
+    "message_": "Received process result: 1",
+    "file_": "C:\\Users\\吳東謙\\Desktop\\projects\\bibledaliy\\node_modules\\react-native\\ReactAndroid\\cmake-utils\\default-app-setup\\CMakeLists.txt",
+    "tag_": "release|arm64-v8a",
+    "diagnosticCode_": 0,
+    "memoizedIsInitialized": 1,
+    "unknownFields": {
+      "fields": {}
+    },
+    "memoizedSize": -1,
+    "memoizedHashCode": 0
+  },
+  {
+    "level_": 0,
+    "message_": "JSON generation completed with problem. Exception: com.android.ide.common.process.ProcessException: C++ build system [prefab] failed while executing:\n    @echo off\n    \"C:\\\\Program Files\\\\Java\\\\jdk-21\\\\bin\\\\java\" ^\n      --class-path ^\n      \"C:\\\\temp\\\\gradle\\\\caches\\\\modules-2\\\\files-2.1\\\\com.google.prefab\\\\cli\\\\2.1.0\\\\aa32fec809c44fa531f01dcfb739b5b3304d3050\\\\cli-2.1.0-all.jar\" ^\n      com.google.prefab.cli.AppKt ^\n      --build-system ^\n      cmake ^\n      --platform ^\n      android ^\n      --abi ^\n      arm64-v8a ^\n      --os-version ^\n      24 ^\n      --stl ^\n      c++_shared ^\n      --ndk-version ^\n      27 ^\n      --output ^\n      \"C:\\\\Users\\\\吳東謙\\\\AppData\\\\Local\\\\Temp\\\\agp-prefab-staging873128056830991075\\\\staged-cli-output\" ^\n      \"C:\\\\temp\\\\gradle\\\\caches\\\\8.13\\\\transforms\\\\03576fc970fdb9765706ec8965f85b8c\\\\transformed\\\\react-android-0.83.2-release\\\\prefab\" ^\n      \"C:\\\\temp\\\\gradle\\\\caches\\\\8.13\\\\transforms\\\\fb9928bfeaca476f41a94538d597606c\\\\transformed\\\\hermes-android-0.14.1-release\\\\prefab\" ^\n      \"C:\\\\temp\\\\gradle\\\\caches\\\\8.13\\\\transforms\\\\b1f23f774949329b63cc174fff1692bf\\\\transformed\\\\fbjni-0.7.0\\\\prefab\"\n  from C:\\Users\\吳東謙\\Desktop\\projects\\bibledaliy\\android\\app\n\u0027Program\u0027 ���O�����Υ~���R�O�B�i���檺�{���Χ妸�ɡC\r\n\u0027lass-path\u0027 ���O�����Υ~���R�O�B�i���檺�{���Χ妸�ɡC\r\n\u0027.google.prefab.cli.AppKt\u0027 ���O�����Υ~���R�O�B�i���檺�{���Χ妸�ɡC\r\n\u0027tl\u0027 ���O�����Υ~���R�O�B�i���檺�{���Χ妸�ɡC\r\n\u0027utput\u0027 ���O�����Υ~���R�O�B�i���檺�{���Χ妸�ɡC\r\n\u0027\"C:\\\\temp\\\\gradle\\\\caches\\\\8.13\\\\transforms\\\\03576fc970fdb9765706ec8965f85b8c\\\\transformed\\\\react-android-0.83.2-release\\\\prefab\"\u0027 ���O�����Υ~���R�O�B�i���檺�{���Χ妸�ɡC\r",
+    "file_": "C:\\Users\\吳東謙\\Desktop\\projects\\bibledaliy\\node_modules\\react-native\\ReactAndroid\\cmake-utils\\default-app-setup\\CMakeLists.txt",
+    "tag_": "release|arm64-v8a",
+    "diagnosticCode_": 0,
+    "memoizedIsInitialized": 1,
+    "unknownFields": {
+      "fields": {}
+    },
+    "memoizedSize": -1,
+    "memoizedHashCode": 0
+  }
+]
