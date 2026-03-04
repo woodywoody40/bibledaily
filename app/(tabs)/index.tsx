@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useMemo } from 'react';
 import {
     View, Text, StyleSheet, ScrollView,
     TouchableOpacity, Dimensions, Platform, Animated,
@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useBibleStore } from '../../src/store/useBibleStore';
 import { useAuthStore } from '../../src/services/auth';
 import { GOLDEN_VERSES } from '../../src/constants/goldenVerses';
-import { ACC, ACCL, ACCM, CARD, TEXT, MUTED, SHD, GRAD, GRAD_LOC, GRAD_START, GRAD_END } from '../../src/constants/theme';
+import { useTheme, type ThemeColors } from '../../src/store/useThemeStore';
 
 const { width } = Dimensions.get('window');
 const CARD_W = width - 40;
@@ -18,21 +18,24 @@ const COLS = 25;
 const GAP = 3;
 const CELL = Math.floor((CARD_W - 32 - GAP * (COLS - 1)) / COLS);
 
-const floatStyle = {
-    shadowColor: SHD,
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.22,
-    shadowRadius: 44,
-    elevation: 14,
-    borderTopWidth: 0.8,
-    borderTopColor: 'rgba(255,255,255,0.95)',
-    borderLeftWidth: 0.5,
-    borderLeftColor: 'rgba(255,255,255,0.60)',
-    borderRightWidth: 0,
-    borderBottomWidth: 0,
-};
+function getFloatStyle(SHD: string) {
+    return {
+        shadowColor: SHD,
+        shadowOffset: { width: 0, height: 12 },
+        shadowOpacity: 0.22,
+        shadowRadius: 44,
+        elevation: 14,
+        borderTopWidth: 0.8,
+        borderTopColor: 'rgba(255,255,255,0.05)',
+        borderLeftWidth: 0.5,
+        borderLeftColor: 'rgba(255,255,255,0.05)',
+        borderRightWidth: 0,
+        borderBottomWidth: 0,
+    } as const;
+}
 
-function RingProgress({ value, max, size = 110 }: { value: number; max: number; size?: number }) {
+function RingProgress({ value, max, size = 110, theme }: { value: number; max: number; size?: number; theme: ThemeColors }) {
+    const { ACC, ACCM } = theme;
     const r = (size - 18) / 2;
     const circ = 2 * Math.PI * r;
     const used = Math.min(value / max, 1) * circ;
@@ -77,6 +80,11 @@ function FadeUp({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
 }
 
 export default function DashboardScreen() {
+    const theme = useTheme();
+    const { GRAD, GRAD_LOC, GRAD_START, GRAD_END, ACC, ACCL, ACCM, CARD, TEXT, MUTED, SHD, BG } = theme;
+    const styles = useMemo(() => createStyles(theme), [theme]);
+    const floatStyle = useMemo(() => getFloatStyle(SHD), [SHD]);
+
     const router = useRouter();
     const { currentStreak, completedDays, currentDay } = useBibleStore();
     const { user, login, loading } = useAuthStore();
@@ -152,7 +160,7 @@ export default function DashboardScreen() {
                                     </View>
                                 </View>
                                 <View style={styles.ringWrap}>
-                                    <RingProgress value={done} max={365} size={108} />
+                                    <RingProgress value={done} max={365} size={108} theme={theme} />
                                     <Text style={styles.pct}>{pct}%</Text>
                                 </View>
                             </View>
@@ -188,13 +196,13 @@ export default function DashboardScreen() {
                                     const isToday = d === currentDay;
                                     return (
                                         <View key={d} style={[styles.cell, {
-                                            backgroundColor: isDone ? ACC : isToday ? ACCM : '#D8C8CC',
+                                            backgroundColor: isDone ? ACC : isToday ? ACCM : '#e8e8e8',
                                         }]} />
                                     );
                                 })}
                             </View>
                             <View style={styles.legend}>
-                                {[['#D8C8CC', '未讀'], [ACCM, '今天'], [ACC, '完成']].map(([col, lbl]) => (
+                                {[['#e8e8e8', '未讀'], [ACCM, '今天'], [ACC, '完成']].map(([col, lbl]) => (
                                     <View key={lbl} style={styles.legendItem}>
                                         <View style={[styles.legendDot, { backgroundColor: col }]} />
                                         <Text style={styles.legendText}>{lbl}</Text>
@@ -229,7 +237,7 @@ export default function DashboardScreen() {
     );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (t: ThemeColors) => StyleSheet.create({
     gradient: { flex: 1 },
     safe: { flex: 1 },
     scroll: { paddingHorizontal: 20, paddingTop: 8, gap: 16 },
@@ -241,34 +249,34 @@ const styles = StyleSheet.create({
         textShadowColor: 'rgba(0,0,0,0.15)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4,
         ...(Platform.OS === 'ios' ? { fontFamily: 'Georgia' } : {}),
     },
-    dayChip: { backgroundColor: CARD, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, marginTop: 8 },
-    dayChipText: { fontSize: 13, fontWeight: '800', color: ACC },
+    dayChip: { backgroundColor: t.CARD, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, marginTop: 8 },
+    dayChipText: { fontSize: 13, fontWeight: '800', color: t.ACC },
 
-    card: { backgroundColor: CARD, borderRadius: 24, padding: 22 },
+    card: { backgroundColor: t.CARD, borderRadius: 24, padding: 22 },
 
     streakRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     streakLeft: { flex: 1, gap: 4 },
-    streakNum: { fontSize: 56, fontWeight: '900', color: TEXT, letterSpacing: -3, lineHeight: 62 },
-    streakLabel: { fontSize: 13, fontWeight: '700', color: ACC },
+    streakNum: { fontSize: 56, fontWeight: '900', color: t.TEXT, letterSpacing: -3, lineHeight: 62 },
+    streakLabel: { fontSize: 13, fontWeight: '700', color: t.ACC },
     miniStats: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 10 },
     miniStat: { gap: 1 },
-    miniNum: { fontSize: 18, fontWeight: '800', color: TEXT },
-    miniLabel: { fontSize: 10, fontWeight: '600', color: MUTED },
+    miniNum: { fontSize: 18, fontWeight: '800', color: t.TEXT },
+    miniLabel: { fontSize: 10, fontWeight: '600', color: t.MUTED },
     miniDiv: { width: 1, height: 28, backgroundColor: '#E8E0E4' },
     ringWrap: { alignItems: 'center', gap: 2 },
-    pct: { fontSize: 12, fontWeight: '800', color: ACC },
+    pct: { fontSize: 12, fontWeight: '800', color: t.ACC },
 
     secHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 },
-    secTitle: { fontSize: 15, fontWeight: '800', color: TEXT },
-    secSub: { fontSize: 12, fontWeight: '600', color: MUTED },
+    secTitle: { fontSize: 15, fontWeight: '800', color: t.TEXT },
+    secSub: { fontSize: 12, fontWeight: '600', color: t.MUTED },
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
     cell: { width: CELL, height: CELL, borderRadius: 2 },
     legend: { flexDirection: 'row', justifyContent: 'flex-end', gap: 4, marginTop: 12, alignItems: 'center' },
     legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5, marginLeft: 8 },
     legendDot: { width: 9, height: 9, borderRadius: 2 },
-    legendText: { fontSize: 10, fontWeight: '600', color: MUTED },
+    legendText: { fontSize: 10, fontWeight: '600', color: t.MUTED },
 
-    cta: { backgroundColor: ACC, borderRadius: 22, overflow: 'hidden' },
+    cta: { backgroundColor: t.ACC, borderRadius: 22, overflow: 'hidden' },
     ctaInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingVertical: 22 },
     ctaSub: { color: 'rgba(255,255,255,0.65)', fontSize: 11, fontWeight: '600', marginBottom: 3 },
     ctaMain: { color: '#fff', fontSize: 20, fontWeight: '900', letterSpacing: -0.3 },
@@ -276,10 +284,10 @@ const styles = StyleSheet.create({
 
     // Login banner
     loginBanner: {
-        backgroundColor: ACC, borderRadius: 18,
+        backgroundColor: t.ACC, borderRadius: 18,
         flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
         paddingHorizontal: 20, paddingVertical: 14,
-        shadowColor: ACC, shadowOffset: { width: 0, height: 8 },
+        shadowColor: t.ACC, shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.35, shadowRadius: 16, elevation: 10,
     },
     loginBannerLeft: { flex: 1, gap: 3 },
@@ -298,15 +306,15 @@ const styles = StyleSheet.create({
         paddingHorizontal: 18, paddingVertical: 12,
         borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)',
     },
-    greetingText: { fontSize: 15, fontWeight: '700', color: TEXT },
-    greetingSync: { fontSize: 12, fontWeight: '600', color: ACC },
+    greetingText: { fontSize: 15, fontWeight: '700', color: t.TEXT },
+    greetingSync: { fontSize: 12, fontWeight: '600', color: t.ACC },
 
     // Verse section
     streakDisplay: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-    quoteIcon: { width: 32, height: 32, borderRadius: 10, backgroundColor: '#FFF0F3', alignItems: 'center', justifyContent: 'center' },
+    quoteIcon: { width: 32, height: 32, borderRadius: 10, backgroundColor: t.ACCL, alignItems: 'center', justifyContent: 'center' },
     verseBody: {
-        fontSize: 15, lineHeight: 26, color: TEXT, fontWeight: '500',
+        fontSize: 15, lineHeight: 26, color: t.TEXT, fontWeight: '500',
         ...(Platform.OS === 'ios' ? { fontFamily: 'Georgia' } : { fontStyle: 'italic' }),
     },
-    verseRef: { fontSize: 12, fontWeight: '700', color: MUTED, textAlign: 'right', marginTop: 10 },
+    verseRef: { fontSize: 12, fontWeight: '700', color: t.MUTED, textAlign: 'right', marginTop: 10 },
 });

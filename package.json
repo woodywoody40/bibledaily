@@ -14,6 +14,7 @@
     "chinese-bible-search": "^0.0.7",
     "expo": "~55.0.4",
     "expo-clipboard": "~55.0.8",
+    "expo-constants": "^55.0.7",
     "expo-device": "~55.0.9",
     "expo-haptics": "~55.0.8",
     "expo-linear-gradient": "^55.0.8",

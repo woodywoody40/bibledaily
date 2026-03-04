@@ -96,6 +96,9 @@ export const useBibleStore = create<BibleState>()(
             },
 
             resetProgress: () => {
+                // Only clear local state. Do NOT sync to backend here,
+                // so cloud progress is preserved for the next login.
+                // (User can explicitly reset from profile if needed)
                 set({ startDate: todayISO(), currentDay: 1, completedDays: [], currentStreak: 0 });
             },
 

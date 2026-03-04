@@ -10,10 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useBibleStore, dateToPlanDay, planDayToDate } from '../../src/store/useBibleStore';
 import biblePlan from '../../src/constants/biblePlan.json';
 import { getChapterVerses, type Verse } from '../../src/utils/bibleApi';
-import {
-    ACC, ACCL, ACCM, CARD, TEXT, MUTED, SHD, SUB,
-    GRAD, GRAD_LOC, GRAD_START, GRAD_END,
-} from '../../src/constants/theme';
+import { useTheme, type ThemeColors } from '../../src/store/useThemeStore';
 
 const { width: W } = Dimensions.get('window');
 const COLS = 7;
@@ -74,21 +71,23 @@ function isSameDay(a: Date, b: Date) {
 }
 
 // ── Shadow util ───────────────────────────────────────────────────────────────
-const lifted = {
-    shadowColor: SHD, shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.20, shadowRadius: 36, elevation: 12,
-    borderTopWidth: 0.8, borderTopColor: 'rgba(255,255,255,0.95)',
-    borderLeftWidth: 0.4, borderLeftColor: 'rgba(255,255,255,0.6)',
-    borderRightWidth: 0, borderBottomWidth: 0,
-};
+function getLiftedStyle(SHD: string) {
+    return {
+        shadowColor: SHD, shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.20, shadowRadius: 36, elevation: 12,
+        borderTopWidth: 0.8, borderTopColor: 'rgba(255,255,255,0.05)',
+        borderLeftWidth: 0.4, borderLeftColor: 'rgba(255,255,255,0.05)',
+        borderRightWidth: 0, borderBottomWidth: 0,
+    } as const;
+}
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
-function ChevL({ color = TEXT, size = 20 }: any) {
+function ChevL({ color = '#1A0A14', size = 20 }: any) {
     return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
         <Path d="M15 18l-6-6 6-6" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>;
 }
-function ChevR({ color = TEXT, size = 20 }: any) {
+function ChevR({ color = '#1A0A14', size = 20 }: any) {
     return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
         <Path d="M9 18l6-6-6-6" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>;
@@ -100,7 +99,7 @@ function Check({ size = 11, color = '#fff' }: any) {
 }
 
 // ── HoldButton ────────────────────────────────────────────────────────────────
-function HoldButton({ onComplete }: { onComplete: () => void }) {
+function HoldButton({ onComplete, theme, S }: { onComplete: () => void; theme: ThemeColors; S: any }) {
     const prog = useRef(new Animated.Value(0)).current;
     const scl = useRef(new Animated.Value(1)).current;
     const anim = useRef<Animated.CompositeAnimation | null>(null);
@@ -122,8 +121,8 @@ function HoldButton({ onComplete }: { onComplete: () => void }) {
     return (
         <Animated.View style={[S.holdWrap, { transform: [{ scale: scl }] }]}>
             <Pressable onPressIn={onIn} onPressOut={onOut} style={S.holdBtn}>
-                <View style={[StyleSheet.absoluteFill, { backgroundColor: ACCL, borderRadius: 14 }]} />
-                <Animated.View style={[StyleSheet.absoluteFill, { width: barW, backgroundColor: ACC, borderRadius: 14, opacity: 0.85 }]} />
+                <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.ACCL, borderRadius: 14 }]} />
+                <Animated.View style={[StyleSheet.absoluteFill, { width: barW, backgroundColor: theme.ACC, borderRadius: 14, opacity: 0.85 }]} />
                 <Text style={S.holdText}>長按完成讀經</Text>
             </Pressable>
         </Animated.View>
@@ -134,6 +133,11 @@ function HoldButton({ onComplete }: { onComplete: () => void }) {
 function CalendarView({ currentDay, completedDays, startDate, onSelectDay }: {
     currentDay: number; completedDays: number[]; startDate: string; onSelectDay: (d: number) => void;
 }) {
+    const theme = useTheme();
+    const { GRAD, GRAD_LOC, GRAD_START, GRAD_END, ACC, TEXT, MUTED, CARD, SHD } = theme;
+    const S = useMemo(() => createStyles(theme), [theme]);
+    const lifted = useMemo(() => getLiftedStyle(SHD), [SHD]);
+
     const today = new Date();
     const [viewYear, setViewYear] = useState(today.getFullYear());
     const [viewMonth, setViewMonth] = useState(today.getMonth()); // 0-based
@@ -319,6 +323,11 @@ function CalendarView({ currentDay, completedDays, startDate, onSelectDay }: {
 function ReadingSession({ day, isToday, onComplete, onBack }: {
     day: number; isToday: boolean; onComplete: () => void; onBack: () => void;
 }) {
+    const theme = useTheme();
+    const { GRAD, GRAD_LOC, GRAD_START, GRAD_END, ACC, SHD } = theme;
+    const S = useMemo(() => createStyles(theme), [theme]);
+    const lifted = useMemo(() => getLiftedStyle(SHD), [SHD]);
+
     const [idx, setIdx] = useState(0);
     const [ready, setReady] = useState(false);
     const cardsRef = useRef<ReadCard[]>([]);
@@ -452,7 +461,7 @@ function ReadingSession({ day, isToday, onComplete, onBack }: {
                             <View style={S.cardFooter}>
                                 <Text style={S.pageCount}>{idx + 1} / {total} 頁</Text>
                                 {isLast ? (
-                                    <HoldButton onComplete={onComplete} />
+                                    <HoldButton onComplete={onComplete} theme={theme} S={S} />
                                 ) : (
                                     <TouchableOpacity onPress={() => goNextRef.current()} style={S.nextBtn} activeOpacity={0.75}>
                                         <Text style={S.nextBtnText}>下一頁</Text>
@@ -496,7 +505,7 @@ export default function ReadScreen() {
 }
 
 // ── Styles ────────────────────────────────────────────────────────────────────
-const S = StyleSheet.create({
+const createStyles = (t: ThemeColors) => StyleSheet.create({
     calScroll: { paddingHorizontal: 20, paddingTop: 10, gap: 14 },
     calTitle: {
         fontSize: 26, fontWeight: '900', color: '#fff',
@@ -505,43 +514,43 @@ const S = StyleSheet.create({
     },
     sectionLabel: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.7)', letterSpacing: 1.5, textTransform: 'uppercase' },
 
-    statCard: { backgroundColor: CARD, borderRadius: 20, padding: 18, gap: 10 },
+    statCard: { backgroundColor: t.CARD, borderRadius: 20, padding: 18, gap: 10 },
     statRow: { flexDirection: 'row', alignItems: 'center' },
-    statDiv: { position: 'absolute', left: 0, top: 4, bottom: 4, width: 1, backgroundColor: '#EDE8F0' },
-    statNum: { fontSize: 22, fontWeight: '900', color: TEXT },
-    statLabel: { fontSize: 10, fontWeight: '600', color: MUTED },
-    progTrack: { height: 5, backgroundColor: '#EDE8F0', borderRadius: 3, overflow: 'hidden' },
-    progFill: { height: 5, backgroundColor: ACC, borderRadius: 3 },
-    progPct: { fontSize: 10, fontWeight: '600', color: MUTED, textAlign: 'right' },
+    statDiv: { position: 'absolute', left: 0, top: 4, bottom: 4, width: 1, backgroundColor: 'rgba(0,0,0,0.06)' },
+    statNum: { fontSize: 22, fontWeight: '900', color: t.TEXT },
+    statLabel: { fontSize: 10, fontWeight: '600', color: t.MUTED },
+    progTrack: { height: 5, backgroundColor: 'rgba(0,0,0,0.06)', borderRadius: 3, overflow: 'hidden' },
+    progFill: { height: 5, backgroundColor: t.ACC, borderRadius: 3 },
+    progPct: { fontSize: 10, fontWeight: '600', color: t.MUTED, textAlign: 'right' },
 
     todaySection: { gap: 8 },
     todayCard: { borderRadius: 20 },
     todayDoneRow: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 },
-    todayCheck: { width: 40, height: 40, borderRadius: 20, backgroundColor: ACCL, alignItems: 'center', justifyContent: 'center' },
-    todayDoneTitle: { fontSize: 15, fontWeight: '800', color: TEXT },
-    todayDoneChap: { fontSize: 12, color: MUTED, fontWeight: '600', marginTop: 2 },
+    todayCheck: { width: 40, height: 40, borderRadius: 20, backgroundColor: t.ACCL, alignItems: 'center', justifyContent: 'center' },
+    todayDoneTitle: { fontSize: 15, fontWeight: '800', color: t.TEXT },
+    todayDoneChap: { fontSize: 12, color: t.MUTED, fontWeight: '600', marginTop: 2 },
     todayInner: { flexDirection: 'row', alignItems: 'center', padding: 20, gap: 12 },
     todayPassages: { color: 'rgba(255,255,255,0.75)', fontSize: 12, fontWeight: '600', marginBottom: 4 },
     todayBtnLabel: { color: '#fff', fontSize: 18, fontWeight: '900', letterSpacing: -0.3 },
     todayArrow: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
 
     calSection: { gap: 8 },
-    calCard: { backgroundColor: CARD, borderRadius: 20, padding: 16, gap: 8 },
+    calCard: { backgroundColor: t.CARD, borderRadius: 20, padding: 16, gap: 8 },
     monthNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
     monthNavBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-    monthTitle: { fontSize: 15, fontWeight: '800', color: TEXT },
+    monthTitle: { fontSize: 15, fontWeight: '800', color: t.TEXT },
     weekRow: { flexDirection: 'row', gap: CELL_GAP },
-    weekHeader: { flex: 1, textAlign: 'center', fontSize: 10, fontWeight: '700', color: MUTED, paddingBottom: 4 },
+    weekHeader: { flex: 1, textAlign: 'center', fontSize: 10, fontWeight: '700', color: t.MUTED, paddingBottom: 4 },
     calRow: { flexDirection: 'row', gap: CELL_GAP, marginBottom: CELL_GAP },
     calCellEmpty: { flex: 1, height: CELL_W + 8 },
     calCell: { flex: 1, height: CELL_W + 8, borderRadius: 9, alignItems: 'center', justifyContent: 'center', gap: 2 },
     calCellDate: { fontSize: 12, fontWeight: '700' },
     missedDot: { width: 5, height: 5, borderRadius: 2.5, backgroundColor: '#E07830' },
-    todayDot: { width: 5, height: 5, borderRadius: 2.5, backgroundColor: ACC },
+    todayDot: { width: 5, height: 5, borderRadius: 2.5, backgroundColor: t.ACC },
     legend: { flexDirection: 'row', gap: 12, flexWrap: 'wrap', marginTop: 4 },
     legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
     legendDot: { width: 12, height: 12, borderRadius: 3 },
-    legendText: { fontSize: 10, fontWeight: '600', color: MUTED },
+    legendText: { fontSize: 10, fontWeight: '600', color: t.MUTED },
 
     readHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 4 },
     backBtn: { width: 44, height: 44, justifyContent: 'center' },
@@ -556,25 +565,25 @@ const S = StyleSheet.create({
     dot: { height: 5, borderRadius: 3 },
 
     cardArea: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, paddingBottom: 12 },
-    card: { backgroundColor: CARD, borderRadius: 24, padding: 22, gap: 14, width: '100%' },
+    card: { backgroundColor: t.CARD, borderRadius: 24, padding: 22, gap: 14, width: '100%' },
     cardTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
-    cardBook: { fontSize: 10, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', color: MUTED },
-    cardChapter: { fontSize: 18, fontWeight: '900', color: TEXT, ...(Platform.OS === 'ios' ? { fontFamily: 'Georgia' } : {}) },
-    chunkBadge: { backgroundColor: '#F7F4F5', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 5 },
-    chunkText: { fontSize: 12, fontWeight: '700', color: MUTED },
-    divider: { height: 1, backgroundColor: '#F0EDF2' },
+    cardBook: { fontSize: 10, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', color: t.MUTED },
+    cardChapter: { fontSize: 18, fontWeight: '900', color: t.TEXT, ...(Platform.OS === 'ios' ? { fontFamily: 'Georgia' } : {}) },
+    chunkBadge: { backgroundColor: 'rgba(0,0,0,0.04)', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 5 },
+    chunkText: { fontSize: 12, fontWeight: '700', color: t.MUTED },
+    divider: { height: 1, backgroundColor: 'rgba(0,0,0,0.06)' },
     versesWrap: { gap: 10 },
     verseRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-    verseNum: { fontSize: 11, fontWeight: '800', color: ACC, minWidth: 22, paddingTop: 2, textAlign: 'right' },
+    verseNum: { fontSize: 11, fontWeight: '800', color: t.ACC, minWidth: 22, paddingTop: 2, textAlign: 'right' },
     verseText: {
         flex: 1, fontSize: Platform.OS === 'ios' ? 15 : 13, lineHeight: Platform.OS === 'ios' ? 24 : 20,
-        color: TEXT, fontWeight: '400', letterSpacing: 0.2, ...(Platform.OS === 'ios' ? { fontFamily: 'Georgia' } : {})
+        color: t.TEXT, fontWeight: '400', letterSpacing: 0.2, ...(Platform.OS === 'ios' ? { fontFamily: 'Georgia' } : {})
     },
     cardFooter: { gap: 8 },
-    pageCount: { fontSize: 10, fontWeight: '600', color: MUTED, textAlign: 'center' },
-    nextBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, backgroundColor: '#FAF8FA', borderRadius: 12 },
-    nextBtnText: { fontSize: 14, fontWeight: '700', color: ACC },
+    pageCount: { fontSize: 10, fontWeight: '600', color: t.MUTED, textAlign: 'center' },
+    nextBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, backgroundColor: 'rgba(0,0,0,0.03)', borderRadius: 12 },
+    nextBtnText: { fontSize: 14, fontWeight: '700', color: t.ACC },
     holdWrap: { borderRadius: 14, overflow: 'hidden' },
     holdBtn: { height: 52, borderRadius: 14, overflow: 'hidden', justifyContent: 'center', alignItems: 'center' },
-    holdText: { fontSize: 14, fontWeight: '700', color: TEXT, zIndex: 2 },
+    holdText: { fontSize: 14, fontWeight: '700', color: t.TEXT, zIndex: 2 },
 });

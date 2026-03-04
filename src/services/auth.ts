@@ -35,7 +35,7 @@ export const useAuthStore = create<AuthState>()(
             login: async () => {
                 set({ loading: true });
                 try {
-                    const redirectUrl = Linking.createURL('auth'); // App callback, e.g. exp://.../--/auth
+                    const redirectUrl = Linking.createURL('auth');
                     const loginUrl = `${getLineLoginUrl()}?redirect_to=${encodeURIComponent(redirectUrl)}`;
 
                     const result = await WebBrowser.openAuthSessionAsync(loginUrl, redirectUrl);
@@ -48,15 +48,15 @@ export const useAuthStore = create<AuthState>()(
                         if (token) {
                             await setToken(token);
                             const me = await fetchMe();
+                            // 先設定 user，讓後續 API call 有 token 可用
                             set({ user: me, loading: false });
-                            // 登入後立即從資料庫拉進度
-                            try {
-                                const { useBibleStore } = await import('../store/useBibleStore');
-                                await useBibleStore.getState().pullData();
-                                useBibleStore.getState().syncCurrentDay();
-                            } catch (_) { }
+
+                            // 登入後立即從雲端拉取進度，覆蓋掉登出時清除的本地進度
+                            const { useBibleStore } = await import('../store/useBibleStore');
+                            await useBibleStore.getState().pullData();
+                            useBibleStore.getState().syncCurrentDay();
                         } else {
-                            console.warn('LINE login error:', error, '| full url:', result.url);
+                            console.warn('LINE login error:', error);
                             set({ loading: false });
                         }
                     } else {
@@ -71,6 +71,11 @@ export const useAuthStore = create<AuthState>()(
             logout: async () => {
                 await clearToken();
                 set({ user: null });
+                // Clear local reading progress so next user gets a clean slate
+                try {
+                    const { useBibleStore } = await import('../store/useBibleStore');
+                    useBibleStore.getState().resetProgress();
+                } catch (_) { }
             },
 
             /** Called on app start to restore session if JWT still valid */
@@ -78,11 +83,16 @@ export const useAuthStore = create<AuthState>()(
                 try {
                     const me = await fetchMe();
                     set({ user: me });
-                    // session 有效 → pullData 由 _layout.tsx 統一在 restoreSession 之後呼叫
+                    // session valid → pullData is called by _layout.tsx after this
                 } catch {
                     // Token expired or missing — stay logged out
                     await clearToken();
                     set({ user: null });
+                    // Also reset local progress to avoid stale data on next login
+                    try {
+                        const { useBibleStore } = await import('../store/useBibleStore');
+                        useBibleStore.getState().resetProgress();
+                    } catch (_) { }
                 }
             },
         }),

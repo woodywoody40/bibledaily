@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { View, StyleSheet, Platform } from 'react-native';
 import Svg, { Path, Circle } from 'react-native-svg';
+import { useTheme, type ThemeColors } from '../../src/store/useThemeStore';
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 
@@ -82,12 +83,16 @@ function UserIcon({ color, filled }: { color: string; filled?: boolean }) {
 function TabIcon({
     Icon,
     focused,
+    theme,
+    styles,
 }: {
     Icon: React.ComponentType<{ color: string; filled?: boolean }>;
     focused: boolean;
+    theme: ThemeColors;
+    styles: any;
 }) {
-    const active = '#C21E3C';
-    const inactive = '#9A7A90';
+    const active = theme.ACC;
+    const inactive = theme.MUTED;
     return (
         <View style={[styles.iconWrap, focused && styles.iconFocused]}>
             <Icon color={focused ? active : inactive} filled={focused} />
@@ -98,6 +103,9 @@ function TabIcon({
 // ── Layout ────────────────────────────────────────────────────────────────────
 
 export default function TabLayout() {
+    const theme = useTheme();
+    const styles = createStyles(theme);
+
     return (
         <Tabs
             screenOptions={{
@@ -108,37 +116,37 @@ export default function TabLayout() {
         >
             <Tabs.Screen
                 name="index"
-                options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={HomeIcon} focused={focused} /> }}
+                options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={HomeIcon} focused={focused} theme={theme} styles={styles} /> }}
             />
             <Tabs.Screen
                 name="read"
-                options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={BookIcon} focused={focused} /> }}
+                options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={BookIcon} focused={focused} theme={theme} styles={styles} /> }}
             />
             <Tabs.Screen
                 name="team"
-                options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={UsersIcon} focused={focused} /> }}
+                options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={UsersIcon} focused={focused} theme={theme} styles={styles} /> }}
             />
             <Tabs.Screen
                 name="bible"
-                options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={SearchIcon} focused={focused} /> }}
+                options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={SearchIcon} focused={focused} theme={theme} styles={styles} /> }}
             />
             <Tabs.Screen
                 name="profile"
-                options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={UserIcon} focused={focused} /> }}
+                options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={UserIcon} focused={focused} theme={theme} styles={styles} /> }}
             />
         </Tabs>
     );
 }
 
 // ── Styles ────────────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
+const createStyles = (t: ThemeColors) => StyleSheet.create({
     tabBar: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: t.CARD,
         borderTopWidth: 0,
         height: Platform.OS === 'ios' ? 84 : 68,
         paddingBottom: Platform.OS === 'ios' ? 28 : 12,
         paddingTop: 10,
-        shadowColor: '#7A90AE',
+        shadowColor: t.SHD,
         shadowOffset: { width: 0, height: -3 },
         shadowOpacity: 0.10,
         shadowRadius: 12,
@@ -148,5 +156,5 @@ const styles = StyleSheet.create({
         width: 50, height: 44, borderRadius: 14,
         alignItems: 'center', justifyContent: 'center',
     },
-    iconFocused: { backgroundColor: '#FFF0F3' },
+    iconFocused: { backgroundColor: t.ACCL },
 });

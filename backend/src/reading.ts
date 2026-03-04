@@ -64,10 +64,10 @@ reading.patch('/', async (c) => {
 
         const setClause = fields.join(', ');
 
-        // Use batch to update progress and insert logs
-        const statements = [
-            c.env.DB.prepare(`UPDATE reading_progress SET ${setClause} WHERE user_id = ?`).bind(...values, userId)
-        ];
+        const updateStmt = c.env.DB.prepare(`UPDATE reading_progress SET ${setClause} WHERE user_id = ?`)
+            .bind(...values, userId);
+
+        const statements: any[] = [updateStmt];
 
         for (const day of newDays) {
             statements.push(
