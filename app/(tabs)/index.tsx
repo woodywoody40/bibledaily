@@ -93,7 +93,7 @@ export default function DashboardScreen() {
     const todayDone = completedDays.includes(currentDay);
 
     return (
-        <LinearGradient colors={GRAD} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={styles.gradient}>
+        <LinearGradient colors={[...GRAD] as [string, string, ...string[]]} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={styles.gradient}>
             <SafeAreaView style={styles.safe}>
                 <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 

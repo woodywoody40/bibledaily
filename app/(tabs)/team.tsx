@@ -356,7 +356,7 @@ export default function TeamScreen() {
     }
 
     return (
-        <LinearGradient colors={GRAD as readonly [string, string, ...string[]]} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={s.gradient}>
+        <LinearGradient colors={[...GRAD] as [string, string, ...string[]]} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={s.gradient}>
             <SafeAreaView style={s.safe}>
                 <Text style={s.pageTitle}>團隊讀經</Text>
                 {teamId ? <TeamDashboard t={theme} s={s} lifted={liftedStyle} /> : <SetupView t={theme} s={s} lifted={liftedStyle} />}

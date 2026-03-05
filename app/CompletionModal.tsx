@@ -98,7 +98,7 @@ export default function CompletionModal({ visible, day, onClose, onGoHome }: Pro
                 <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} />
                 <Animated.View style={[styles.card, { transform: [{ scale }] }]}>
                     <LinearGradient
-                        colors={theme.GRAD}
+                        colors={[...theme.GRAD] as [string, string, ...string[]]}
                         locations={theme.GRAD_LOC}
                         start={theme.GRAD_START}
                         end={theme.GRAD_END}

@@ -172,7 +172,7 @@ function CalendarView({ currentDay, completedDays, startDate, onSelectDay }: {
     while (cells.length % 7 !== 0) cells.push(null);
 
     return (
-        <LinearGradient colors={GRAD} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={{ flex: 1 }}>
+        <LinearGradient colors={[...GRAD] as [string, string, ...string[]]} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={{ flex: 1 }}>
             <SafeAreaView style={{ flex: 1 }}>
                 <ScrollView contentContainerStyle={S.calScroll} showsVerticalScrollIndicator={false}>
 
@@ -398,7 +398,7 @@ function ReadingSession({ day, isToday, onComplete, onBack }: {
     const rotate = slide.interpolate({ inputRange: [-W, 0, W], outputRange: ['-3deg', '0deg', '3deg'], extrapolate: 'clamp' });
 
     if (!ready || !cur) return (
-        <LinearGradient colors={GRAD} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={{ flex: 1 }}>
+        <LinearGradient colors={[...GRAD] as [string, string, ...string[]]} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={{ flex: 1 }}>
             <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 15, fontWeight: '600' }}>載入中…</Text>
             </SafeAreaView>
@@ -406,7 +406,7 @@ function ReadingSession({ day, isToday, onComplete, onBack }: {
     );
 
     return (
-        <LinearGradient colors={GRAD} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={{ flex: 1 }}>
+        <LinearGradient colors={[...GRAD] as [string, string, ...string[]]} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={{ flex: 1 }}>
             <SafeAreaView style={{ flex: 1 }}>
                 <View style={S.readHeader}>
                     <TouchableOpacity onPress={onBack} style={S.backBtn}><ChevL color="rgba(255,255,255,0.9)" size={24} /></TouchableOpacity>

@@ -102,7 +102,7 @@ export default function BibleScreen() {
 
     // ── Book list ──────────────────────────────────────────────────────────────
     if (screen.type === 'books') return (
-        <LinearGradient colors={GRAD} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={styles.gradient}>
+        <LinearGradient colors={[...GRAD] as [string, string, ...string[]]} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={styles.gradient}>
             <SafeAreaView style={styles.safe}>
                 <Text style={styles.pageTitle}>查經</Text>
                 <FadeUp delay={0}>
@@ -159,7 +159,7 @@ export default function BibleScreen() {
         const COLS = 5;
         const cellW = Math.floor((W - 40 - 32 - 8 * (COLS - 1)) / COLS);
         return (
-            <LinearGradient colors={GRAD} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={styles.gradient}>
+            <LinearGradient colors={[...GRAD] as [string, string, ...string[]]} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={styles.gradient}>
                 <SafeAreaView style={styles.safe}>
                     <View style={styles.subHeader}>
                         <TouchableOpacity onPress={back} style={styles.backBtn}><ChevL color="#fff" /></TouchableOpacity>
