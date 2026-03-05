@@ -18,4 +18,5 @@ veda
 backend/node_modules/
 backend/dist/
 backend/.wrangler/
+google-service-account.json
 backend/wrangler.toml
