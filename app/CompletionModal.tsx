@@ -88,10 +88,6 @@ function Confetti({ visible }: { visible: boolean }) {
 
 // ── Streak ring ────────────────────────────────────────────────────────────────
 function StreakRing({ streak, color }: { streak: number; color: string }) {
-    const prog = useRef(new Animated.Value(0)).current;
-    useEffect(() => {
-        Animated.timing(prog, { toValue: 1, duration: 1200, delay: 400, useNativeDriver: false }).start();
-    }, []);
     const SIZE = 100;
     return (
         <View style={{ alignItems: 'center', justifyContent: 'center', width: SIZE, height: SIZE }}>
@@ -99,20 +95,20 @@ function StreakRing({ streak, color }: { streak: number; color: string }) {
             <View style={{
                 position: 'absolute', width: SIZE, height: SIZE,
                 borderRadius: SIZE / 2, borderWidth: 6,
-                borderColor: `${color}25`,
+                borderColor: `${color}20`,
             }} />
-            {/* Progress ring - approximate with color shift on border */}
+            {/* Progress arc (right half colored) */}
             <View style={{
                 position: 'absolute', width: SIZE, height: SIZE,
                 borderRadius: SIZE / 2, borderWidth: 6,
                 borderColor: color,
-                borderTopColor: 'transparent',
-                borderRightColor: 'transparent',
-                transform: [{ rotate: '-45deg' }],
+                borderTopColor: `${color}30`,
+                borderRightColor: `${color}30`,
+                transform: [{ rotate: '135deg' }],
             }} />
             <View style={{ alignItems: 'center' }}>
-                <Text style={{ fontSize: 28, fontWeight: '900', color: '#fff' }}>{streak}</Text>
-                <Text style={{ fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.6)', letterSpacing: 1.5 }}>DAYS</Text>
+                <Text style={{ fontSize: 28, fontWeight: '900', color: '#1A1A1A' }}>{streak}</Text>
+                <Text style={{ fontSize: 10, fontWeight: '700', color: '#888', letterSpacing: 1.5 }}>DAYS</Text>
             </View>
         </View>
     );

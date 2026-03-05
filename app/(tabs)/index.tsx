@@ -9,7 +9,6 @@ import Svg, { Path, Circle, Defs, LinearGradient as SvgGrad, Stop } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useBibleStore } from '../../src/store/useBibleStore';
 import { useAuthStore } from '../../src/services/auth';
-import { GOLDEN_VERSES } from '../../src/constants/goldenVerses';
 import { useTheme, type ThemeColors } from '../../src/store/useThemeStore';
 
 const { width } = Dimensions.get('window');
@@ -168,21 +167,6 @@ export default function DashboardScreen() {
                         </View>
                     </FadeUp>
 
-                    {/* 金句 */}
-                    <FadeUp delay={120}>
-                        <View style={[styles.card, floatStyle, { paddingVertical: 20 }]}>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                                <View style={styles.quoteIcon}>
-                                    <Text style={{ fontSize: 18 }}>✨</Text>
-                                </View>
-                                <Text style={styles.secTitle}>每日金句</Text>
-                            </View>
-                            <Text style={styles.verseBody}>
-                                「{GOLDEN_VERSES[currentDay % GOLDEN_VERSES.length].text}」
-                            </Text>
-                            <Text style={styles.verseRef}>— {GOLDEN_VERSES[currentDay % GOLDEN_VERSES.length].ref}</Text>
-                        </View>
-                    </FadeUp>
 
                     <FadeUp delay={160}>
                         <View style={[styles.card, floatStyle]}>
