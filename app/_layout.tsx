@@ -66,12 +66,8 @@ export default function RootLayout() {
     return (
         <View style={styles.root}>
             <StatusBar style="auto" />
-            <Stack screenOptions={{ headerShown: false }}>
-                {showOnboarding ? (
-                    <Stack.Screen name="onboarding" options={{ headerShown: false, animation: 'fade' }} />
-                ) : (
-                    <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                )}
+            <Stack screenOptions={{ headerShown: false }} initialRouteName={showOnboarding ? "onboarding" : "(tabs)"}>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 <Stack.Screen name="onboarding" options={{ headerShown: false, animation: 'fade' }} />
             </Stack>
         </View>

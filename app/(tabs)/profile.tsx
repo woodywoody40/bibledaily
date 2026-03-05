@@ -229,7 +229,7 @@ export default function ProfileScreen() {
     const lifted = useMemo(() => getLiftedStyle(SHD), [SHD]);
 
     // Theme switcher state
-    const { themeType: currentTheme, setTheme } = useThemeStore();
+    const { themeType, setTheme } = useThemeStore();
 
     const { user, logout, login, loading } = useAuthStore();
     const { startDate, resetProgress, completedDays, currentStreak, currentDay, setStartDate } = useBibleStore();
@@ -262,15 +262,15 @@ export default function ProfileScreen() {
     }
 
     const themeOptions: { id: ThemeType; label: string; colors: string[] }[] = [
-        { id: 'morandi', label: '莫蘭迪', colors: THEMES.morandi.GRAD },
-        { id: 'earth', label: '大地', colors: THEMES.earth.GRAD },
-        { id: 'blue', label: '深邃藍', colors: THEMES.blue.GRAD },
-        { id: 'red', label: '漸層紅', colors: THEMES.red.GRAD },
-        { id: 'dark', label: '深色', colors: THEMES.dark.GRAD },
+        { id: 'morandi', label: '莫蘭迪', colors: [...THEMES.morandi.GRAD] },
+        { id: 'earth', label: '大地', colors: [...THEMES.earth.GRAD] },
+        { id: 'blue', label: '深邃藍', colors: [...THEMES.blue.GRAD] },
+        { id: 'red', label: '漸層紅', colors: [...THEMES.red.GRAD] },
+        { id: 'dark', label: '深色', colors: [...THEMES.dark.GRAD] },
     ];
 
     return (
-        <LinearGradient colors={GRAD} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={s.gradient}>
+        <LinearGradient colors={[...GRAD] as [string, string, ...string[]]} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={s.gradient}>
             <SafeAreaView style={s.safe}>
                 <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
 
@@ -343,11 +343,11 @@ export default function ProfileScreen() {
                     <FadeUp delay={100}>
                         <View style={s.section}>
                             <Text style={s.sectionTitle}>風格與主題</Text>
-                            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={createStyles(theme).themeRow}>
+                            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.themeRow}>
                                 {themeOptions.map(opt => (
                                     <TouchableOpacity key={opt.id} onPress={() => setTheme(opt.id)} activeOpacity={0.85}
-                                        style={[s.themeCard, currentTheme === opt.id && { borderColor: '#fff', borderWidth: 2.5 }]}>
-                                        <LinearGradient colors={opt.colors as unknown as readonly [string, string, ...string[]]} style={StyleSheet.absoluteFill} />
+                                        style={[s.themeCard, themeType === opt.id && { borderColor: '#fff', borderWidth: 2.5 }]}>
+                                        <LinearGradient colors={[...opt.colors] as [string, string, ...string[]]} style={StyleSheet.absoluteFill} />
                                         <Text style={[s.themeLabel, { color: '#fff' }]}>{opt.label}</Text>
                                     </TouchableOpacity>
                                 ))}
@@ -546,7 +546,7 @@ const createStyles = (t: ThemeColors) => StyleSheet.create({
     },
 
     // Theme switcher
-    themeRow: { gap: 10, paddingBottom: 4 },
+    themeRow: { flexDirection: 'row', gap: 10, paddingBottom: 4, paddingHorizontal: 4 },
     themeCard: { width: 90, height: 60, borderRadius: 14, overflow: 'hidden', justifyContent: 'center', alignItems: 'center', position: 'relative' },
     themeLabel: { fontSize: 12, fontWeight: '800', textShadowColor: 'rgba(0,0,0,0.3)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
 

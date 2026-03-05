@@ -1,13 +1,19 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+
+const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+
 /**
  * Notification utility - stub for Expo Go compatibility.
  * Real push notifications require a development build (not Expo Go).
  * Local scheduled notifications will be enabled in production APK automatically.
  */
-
-// Lazy-load expo-notifications only in production to avoid Expo Go crash
 export async function registerForPushNotificationsAsync(): Promise<string | null> {
+    if (isExpoGo) {
+        console.log('[Notifications] Skipping registration in Expo Go (not supported in SDK 53+)');
+        return null;
+    }
+
     try {
-        // Dynamic import avoids crash at module init time in Expo Go
         const Notifications = await import('expo-notifications');
         const Device = await import('expo-device');
         const { Platform } = await import('react-native');
@@ -31,17 +37,17 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
             });
         }
 
-        return null; // Skip Push Token - works in production builds only
+        return null;
     } catch (e) {
-        // Silently fail in Expo Go
         return null;
     }
 }
 
 export async function scheduleDailyReminder(hour: number, minute: number): Promise<void> {
+    if (isExpoGo) return;
+
     try {
         const Notifications = await import('expo-notifications');
-
         await Notifications.cancelAllScheduledNotificationsAsync();
         await Notifications.scheduleNotificationAsync({
             content: {
@@ -56,6 +62,6 @@ export async function scheduleDailyReminder(hour: number, minute: number): Promi
             } as any,
         });
     } catch (e) {
-        // Silently fail in Expo Go
+        // Silently fail
     }
 }
