@@ -254,15 +254,21 @@ function TeamDashboard({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }
             <FadeUp delay={0}>
                 <View style={[s.card, lifted]}>
                     <View style={s.teamHeaderRow}>
-                        <View>
+                        <View style={{ flex: 1 }}>
                             <Text style={s.teamName}>{teamName}{loading ? ' ↻' : ''}</Text>
                             <Text style={s.memberCount}>{members.length} 位成員</Text>
                         </View>
-                        <TouchableOpacity onPress={copyCode} style={s.codeChip} activeOpacity={0.75}>
+                    </View>
+                    {/* Invite code row */}
+                    <View style={s.inviteRow}>
+                        <TouchableOpacity onPress={copyCode} style={[s.codeChip, { flex: 1 }]} activeOpacity={0.75}>
                             <Text style={s.codeLabel}>邀請碼</Text>
                             <Text style={s.codeValue}>{inviteCode}</Text>
                             <CopyIcon size={14} color={t.ACC} />
                             {copied && <Text style={s.copiedText}>已複製</Text>}
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={shareCode} style={[s.shareBtn, { backgroundColor: t.ACC }]} activeOpacity={0.85}>
+                            <Text style={s.shareBtnText}>📤 邀請好友</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -401,12 +407,15 @@ const createStyles = (t: ThemeColors) => StyleSheet.create({
     teamName: { fontSize: 20, fontWeight: '900', color: t.TEXT },
     memberCount: { fontSize: 12, color: t.MUTED, fontWeight: '600', marginTop: 2 },
     codeChip: {
-        backgroundColor: t.ACCL, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8,
-        alignItems: 'center', gap: 4,
+        backgroundColor: t.ACCL, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10,
+        flexDirection: 'row', alignItems: 'center', gap: 8,
     },
-    codeLabel: { fontSize: 9, fontWeight: '700', color: t.ACC, letterSpacing: 1.5, textTransform: 'uppercase' },
-    codeValue: { fontSize: 18, fontWeight: '900', color: t.ACC, letterSpacing: 4 },
+    codeLabel: { fontSize: 11, fontWeight: '700', color: t.ACC, letterSpacing: 1 },
+    codeValue: { fontSize: 15, fontWeight: '900', color: t.ACC, letterSpacing: 3, flex: 1 },
     copiedText: { fontSize: 10, color: t.ACC, fontWeight: '700' },
+    inviteRow: { flexDirection: 'row', gap: 10, marginTop: 14, alignItems: 'center' },
+    shareBtn: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, alignItems: 'center', justifyContent: 'center' },
+    shareBtnText: { color: '#fff', fontSize: 13, fontWeight: '800' },
 
     statsRow: { flexDirection: 'row', gap: 10 },
     statCard: { flex: 1, backgroundColor: t.CARD, borderRadius: 16, paddingVertical: 14, alignItems: 'center', gap: 4 },

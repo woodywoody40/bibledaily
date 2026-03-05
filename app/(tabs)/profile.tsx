@@ -348,10 +348,7 @@ export default function ProfileScreen() {
                             >
                                 {themeOptions.map(opt => (
                                     <TouchableOpacity key={opt.id} onPress={() => setTheme(opt.id)} activeOpacity={0.8}>
-                                        <View style={[
-                                            s.themeCardOuter,
-                                            themeType === opt.id && s.themeCardSelected,
-                                        ]}>
+                                        <View style={s.themeCardOuter}>
                                             <LinearGradient
                                                 colors={[...opt.colors] as [string, string, ...string[]]}
                                                 style={s.themeCardInner}
@@ -360,6 +357,10 @@ export default function ProfileScreen() {
                                             >
                                                 <Text style={s.themeLabel}>{opt.label}</Text>
                                             </LinearGradient>
+                                            {/* Selected ring overlay — absolute positioned, no overflow clipping issues */}
+                                            {themeType === opt.id && (
+                                                <View style={s.themeCardRing} pointerEvents="none" />
+                                            )}
                                         </View>
                                     </TouchableOpacity>
                                 ))}
@@ -561,16 +562,16 @@ const createStyles = (t: ThemeColors) => StyleSheet.create({
     themeRow: { flexDirection: 'row', gap: 10, paddingBottom: 4, paddingHorizontal: 4 },
     themeCardOuter: {
         width: 90, height: 60,
-        borderRadius: 14, padding: 2,
-        backgroundColor: 'transparent',
-    },
-    themeCardSelected: {
-        padding: 2,
-        backgroundColor: 'rgba(255,255,255,0.9)',
+        borderRadius: 14,
     },
     themeCardInner: {
-        flex: 1, borderRadius: 12,
+        flex: 1, borderRadius: 14,
         justifyContent: 'center', alignItems: 'center',
+    },
+    // Absolutely-positioned ring overlay - works on Android without overflow clipping issues
+    themeCardRing: {
+        position: 'absolute', top: -3, left: -3, right: -3, bottom: -3,
+        borderRadius: 17, borderWidth: 3, borderColor: 'rgba(255,255,255,0.9)',
     },
     themeLabel: { fontSize: 12, fontWeight: '800', color: '#fff', textShadowColor: 'rgba(0,0,0,0.3)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
 
