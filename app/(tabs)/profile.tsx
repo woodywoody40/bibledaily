@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
 import {
     View, Text, StyleSheet, ScrollView, TouchableOpacity,
-    Alert, Switch, Platform, Image, Animated, Linking,
+    Alert, Switch, Platform, Image, Animated, Linking, Share,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Circle, Polygon, Rect, G } from 'react-native-svg';
@@ -10,7 +10,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { useAuthStore } from '../../src/services/auth';
 import { useBibleStore } from '../../src/store/useBibleStore';
 import { useSettingsStore } from '../../src/store/useSettingsStore';
-import { useTheme, type ThemeColors, THEMES, type ThemeType } from '../../src/store/useThemeStore';
+import { useTheme, useThemeStore, type ThemeColors, THEMES, type ThemeType } from '../../src/store/useThemeStore';
 
 function getLiftedStyle(SHD: string) {
     return {
@@ -229,7 +229,7 @@ export default function ProfileScreen() {
     const lifted = useMemo(() => getLiftedStyle(SHD), [SHD]);
 
     // Theme switcher state
-    const { currentTheme, setTheme } = (require('../../src/store/useThemeStore') as any).useThemeStore();
+    const { themeType: currentTheme, setTheme } = useThemeStore();
 
     const { user, logout, login, loading } = useAuthStore();
     const { startDate, resetProgress, completedDays, currentStreak, currentDay, setStartDate } = useBibleStore();
@@ -312,17 +312,28 @@ export default function ProfileScreen() {
                                     </View>
                                 </>
                             ) : (
-                                <View style={s.guestRow}>
-                                    <View style={s.guestIcon}>
-                                        <UserIcon size={30} color={ACC} />
+                                <View>
+                                    <View style={s.guestRow}>
+                                        <View style={s.guestIcon}>
+                                            <UserIcon size={30} color={ACC} />
+                                        </View>
+                                        <View style={{ flex: 1 }}>
+                                            <Text style={s.userName}>訪客模式</Text>
+                                            <Text style={s.userSub}>進度僅儲存於本機</Text>
+                                        </View>
+                                        <TouchableOpacity onPress={login} disabled={loading} style={s.loginBtn} activeOpacity={0.85}>
+                                            <Text style={s.loginBtnText}>{loading ? '登入中...' : 'LINE 登入'}</Text>
+                                        </TouchableOpacity>
                                     </View>
-                                    <View style={{ flex: 1 }}>
-                                        <Text style={s.userName}>訪客模式</Text>
-                                        <Text style={s.userSub}>登入後可同步進度至雲端</Text>
+                                    <View style={s.statsRow}>
+                                        <StatChip value={done} label="完成" color={ACC} s={s} />
+                                        <StatChip value={remaining} label="剩餘" color="#8B5CF6" s={s} />
+                                        <StatChip value={`${pctLabel}%`} label="進度" color="#0EA5E9" s={s} />
+                                        <StatChip value={currentStreak} label="連讀天" color="#F59E0B" s={s} />
                                     </View>
-                                    <TouchableOpacity onPress={login} disabled={loading} style={s.loginBtn} activeOpacity={0.85}>
-                                        <Text style={s.loginBtnText}>{loading ? '登入中...' : 'LINE 登入'}</Text>
-                                    </TouchableOpacity>
+                                    <View style={[s.guestSyncHint]}>
+                                        <Text style={s.guestSyncText}>🔐 登入後進度自動同步至雲端，不怕換裝置遺失</Text>
+                                    </View>
                                 </View>
                             )}
                         </View>
@@ -559,6 +570,8 @@ const createStyles = (t: ThemeColors) => StyleSheet.create({
     guestIcon: { width: 62, height: 62, borderRadius: 31, backgroundColor: t.ACCL, alignItems: 'center', justifyContent: 'center' },
     loginBtn: { backgroundColor: '#06C755', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
     loginBtnText: { color: '#fff', fontSize: 13, fontWeight: '800' },
+    guestSyncHint: { marginTop: 12, backgroundColor: `${t.ACC}12`, borderRadius: 12, padding: 10 },
+    guestSyncText: { fontSize: 12, color: t.ACC, fontWeight: '600', textAlign: 'center' },
 
     // Stats
     statsRow: { flexDirection: 'row', gap: 8, marginTop: 16 },

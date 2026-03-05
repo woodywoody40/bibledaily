@@ -7,10 +7,12 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Polyline } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { useBibleStore, dateToPlanDay, planDayToDate } from '../../src/store/useBibleStore';
 import biblePlan from '../../src/constants/biblePlan.json';
 import { getChapterVerses, type Verse } from '../../src/utils/bibleApi';
 import { useTheme, type ThemeColors } from '../../src/store/useThemeStore';
+import CompletionModal from '../CompletionModal';
 
 const { width: W } = Dimensions.get('window');
 const COLS = 7;
@@ -479,24 +481,36 @@ function ReadingSession({ day, isToday, onComplete, onBack }: {
 
 // ══ MAIN SCREEN ═══════════════════════════════════════════════════════════════
 export default function ReadScreen() {
+    const router = useRouter();
     const { currentDay, completedDays, startDate, completeDay } = useBibleStore();
     const [mode, setMode] = useState<'calendar' | 'reading'>('calendar');
     const [selectedDay, setSelectedDay] = useState(currentDay);
+    const [showCompletion, setShowCompletion] = useState(false);
 
     function openDay(day: number) { setSelectedDay(day); setMode('reading'); }
 
     async function handleComplete() {
-        completeDay(selectedDay);
+        await completeDay(selectedDay);
         try {
             const H = await import('expo-haptics');
             await H.notificationAsync(H.NotificationFeedbackType.Success);
         } catch { }
-        setMode('calendar');
+        setShowCompletion(true);
     }
 
     if (mode === 'reading') {
-        return <ReadingSession day={selectedDay} isToday={selectedDay === currentDay}
-            onComplete={handleComplete} onBack={() => setMode('calendar')} />;
+        return (
+            <>
+                <ReadingSession day={selectedDay} isToday={selectedDay === currentDay}
+                    onComplete={handleComplete} onBack={() => setMode('calendar')} />
+                <CompletionModal
+                    visible={showCompletion}
+                    day={selectedDay}
+                    onClose={() => setShowCompletion(false)}
+                    onGoHome={() => { setShowCompletion(false); setMode('calendar'); }}
+                />
+            </>
+        );
     }
     return (
         <CalendarView currentDay={currentDay} completedDays={completedDays}

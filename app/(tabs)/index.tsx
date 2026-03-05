@@ -90,6 +90,7 @@ export default function DashboardScreen() {
     const { user, login, loading } = useAuthStore();
     const done = completedDays.length;
     const pct = ((done / 365) * 100).toFixed(1);
+    const todayDone = completedDays.includes(currentDay);
 
     return (
         <LinearGradient colors={GRAD} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={styles.gradient}>
@@ -216,16 +217,22 @@ export default function DashboardScreen() {
                         <TouchableOpacity activeOpacity={0.85}
                             onPress={() => router.push('/(tabs)/read')}
                             style={[styles.cta, {
-                                shadowColor: ACC, shadowOffset: { width: 0, height: 10 },
+                                shadowColor: todayDone ? '#22C55E' : ACC,
+                                shadowOffset: { width: 0, height: 10 },
                                 shadowOpacity: 0.45, shadowRadius: 22, elevation: 14,
+                                backgroundColor: todayDone ? '#16A34A' : ACC,
                             }]}
                         >
                             <View style={styles.ctaInner}>
                                 <View>
-                                    <Text style={styles.ctaSub}>準備好了嗎？</Text>
-                                    <Text style={styles.ctaMain}>開始今日讀經</Text>
+                                    <Text style={styles.ctaSub}>{todayDone ? '今日已完成！' : '準備好了嗎？'}</Text>
+                                    <Text style={styles.ctaMain}>{todayDone ? '再讀一次經文' : '開始今日讀經'}</Text>
                                 </View>
-                                <View style={styles.ctaCircle}><ArrowRight /></View>
+                                <View style={styles.ctaCircle}>
+                                    {todayDone
+                                        ? <Svg width={20} height={20} viewBox="0 0 24 24" fill="none"><Path d="M20 6L9 17l-5-5" stroke="#fff" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+                                        : <ArrowRight />}
+                                </View>
                             </View>
                         </TouchableOpacity>
                     </FadeUp>

@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import {
     View, Text, StyleSheet, ScrollView, TouchableOpacity,
-    TextInput, Alert, Dimensions, Platform, Animated,
+    TextInput, Alert, Dimensions, Platform, Animated, Share,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import { useTeamStore, type TeamMember } from '../../src/store/useTeamStore';
 import { useBibleStore } from '../../src/store/useBibleStore';
+import { useAuthStore } from '../../src/services/auth';
 import { useTheme, type ThemeColors } from '../../src/store/useThemeStore';
 
 const { width: W } = Dimensions.get('window');
@@ -219,7 +220,7 @@ function SetupView({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }) {
 
 // ── Team Dashboard ────────────────────────────────────────────────────────────
 function TeamDashboard({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }) {
-    const { teamName, teamId: inviteCode, members, leaveTeam, refreshTeam, loading } = useTeamStore();
+    const { teamName, teamId: inviteCode, members, activities, leaveTeam, refreshTeam, loading } = useTeamStore();
     const [copied, setCopied] = useState(false);
 
     useEffect(() => {
@@ -231,6 +232,16 @@ function TeamDashboard({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }
         await Clipboard.setStringAsync(inviteCode);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
+    }
+
+    async function shareCode() {
+        if (!inviteCode) return;
+        try {
+            await Share.share({
+                message: `加入我的讀經小組「${teamName}」！\n邀請碼：${inviteCode}\n下載 BibleDaily App 後輸入邀請碼即可加入`,
+                title: '邀請你加入讀經小組',
+            });
+        } catch (_) { }
     }
 
     const totalCompleted = members.reduce((sum, m) => sum + m.completedCount, 0);
@@ -285,16 +296,16 @@ function TeamDashboard({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }
             </FadeUp>
 
             {/* Activity Feed */}
-            {useTeamStore.getState().activities.length > 0 && (
+            {activities.length > 0 && (
                 <FadeUp delay={200}>
                     <View style={s.sectionHead}>
                         <Text style={s.sectionTitle}>團隊動態</Text>
                     </View>
                     <View style={[s.card, lifted, { padding: 12 }]}>
-                        {useTeamStore.getState().activities.map((a, i) => (
+                        {activities.map((a, i) => (
                             <View key={i}>
                                 <ActivityCard activity={a} t={t} s={s} />
-                                {i < useTeamStore.getState().activities.length - 1 && <View style={s.activityDivider} />}
+                                {i < activities.length - 1 && <View style={s.activityDivider} />}
                             </View>
                         ))}
                     </View>
@@ -317,8 +328,6 @@ function TeamDashboard({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }
 }
 
 // ── Screen ────────────────────────────────────────────────────────────────────
-import { useAuthStore } from '../../src/services/auth';
-import { useMemo } from 'react';
 
 export default function TeamScreen() {
     const theme = useTheme();
