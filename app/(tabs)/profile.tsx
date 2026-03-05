@@ -559,7 +559,7 @@ const createStyles = (t: ThemeColors) => StyleSheet.create({
     },
 
     // Theme switcher
-    themeRow: { flexDirection: 'row', gap: 10, paddingBottom: 4, paddingHorizontal: 4 },
+    themeRow: { flexDirection: 'row', gap: 10, paddingBottom: 8, paddingTop: 6, paddingHorizontal: 6 },
     themeCardOuter: {
         width: 90, height: 60,
         borderRadius: 14,

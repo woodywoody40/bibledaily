@@ -268,7 +268,7 @@ function TeamDashboard({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }
                             {copied && <Text style={s.copiedText}>已複製</Text>}
                         </TouchableOpacity>
                         <TouchableOpacity onPress={shareCode} style={[s.shareBtn, { backgroundColor: t.ACC }]} activeOpacity={0.85}>
-                            <Text style={s.shareBtnText}>📤 邀請好友</Text>
+                            <Text style={s.shareBtnText}>分享 ↗</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
