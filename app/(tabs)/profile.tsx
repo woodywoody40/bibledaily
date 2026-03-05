@@ -343,12 +343,24 @@ export default function ProfileScreen() {
                     <FadeUp delay={100}>
                         <View style={s.section}>
                             <Text style={s.sectionTitle}>風格與主題</Text>
-                            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.themeRow}>
+                            <ScrollView horizontal showsHorizontalScrollIndicator={false}
+                                contentContainerStyle={s.themeRow}
+                            >
                                 {themeOptions.map(opt => (
-                                    <TouchableOpacity key={opt.id} onPress={() => setTheme(opt.id)} activeOpacity={0.85}
-                                        style={[s.themeCard, themeType === opt.id && { borderColor: '#fff', borderWidth: 2.5 }]}>
-                                        <LinearGradient colors={[...opt.colors] as [string, string, ...string[]]} style={StyleSheet.absoluteFill} />
-                                        <Text style={[s.themeLabel, { color: '#fff' }]}>{opt.label}</Text>
+                                    <TouchableOpacity key={opt.id} onPress={() => setTheme(opt.id)} activeOpacity={0.8}>
+                                        <View style={[
+                                            s.themeCardOuter,
+                                            themeType === opt.id && s.themeCardSelected,
+                                        ]}>
+                                            <LinearGradient
+                                                colors={[...opt.colors] as [string, string, ...string[]]}
+                                                style={s.themeCardInner}
+                                                start={{ x: 0, y: 0 }}
+                                                end={{ x: 1, y: 1 }}
+                                            >
+                                                <Text style={s.themeLabel}>{opt.label}</Text>
+                                            </LinearGradient>
+                                        </View>
                                     </TouchableOpacity>
                                 ))}
                             </ScrollView>
@@ -547,8 +559,20 @@ const createStyles = (t: ThemeColors) => StyleSheet.create({
 
     // Theme switcher
     themeRow: { flexDirection: 'row', gap: 10, paddingBottom: 4, paddingHorizontal: 4 },
-    themeCard: { width: 90, height: 60, borderRadius: 14, overflow: 'hidden', justifyContent: 'center', alignItems: 'center', position: 'relative' },
-    themeLabel: { fontSize: 12, fontWeight: '800', textShadowColor: 'rgba(0,0,0,0.3)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
+    themeCardOuter: {
+        width: 90, height: 60,
+        borderRadius: 14, padding: 2,
+        backgroundColor: 'transparent',
+    },
+    themeCardSelected: {
+        padding: 2,
+        backgroundColor: 'rgba(255,255,255,0.9)',
+    },
+    themeCardInner: {
+        flex: 1, borderRadius: 12,
+        justifyContent: 'center', alignItems: 'center',
+    },
+    themeLabel: { fontSize: 12, fontWeight: '800', color: '#fff', textShadowColor: 'rgba(0,0,0,0.3)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
 
     // Profile card
     profileCard: { backgroundColor: t.CARD, borderRadius: 24, padding: 20, marginBottom: 20 },
