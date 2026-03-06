@@ -8,6 +8,28 @@ function genCode(): string {
     return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
 }
 
+// ── Expo Push helper ──────────────────────────────────────────────────────────
+async function sendExpoPush(tokens: string[], title: string, body: string, data?: object) {
+    if (!tokens.length) return;
+    const messages = tokens.map(to => ({
+        to,
+        sound: 'default',
+        title,
+        body,
+        data: data ?? {},
+        priority: 'high',
+    }));
+    try {
+        await fetch('https://exp.host/--/api/v2/push/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(messages),
+        });
+    } catch (_) {
+        // Best-effort — silently ignore push failures
+    }
+}
+
 // POST /api/teams — create a new team
 teams.post('/', async (c) => {
     const userId = c.get('userId');
@@ -121,6 +143,59 @@ teams.delete('/:id/leave', async (c) => {
     const teamId = c.req.param('id');
     await c.env.DB.prepare('DELETE FROM team_members WHERE team_id=? AND user_id=?').bind(teamId, userId).run();
     return c.json({ ok: true });
+});
+
+// POST /api/teams/:id/nudge — send an interaction/push to a teammate
+teams.post('/:id/nudge', async (c) => {
+    const senderUserId = c.get('userId');
+    const teamId = c.req.param('id');
+    const body = await c.req.json<{ targetUserId: string; type?: string }>();
+    const { targetUserId, type = 'nudge' } = body;
+
+    if (!targetUserId) return c.json({ error: 'targetUserId_required' }, 400);
+    if (targetUserId === senderUserId) return c.json({ error: 'cannot_nudge_self' }, 400);
+
+    // Verify both users are in this team
+    const [senderMember, targetMember] = await Promise.all([
+        c.env.DB.prepare('SELECT 1 FROM team_members WHERE team_id=? AND user_id=?').bind(teamId, senderUserId).first(),
+        c.env.DB.prepare('SELECT 1 FROM team_members WHERE team_id=? AND user_id=?').bind(teamId, targetUserId).first(),
+    ]);
+    if (!senderMember || !targetMember) return c.json({ error: 'not_member' }, 403);
+
+    // Get sender name
+    const sender = await c.env.DB.prepare('SELECT display_name FROM users WHERE id=?')
+        .bind(senderUserId).first<{ display_name: string }>();
+    const senderName = sender?.display_name ?? '隊友';
+
+    // Get target's push tokens
+    const { results: tokenRows } = await c.env.DB.prepare(
+        'SELECT token FROM push_tokens WHERE user_id=?'
+    ).bind(targetUserId).all() as { results: { token: string }[] };
+    const tokens = tokenRows.map(r => r.token);
+
+    // Customize message based on interaction type
+    let title = '你的讀經小隊在呼喚你！';
+    let message = `${senderName} 正在等你一起完成今天的讀經任務！`;
+
+    if (type === 'fire') {
+        title = '來自隊友的鼓勵！';
+        message = `${senderName} 覺得你超棒，傳送了一個火力支援給你！`;
+    } else if (type === 'pray') {
+        title = '隊友為你禱告';
+        message = `${senderName} 正在為你讀經的進度禱告守望！`;
+    } else if (type === 'clap') {
+        title = '太棒了！';
+        message = `${senderName} 為你的讀經進度拍手叫好！`;
+    }
+
+    await sendExpoPush(
+        tokens,
+        title,
+        message,
+        { url: '/(tabs)/read' }
+    );
+
+    return c.json({ ok: true, pushed: tokens.length });
 });
 
 export default teams;

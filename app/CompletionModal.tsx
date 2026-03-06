@@ -10,6 +10,19 @@ import Svg, { Path, Circle, G } from 'react-native-svg';
 import { useTheme } from '../src/store/useThemeStore';
 import { useBibleStore } from '../src/store/useBibleStore';
 
+// ── Freeze ticket icon ─────────────────────────────────────────────────────────
+function ShieldCheck({ color }: { color: string }) {
+    return (
+        <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+            <Path
+                d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"
+            />
+            <Path d="M9 12l2 2 4-4" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+    );
+}
+
 const { width: W } = Dimensions.get('window');
 
 // ── Confetti particle ──────────────────────────────────────────────────────────
@@ -146,7 +159,7 @@ interface Props {
 
 export default function CompletionModal({ visible, day, onClose, onGoHome }: Props) {
     const theme = useTheme();
-    const { currentStreak } = useBibleStore();
+    const { currentStreak, ticketJustEarned, freezeTickets } = useBibleStore();
     const cardScale = useRef(new Animated.Value(0.7)).current;
     const cardOpacity = useRef(new Animated.Value(0)).current;
     const backdropOpacity = useRef(new Animated.Value(0)).current;
@@ -209,6 +222,21 @@ export default function CompletionModal({ visible, day, onClose, onGoHome }: Pro
                                 </Text>
                             </View>
                         </View>
+
+                        {/* ── Ticket earned banner ── */}
+                        {ticketJustEarned && (
+                            <View style={[styles.ticketBanner, { backgroundColor: `${theme.ACC}12`, borderColor: `${theme.ACC}30` }]}>
+                                <View style={[styles.ticketIconWrap, { backgroundColor: `${theme.ACC}20` }]}>
+                                    <ShieldCheck color={theme.ACC} />
+                                </View>
+                                <View style={{ flex: 1, gap: 2 }}>
+                                    <Text style={[styles.ticketTitle, { color: theme.TEXT }]}>獲得 1 張安息日券！</Text>
+                                    <Text style={[styles.ticketSub, { color: theme.MUTED }]}>
+                                        目前囤積 {freezeTickets} / 3 張 · 遺漏一天時自動保護連勝
+                                    </Text>
+                                </View>
+                            </View>
+                        )}
 
                         {/* Divider */}
                         <View style={[styles.divider, { backgroundColor: `${theme.ACC}15` }]} />
@@ -295,4 +323,17 @@ const styles = StyleSheet.create({
     primaryBtnText: { color: '#fff', fontSize: 16, fontWeight: '900' },
     secondaryBtn: { alignItems: 'center', paddingVertical: 4 },
     secondaryBtnText: { fontSize: 14, fontWeight: '600' },
+
+    // Ticket banner
+    ticketBanner: {
+        flexDirection: 'row', alignItems: 'center', gap: 12,
+        borderRadius: 16, borderWidth: 1,
+        paddingHorizontal: 14, paddingVertical: 12,
+    },
+    ticketIconWrap: {
+        width: 36, height: 36, borderRadius: 10,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    ticketTitle: { fontSize: 13, fontWeight: '800' },
+    ticketSub: { fontSize: 11, fontWeight: '500', lineHeight: 16 },
 });

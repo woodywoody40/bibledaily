@@ -49,6 +49,8 @@ export interface RemoteProgress {
     startDate: string;
     completedDays: number[];
     currentStreak: number;
+    freezeTickets: number;
+    lastFreezeUsedDate: string | null;
 }
 export async function fetchProgress(): Promise<RemoteProgress> {
     return apiFetch('/api/reading');
@@ -78,4 +80,14 @@ export async function fetchTeam(inviteCode: string): Promise<RemoteTeam> {
 }
 export async function leaveTeam(inviteCode: string): Promise<void> {
     await apiFetch(`/api/teams/${inviteCode}/leave`, { method: 'DELETE' });
+}
+
+// ── Nudge ─────────────────────────────────────────────────────────────────
+export async function nudgeTeammate(inviteCode: string, targetUserId: string, type?: string): Promise<void> {
+    await apiFetch(`/api/teams/${inviteCode}/nudge`, { method: 'POST', body: JSON.stringify({ targetUserId, type }) });
+}
+
+// ── Push token registration ────────────────────────────────────────────────
+export async function registerPushToken(token: string, platform: string): Promise<void> {
+    await apiFetch('/api/push-token', { method: 'PUT', body: JSON.stringify({ token, platform }) });
 }

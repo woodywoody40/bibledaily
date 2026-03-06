@@ -5,6 +5,7 @@ import { fetchProgress, syncProgress } from '../services/api';
 import { useAuthStore } from '../services/auth';
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
+const MAX_FREEZE_TICKETS = 3;
 
 export function dateToPlanDay(date: Date, startDate: string): number | null {
     const start = new Date(startDate);
@@ -28,6 +29,12 @@ function todayISO(): string {
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 }
 
+function yesterdayISO(): string {
+    const t = new Date();
+    t.setDate(t.getDate() - 1);
+    return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+}
+
 function calcStreak(completedDays: number[]): number {
     if (!completedDays.length) return 0;
     let streak = 0;
@@ -45,11 +52,26 @@ interface BibleState {
     currentDay: number;
     completedDays: number[];
     currentStreak: number;
+
+    // ── 安息日券 (Sabbath Freeze) ─────────────────────────────────────────────
+    freezeTickets: number;
+    /** ISO date string of the last day a freeze was auto-consumed */
+    lastFreezeUsedDate: string | null;
+    /** Set to true on app-open when a freeze was auto-consumed — cleared after UI reads it */
+    freezeJustUsed: boolean;
+    /** Set to true on completeDay if a new ticket was just earned */
+    ticketJustEarned: boolean;
+
     syncCurrentDay: () => void;
     completeDay: (day: number) => Promise<void>;
     resetProgress: () => void;
-    pullData: () => Promise<void>; // Fetch from server
+    pullData: () => Promise<void>;
     setStartDate: (date: string) => Promise<void>;
+
+    /** Called on app open — checks if yesterday was missed and auto-uses a freeze ticket */
+    checkAndApplyFreeze: () => void;
+    /** Clears the just-used / just-earned flags after the UI has shown them */
+    clearFreezeFlags: () => void;
 }
 
 export const useBibleStore = create<BibleState>()(
@@ -59,6 +81,12 @@ export const useBibleStore = create<BibleState>()(
             currentDay: 1,
             completedDays: [],
             currentStreak: 0,
+
+            // Sabbath Freeze initial state
+            freezeTickets: 0,
+            lastFreezeUsedDate: null,
+            freezeJustUsed: false,
+            ticketJustEarned: false,
 
             syncCurrentDay: () => {
                 const { startDate } = get();
@@ -72,13 +100,29 @@ export const useBibleStore = create<BibleState>()(
             },
 
             completeDay: async (day: number) => {
-                const { completedDays, startDate } = get();
+                const { completedDays, startDate, freezeTickets, lastFreezeUsedDate } = get();
                 if (completedDays.includes(day)) return;
 
                 const newCompleted = [...completedDays, day].sort((a, b) => a - b);
                 const streak = calcStreak(newCompleted);
 
-                set({ completedDays: newCompleted, currentStreak: streak });
+                // ── Earn a ticket every 7 completed days (max MAX_FREEZE_TICKETS) ──
+                const prevCount = completedDays.length;
+                const newCount = newCompleted.length;
+                const ticketEarned =
+                    Math.floor(newCount / 7) > Math.floor(prevCount / 7) &&
+                    freezeTickets < MAX_FREEZE_TICKETS;
+
+                const newTickets = ticketEarned
+                    ? Math.min(freezeTickets + 1, MAX_FREEZE_TICKETS)
+                    : freezeTickets;
+
+                set({
+                    completedDays: newCompleted,
+                    currentStreak: streak,
+                    freezeTickets: newTickets,
+                    ticketJustEarned: ticketEarned,
+                });
 
                 // Sync to backend if logged in
                 const authUser = useAuthStore.getState().user;
@@ -88,6 +132,8 @@ export const useBibleStore = create<BibleState>()(
                             completedDays: newCompleted,
                             currentStreak: streak,
                             startDate,
+                            freezeTickets: newTickets,
+                            lastFreezeUsedDate,
                         });
                     } catch (e) {
                         console.error('Failed to sync progress:', e);
@@ -96,10 +142,16 @@ export const useBibleStore = create<BibleState>()(
             },
 
             resetProgress: () => {
-                // Only clear local state. Do NOT sync to backend here,
-                // so cloud progress is preserved for the next login.
-                // (User can explicitly reset from profile if needed)
-                set({ startDate: todayISO(), currentDay: 1, completedDays: [], currentStreak: 0 });
+                set({
+                    startDate: todayISO(),
+                    currentDay: 1,
+                    completedDays: [],
+                    currentStreak: 0,
+                    freezeTickets: 0,
+                    lastFreezeUsedDate: null,
+                    freezeJustUsed: false,
+                    ticketJustEarned: false,
+                });
             },
 
             pullData: async () => {
@@ -111,6 +163,8 @@ export const useBibleStore = create<BibleState>()(
                         startDate: data.startDate,
                         completedDays: data.completedDays,
                         currentStreak: data.currentStreak,
+                        freezeTickets: data.freezeTickets ?? 0,
+                        lastFreezeUsedDate: data.lastFreezeUsedDate ?? null,
                     });
                     get().syncCurrentDay();
                 } catch (e) {
@@ -122,7 +176,6 @@ export const useBibleStore = create<BibleState>()(
                 set({ startDate: date });
                 get().syncCurrentDay();
 
-                // Sync to backend if logged in
                 const authUser = useAuthStore.getState().user;
                 if (authUser) {
                     try {
@@ -130,12 +183,72 @@ export const useBibleStore = create<BibleState>()(
                             completedDays: get().completedDays,
                             currentStreak: get().currentStreak,
                             startDate: date,
+                            freezeTickets: get().freezeTickets,
+                            lastFreezeUsedDate: get().lastFreezeUsedDate,
                         });
                     } catch (e) {
                         console.error('Failed to sync progress:', e);
                     }
                 }
-            }
+            },
+
+            // ── Sabbath Freeze logic ──────────────────────────────────────────
+            checkAndApplyFreeze: () => {
+                const {
+                    completedDays,
+                    currentDay,
+                    freezeTickets,
+                    lastFreezeUsedDate,
+                    startDate,
+                } = get();
+
+                const today = todayISO();
+                const yesterday = yesterdayISO();
+
+                // Already used a freeze today? skip.
+                if (lastFreezeUsedDate === today) return;
+
+                // Was yesterday already completed? No need for freeze.
+                const yesterdayPlanDay = dateToPlanDay(new Date(yesterday + 'T12:00:00'), startDate);
+                if (yesterdayPlanDay === null) return;
+                if (completedDays.includes(yesterdayPlanDay)) return;
+
+                // Check streak would be broken without freeze
+                const streak = calcStreak(completedDays);
+                if (streak === 0) return; // no streak to protect
+
+                // Do we have tickets?
+                if (freezeTickets <= 0) return;
+
+                // Auto-consume one ticket and "ghost-complete" yesterday to maintain streak
+                const newCompleted = [...completedDays, yesterdayPlanDay].sort((a, b) => a - b);
+                const newStreak = calcStreak(newCompleted);
+                const newTickets = freezeTickets - 1;
+
+                set({
+                    completedDays: newCompleted,
+                    currentStreak: newStreak,
+                    freezeTickets: newTickets,
+                    lastFreezeUsedDate: today,
+                    freezeJustUsed: true,
+                });
+
+                // Sync freeze consumption to backend (async, best-effort)
+                const authUser = useAuthStore.getState().user;
+                if (authUser) {
+                    syncProgress({
+                        completedDays: newCompleted,
+                        currentStreak: newStreak,
+                        startDate,
+                        freezeTickets: newTickets,
+                        lastFreezeUsedDate: today,
+                    }).catch(() => { });
+                }
+            },
+
+            clearFreezeFlags: () => {
+                set({ freezeJustUsed: false, ticketJustEarned: false });
+            },
         }),
         {
             name: 'bible-storage',

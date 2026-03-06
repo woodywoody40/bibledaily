@@ -5,6 +5,7 @@
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
 import { getLineLoginUrl, setToken, clearToken, fetchMe } from './api';
+import { uploadPushToken } from '../utils/notifications';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -55,6 +56,9 @@ export const useAuthStore = create<AuthState>()(
                             const { useBibleStore } = await import('../store/useBibleStore');
                             await useBibleStore.getState().pullData();
                             useBibleStore.getState().syncCurrentDay();
+
+                            // 上傳 push token 以支援 Nudge 功能（背景執行）
+                            uploadPushToken().catch(() => { });
                         } else {
                             console.warn('LINE login error:', error);
                             set({ loading: false });
@@ -84,6 +88,8 @@ export const useAuthStore = create<AuthState>()(
                     const me = await fetchMe();
                     set({ user: me });
                     // session valid → pullData is called by _layout.tsx after this
+                    // 重新上傳 push token（token 可能因重裝 APP 而改變）
+                    uploadPushToken().catch(() => { });
                 } catch {
                     // Token expired or missing — stay logged out
                     await clearToken();

@@ -37,8 +37,7 @@ function IconBook({ color }: { color: string }) {
 function IconFlame({ color }: { color: string }) {
     return (
         <Svg width={80} height={80} viewBox="0 0 24 24" fill="none">
-            <Path d="M8.5 14.5A2.5 2.5 0 0 0 11 17c.9 0 1.71-.5 2.13-1.25.5.9.87 1.51.87 2.25a4 4 0 0 1-8 0c0-2.25 1.5-4 3.5-4.5z" fill={`${color}30`} stroke={color} strokeWidth={1.5} strokeLinecap="round" />
-            <Path d="M12 2c0 4-4 6-4 10a5 5 0 0 0 10 0c0-4-3-6-4-10" fill={`${color}20`} stroke={color} strokeWidth={1.5} strokeLinecap="round" />
+            <Path d="M12.96 2.286a.75.75 0 0 0-1.071-.136 9.742 9.742 0 0 0-3.539 6.177A7.547 7.547 0 0 1 6.648 6.61a.75.75 0 0 0-1.152-.082A9 9 0 1 0 15.68 4.534a7.46 7.46 0 0 1-2.717-2.248zM15.75 14.25a3.75 3.75 0 1 1-7.313-1.172c.628.465 1.35.81 2.133 1a5.99 5.99 0 0 1 1.925-3.545 3.75 3.75 0 0 1 3.255 3.717z" fill={`${color}30`} stroke={color} strokeWidth={1} strokeLinejoin="round" />
         </Svg>
     );
 }

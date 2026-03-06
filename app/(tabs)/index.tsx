@@ -1,15 +1,17 @@
-import { useEffect, useRef, useMemo } from 'react';
+import { useEffect, useRef, useMemo, useState } from 'react';
 import {
     View, Text, StyleSheet, ScrollView,
-    TouchableOpacity, Dimensions, Platform, Animated,
+    TouchableOpacity, Dimensions, Platform, Animated, Alert
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import Svg, { Path, Circle, Defs, LinearGradient as SvgGrad, Stop } from 'react-native-svg';
+import Svg, { Path, Circle, Defs, LinearGradient as SvgGrad, Stop, Rect } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useBibleStore } from '../../src/store/useBibleStore';
 import { useAuthStore } from '../../src/services/auth';
 import { useTheme, type ThemeColors } from '../../src/store/useThemeStore';
+import { useTeamStore, type TeamMember } from '../../src/store/useTeamStore';
+import FreezeToast from '../../src/components/FreezeToast';
 
 const { width } = Dimensions.get('window');
 const CARD_W = width - 40;
@@ -78,6 +80,146 @@ function FadeUp({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
     );
 }
 
+// ── Shield icon for freeze ticket display ──────────────────────────────────────
+function ShieldIcon({ color, size = 14 }: { color: string; size?: number }) {
+    return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+            <Path
+                d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"
+            />
+        </Svg>
+    );
+}
+
+// ── Squad status bar component ─────────────────────────────────────────────────
+function SquadStatusBar({ members, theme, floatStyle }: {
+    members: TeamMember[];
+    theme: ThemeColors;
+    floatStyle: object;
+}) {
+    // Show max 4 members
+    const visible = members.slice(0, 4);
+    const todayPlanDay = useBibleStore(s => s.currentDay);
+
+    return (
+        <View style={[squadStyles.container, { backgroundColor: theme.CARD }, floatStyle]}>
+            <View style={squadStyles.header}>
+                <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
+                    <Path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
+                        stroke={theme.ACC} strokeWidth={2} strokeLinecap="round" />
+                    <Circle cx="9" cy="7" r="4" stroke={theme.ACC} strokeWidth={2} />
+                    <Path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
+                        stroke={theme.ACC} strokeWidth={2} strokeLinecap="round" />
+                </Svg>
+                <Text style={[squadStyles.label, { color: theme.MUTED }]}>讀經小隊</Text>
+            </View>
+
+            <View style={squadStyles.membersRow}>
+                {visible.map((m, i) => {
+                    const hasDoneToday = m.currentDay > todayPlanDay;
+                    const avatarColors = ['#6366F1', '#EC4899', '#F59E0B', '#10B981'];
+                    const avatarColor = avatarColors[i % avatarColors.length];
+                    return (
+                        <View key={m.id} style={squadStyles.memberPill}>
+                            <View style={[
+                                squadStyles.statusDot,
+                                { backgroundColor: hasDoneToday ? '#22C55E' : '#D1D5DB' },
+                            ]} />
+                            <View style={[squadStyles.avatarCircle, { backgroundColor: avatarColor + '22' }]}>
+                                <Text style={[squadStyles.avatarText, { color: avatarColor }]}>
+                                    {m.name[0]}
+                                </Text>
+                            </View>
+                            <Text style={[squadStyles.memberName, { color: m.isMe ? theme.ACC : theme.TEXT }]}
+                                numberOfLines={1}>
+                                {m.isMe ? '我' : m.name.split('')[0]}
+                            </Text>
+                        </View>
+                    );
+                })}
+            </View>
+
+            <View style={squadStyles.legend}>
+                <View style={[squadStyles.legendDot, { backgroundColor: '#22C55E' }]} />
+                <Text style={[squadStyles.legendText, { color: theme.MUTED }]}>今日已讀</Text>
+                <View style={[squadStyles.legendDot, { backgroundColor: '#D1D5DB', marginLeft: 10 }]} />
+                <Text style={[squadStyles.legendText, { color: theme.MUTED }]}>未讀</Text>
+            </View>
+        </View>
+    );
+}
+
+const squadStyles = StyleSheet.create({
+    container: {
+        borderRadius: 20,
+        paddingHorizontal: 18,
+        paddingVertical: 14,
+        gap: 10,
+    },
+    header: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    label: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' },
+    membersRow: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
+    memberPill: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    statusDot: { width: 8, height: 8, borderRadius: 4 },
+    avatarCircle: {
+        width: 30, height: 30, borderRadius: 8,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    avatarText: { fontSize: 13, fontWeight: '800' },
+    memberName: { fontSize: 12, fontWeight: '600', maxWidth: 40 },
+    legend: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+    legendDot: { width: 6, height: 6, borderRadius: 3 },
+    legendText: { fontSize: 10, fontWeight: '600' },
+});
+
+// ── Freeze ticket counter pill ─────────────────────────────────────────────────
+function FreezeCounter({ count, theme }: { count: number; theme: ThemeColors }) {
+    const isEmpty = count === 0;
+
+    // 漸層背景上的小按鈕，需要高對比的實體背景（例如純白 / 深灰）才會清楚
+    const bg = theme.CARD;
+    const color = isEmpty ? theme.MUTED : theme.ACC;
+
+    return (
+        <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => Alert.alert(
+                '安息日券',
+                `目前擁有的數量：${count} 張\n\n連續讀經 7 天即可獲得 1 張（最多 3 張）。當你某天太忙錯過讀經時，系統會在隔日自動幫你消耗 1 張，保護你的連續天數不中斷！`
+            )}
+            style={[
+                freezeStyles.pill,
+                {
+                    backgroundColor: bg,
+                    borderColor: 'rgba(0,0,0,0.05)',
+                    opacity: isEmpty ? 0.85 : 1, // 沒票的時候稍微透明一點，但仍保有足夠對比
+                    shadowColor: theme.SHD,
+                    shadowOffset: { width: 0, height: 6 },
+                    shadowOpacity: 0.2,
+                    shadowRadius: 16,
+                    elevation: 8,
+                },
+            ]}
+        >
+            <ShieldIcon color={color} size={12} />
+            <Text style={[freezeStyles.text, { color }]}>安息卷 ×{count}</Text>
+        </TouchableOpacity>
+    );
+}
+
+const freezeStyles = StyleSheet.create({
+    pill: {
+        flexDirection: 'row', alignItems: 'center', gap: 4,
+        borderRadius: 10, borderWidth: 1,
+        paddingHorizontal: 9, paddingVertical: 4,
+        marginTop: 4,
+    },
+    text: { fontSize: 12, fontWeight: '800' },
+});
+
+// ── Main screen ───────────────────────────────────────────────────────────────
+
 export default function DashboardScreen() {
     const theme = useTheme();
     const { GRAD, GRAD_LOC, GRAD_START, GRAD_END, ACC, ACCL, ACCM, CARD, TEXT, MUTED, SHD, BG } = theme;
@@ -85,15 +227,55 @@ export default function DashboardScreen() {
     const floatStyle = useMemo(() => getFloatStyle(SHD), [SHD]);
 
     const router = useRouter();
-    const { currentStreak, completedDays, currentDay } = useBibleStore();
+    const {
+        currentStreak, completedDays, currentDay,
+        freezeTickets, freezeJustUsed, ticketJustEarned,
+        checkAndApplyFreeze, clearFreezeFlags,
+    } = useBibleStore();
     const { user, login, loading } = useAuthStore();
+    const { teamId, members } = useTeamStore();
+
     const done = completedDays.length;
     const pct = ((done / 365) * 100).toFixed(1);
     const todayDone = completedDays.includes(currentDay);
 
+    // Toast state
+    const [toastVisible, setToastVisible] = useState(false);
+    const [toastMode, setToastMode] = useState<'freeze' | 'ticket'>('freeze');
+
+    // On mount: check if freeze should be auto-applied
+    useEffect(() => {
+        checkAndApplyFreeze();
+    }, []);
+
+    // Show toast when flags are set
+    useEffect(() => {
+        if (freezeJustUsed) {
+            setToastMode('freeze');
+            setToastVisible(true);
+        } else if (ticketJustEarned) {
+            setToastMode('ticket');
+            setToastVisible(true);
+        }
+    }, [freezeJustUsed, ticketJustEarned]);
+
+    const hasTeam = !!teamId && members.length > 0;
+
     return (
         <LinearGradient colors={[...GRAD] as [string, string, ...string[]]} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={styles.gradient}>
             <SafeAreaView style={styles.safe}>
+                {/* Freeze toast — floats above everything */}
+                <FreezeToast
+                    visible={toastVisible}
+                    mode={toastMode}
+                    ticketCount={freezeTickets}
+                    theme={theme}
+                    onHide={() => {
+                        setToastVisible(false);
+                        clearFreezeFlags();
+                    }}
+                />
+
                 <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
                     <FadeUp delay={0}>
@@ -102,8 +284,12 @@ export default function DashboardScreen() {
                                 <Text style={styles.eyebrow}>每日讀經</Text>
                                 <Text style={styles.title}>一年讀完聖經</Text>
                             </View>
-                            <View style={[styles.dayChip, floatStyle]}>
-                                <Text style={styles.dayChipText}>Day {currentDay}</Text>
+                            <View style={styles.topRight}>
+                                <View style={[styles.dayChip, floatStyle]}>
+                                    <Text style={styles.dayChipText}>Day {currentDay}</Text>
+                                </View>
+                                {/* Freeze ticket counter */}
+                                <FreezeCounter count={freezeTickets} theme={theme} />
                             </View>
                         </View>
                     </FadeUp>
@@ -119,7 +305,7 @@ export default function DashboardScreen() {
                             >
                                 <View style={styles.loginBannerLeft}>
                                     <Text style={styles.loginBannerTitle}>
-                                        {loading ? '登入中...' : '🔐 登入以同步進度'}
+                                        {loading ? '登入中...' : '登入以同步進度'}
                                     </Text>
                                     <Text style={styles.loginBannerSub}>
                                         用 LINE 登入，讀經進度自動雲端保存
@@ -133,9 +319,20 @@ export default function DashboardScreen() {
                     ) : (
                         <FadeUp delay={40}>
                             <View style={styles.userGreeting}>
-                                <Text style={styles.greetingText}>👋 {user.name}</Text>
+                                <Text style={styles.greetingText}>你好，{user.name}</Text>
                                 <Text style={styles.greetingSync}>進度已同步</Text>
                             </View>
+                        </FadeUp>
+                    )}
+
+                    {/* ── 小隊狀態列 (Squad Status Bar) ─────────────────────── */}
+                    {hasTeam && (
+                        <FadeUp delay={60}>
+                            <SquadStatusBar
+                                members={members}
+                                theme={theme}
+                                floatStyle={floatStyle}
+                            />
                         </FadeUp>
                     )}
 
@@ -240,6 +437,7 @@ const createStyles = (t: ThemeColors) => StyleSheet.create({
         textShadowColor: 'rgba(0,0,0,0.15)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4,
         ...(Platform.OS === 'ios' ? { fontFamily: 'Georgia' } : {}),
     },
+    topRight: { alignItems: 'flex-end', gap: 4 },
     dayChip: { backgroundColor: t.CARD, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, marginTop: 8 },
     dayChipText: { fontSize: 13, fontWeight: '800', color: t.ACC },
 

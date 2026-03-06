@@ -1,4 +1,6 @@
 import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { Platform } from 'react-native';
+import { registerPushToken } from '../services/api';
 
 const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
@@ -16,7 +18,6 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
     try {
         const Notifications = await import('expo-notifications');
         const Device = await import('expo-device');
-        const { Platform } = await import('react-native');
 
         if (!Device.default.isDevice) return null;
 
@@ -37,9 +38,36 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
             });
         }
 
-        return null;
+        // Get the Expo push token
+        const projectId =
+            Constants.expoConfig?.extra?.eas?.projectId ??
+            Constants.easConfig?.projectId;
+
+        const tokenData = await Notifications.getExpoPushTokenAsync(
+            projectId ? { projectId } : undefined
+        );
+        const expoPushToken = tokenData.data;
+
+        return expoPushToken;
     } catch (e) {
+        console.warn('[Notifications] Failed to get push token:', e);
         return null;
+    }
+}
+
+/**
+ * Register push token with the backend so teammates can nudge this user.
+ * Should be called on login and on each app restart (token can rotate).
+ */
+export async function uploadPushToken(): Promise<void> {
+    if (isExpoGo) return;
+    try {
+        const token = await registerForPushNotificationsAsync();
+        if (!token) return;
+        await registerPushToken(token, Platform.OS);
+        console.log('[Notifications] Push token registered:', token);
+    } catch (e) {
+        console.warn('[Notifications] Failed to upload push token:', e);
     }
 }
 

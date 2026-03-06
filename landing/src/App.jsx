@@ -1,9 +1,9 @@
-﻿import { useEffect, useRef, useState, useMemo } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useInView, AnimatePresence } from 'framer-motion';
 import {
   BookOpen, DownloadCloud, Sparkles, Calendar, Flame, Users, Palette,
   Bell, CloudUpload, Bookmark, Award, ShieldCheck, CheckCircle2,
-  ArrowRight, Heart, Link, TrendingUp, Zap, Check
+  ArrowRight, Heart, Link, TrendingUp, Zap, Check, Shield, Star, Smartphone
 } from 'lucide-react';
 
 const APK_URL = 'https://expo.dev/artifacts/eas/ufNNhN94JG73T5mdwKbJiY.apk';
@@ -71,72 +71,78 @@ function PhoneMockup({ activeTheme }) {
             <p style={{ fontSize: 10, color: '#FFF', opacity: 0.9, marginBottom: 4 }}>每日讀經</p>
             <p style={{ fontSize: 24, fontWeight: 900, color: '#FFF', letterSpacing: 1 }}>一年讀完聖經</p>
           </div>
-          <div style={{ background: '#FFF', padding: '6px 14px', borderRadius: 16, boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
-            <span style={{ fontSize: 12, fontWeight: 800, color: t.fill }}>Day 2</span>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+            <div style={{ background: '#FFF', padding: '6px 14px', borderRadius: 16, boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
+              <span style={{ fontSize: 12, fontWeight: 800, color: t.fill }}>Day 22</span>
+            </div>
+            {/* Freeze ticket counter */}
+            <div style={{ background: `${t.fill}20`, border: `1px solid ${t.fill}40`, padding: '3px 10px', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 4 }}>
+              <Shield size={10} color={t.fill} />
+              <span style={{ fontSize: 11, fontWeight: 800, color: t.fill }}>×2</span>
+            </div>
           </div>
         </div>
 
-        {/* Sync Status bar */}
-        <div style={{ background: 'rgba(255,255,255,0.5)', backdropFilter: 'blur(10px)', borderRadius: 16, padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '1px solid rgba(255,255,255,0.5)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: 14 }}>👋</span>
-            <span style={{ fontSize: 14, fontWeight: 800, color: '#222' }}>木子。</span>
+        {/* Squad Status Bar */}
+        <div style={{ background: 'rgba(255,255,255,0.75)', backdropFilter: 'blur(10px)', borderRadius: 16, padding: '10px 14px', border: '1px solid rgba(255,255,255,0.7)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <span style={{ fontSize: 9, fontWeight: 800, color: '#999', letterSpacing: 1.2, textTransform: 'uppercase' }}>讀經小隊</span>
+          <div style={{ display: 'flex', gap: 10 }}>
+            {[
+              { name: '木', done: true, color: '#9C7A6D', me: true },
+              { name: '恩', done: true, color: '#8B9A94' },
+              { name: '民', done: false, color: '#7B8A9C' },
+              { name: '雅', done: false, color: '#6366F1' },
+            ].map((m, i) => (
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <div style={{ width: 6, height: 6, borderRadius: '50%', background: m.done ? '#22C55E' : '#D1D5DB' }} />
+                <div style={{ width: 24, height: 24, borderRadius: 6, background: `${m.color}22`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ fontSize: 11, fontWeight: 800, color: m.color }}>{m.name}</span>
+                </div>
+              </div>
+            ))}
           </div>
-          <span style={{ fontSize: 11, fontWeight: 800, color: t.fill }}>進度已同步</span>
         </div>
 
         {/* Stats Card */}
-        <div style={{ background: '#FFF', borderRadius: 24, padding: '20px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 8px 24px rgba(0,0,0,0.06)' }}>
+        <div style={{ background: '#FFF', borderRadius: 24, padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 8px 24px rgba(0,0,0,0.06)' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginBottom: 12 }}>
-              <span style={{ fontSize: 42, fontWeight: 900, color: '#111', lineHeight: 1 }}>0</span>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginBottom: 10 }}>
+              <span style={{ fontSize: 38, fontWeight: 900, color: '#111', lineHeight: 1 }}>22</span>
               <span style={{ fontSize: 11, fontWeight: 800, color: t.fill }}>天連續閱讀</span>
             </div>
-            <div style={{ display: 'flex', gap: 16 }}>
+            <div style={{ display: 'flex', gap: 12 }}>
               <div>
-                <span style={{ fontSize: 16, fontWeight: 800, color: '#111', display: 'block' }}>0</span>
+                <span style={{ fontSize: 15, fontWeight: 800, color: '#111', display: 'block' }}>22</span>
                 <span style={{ fontSize: 10, color: '#999', fontWeight: 600 }}>完成</span>
               </div>
               <div style={{ width: 1, background: '#EEE' }} />
               <div>
-                <span style={{ fontSize: 16, fontWeight: 800, color: '#111', display: 'block' }}>365</span>
+                <span style={{ fontSize: 15, fontWeight: 800, color: '#111', display: 'block' }}>343</span>
                 <span style={{ fontSize: 10, color: '#999', fontWeight: 600 }}>剩餘</span>
               </div>
             </div>
           </div>
           {/* Ring */}
-          <div style={{ position: 'relative', width: 70, height: 70 }}>
-            <svg width="70" height="70" viewBox="0 0 100 100" style={{ transform: 'rotate(-90deg)' }}>
+          <div style={{ position: 'relative', width: 64, height: 64 }}>
+            <svg width="64" height="64" viewBox="0 0 100 100" style={{ transform: 'rotate(-90deg)' }}>
               <circle cx="50" cy="50" r="40" fill="none" stroke="#F1F5F9" strokeWidth="12" />
-              <circle cx="50" cy="50" r="40" fill="none" stroke={t.fill} strokeWidth="12" strokeDasharray="251" strokeDashoffset={251 * (1 - 0.05)} strokeLinecap="round" />
+              <circle cx="50" cy="50" r="40" fill="none" stroke={t.fill} strokeWidth="12" strokeDasharray="251" strokeDashoffset={251 * (1 - 0.06)} strokeLinecap="round" />
             </svg>
             <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ fontSize: 11, fontWeight: 800, color: t.fill }}>0.0%</span>
+              <span style={{ fontSize: 10, fontWeight: 800, color: t.fill }}>6.0%</span>
             </div>
           </div>
         </div>
 
-        {/* Verse Card */}
-        <div style={{ background: '#FFF', borderRadius: 20, padding: 16, boxShadow: '0 8px 24px rgba(0,0,0,0.06)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
-            <Sparkles size={16} color="#F59E0B" />
-            <span style={{ fontSize: 14, fontWeight: 800, color: '#111' }}>每日金句</span>
-          </div>
-          <p style={{ fontSize: 14, color: '#222', lineHeight: 1.7, fontFamily: 'var(--serif)' }}>
-            「耶和華是我的牧者，我必不至缺乏。」
-          </p>
-          <p style={{ fontSize: 11, color: '#888', textAlign: 'right', marginTop: 12, fontWeight: 600 }}>— 詩篇 23:1</p>
-        </div>
-
         {/* Heatmap Card */}
-        <div style={{ background: '#FFF', borderRadius: 20, padding: 16, flex: 1, boxShadow: '0 8px 24px rgba(0,0,0,0.06)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 }}>
-            <span style={{ fontSize: 14, fontWeight: 800, color: '#111' }}>年度進度</span>
-            <span style={{ fontSize: 11, color: '#999', fontWeight: 700 }}>0 / 365</span>
+        <div style={{ background: '#FFF', borderRadius: 20, padding: 14, flex: 1, boxShadow: '0 8px 24px rgba(0,0,0,0.06)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
+            <span style={{ fontSize: 13, fontWeight: 800, color: '#111' }}>年度進度</span>
+            <span style={{ fontSize: 11, color: '#999', fontWeight: 700 }}>22 / 365</span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(14, 1fr)', gap: 3 }}>
             {Array.from({ length: 14 * 6 }).map((_, i) => (
-              <div key={i} style={{ aspectRatio: '1/1', borderRadius: 2, background: i === 1 ? t.fill : '#EBE6E1', opacity: i === 1 ? 1 : 0.7 }} />
+              <div key={i} style={{ aspectRatio: '1/1', borderRadius: 2, background: i < 22 ? t.fill : i === 22 ? `${t.fill}88` : '#EBE6E1', opacity: i < 22 ? 1 : 0.7 }} />
             ))}
           </div>
         </div>
@@ -182,8 +188,8 @@ function HeroSection() {
       <motion.div style={{ y, opacity, zIndex: 1, maxWidth: 800, textAlign: 'center', padding: '0 24px' }}>
 
         <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.1, type: 'spring', damping: 15 }}
-          style={{ width: 100, height: 100, margin: '0 auto 32px', borderRadius: 28, background: '#fff', boxShadow: '0 24px 60px rgba(156,122,109,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <img src="/icon.png" alt="App Logo" style={{ width: 70, height: 70, objectFit: 'contain' }} />
+          style={{ width: 100, height: 100, margin: '0 auto 32px', borderRadius: 25, boxShadow: '0 24px 60px rgba(156,122,109,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+          <img src="/icon.png" alt="App Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
@@ -281,11 +287,92 @@ function FeatureGrid() {
   );
 }
 
+// ── NEW: Retention Features Showcase ─────────────────────────────────────────
+function RetentionSection() {
+  const features = [
+    {
+      icon: Shield,
+      color: '#9C7A6D',
+      tag: '安息日券',
+      title: '中斷了？連勝依然燃燒',
+      desc: '連續讀經 7 天自動獲得一張「安息日券」（最多囤積 3 張）。某天太忙沒讀，隔天開啟 APP 時系統會溫柔提示：安息日券已替你保住連勝火把。',
+      flow: [
+        { step: '01', text: '連續完成 7 天讀經', color: '#9C7A6D' },
+        { step: '02', text: '系統彈出：獲得 1 張安息日券 🛡️', color: '#B8A29A' },
+        { step: '03', text: '某天忘記讀，隔天打開 APP', color: '#8B9A94' },
+        { step: '04', text: '系統告知：已為你保住連勝 🔥', color: '#9C7A6D' },
+      ],
+    },
+    {
+      icon: Users,
+      color: '#7B8A9C',
+      tag: '讀經小隊',
+      title: '戳一下隊友，讓他今天讀',
+      desc: '首頁加入兵乓球般的「小隊狀態列」，一眼看出隊友今天讀了沒。到了晚上還沒亮綠燈？點按頭像送出「戳一下」，讓對方手機收到友善提醒。',
+      flow: [
+        { step: '01', text: '首頁顯示隊友讀經燈號 🟢⚪', color: '#7B8A9C' },
+        { step: '02', text: '點按未讀隊友頭像送出 Nudge', color: '#6366F1' },
+        { step: '03', text: '對方收到：「你的隊友在等你！」', color: '#8B9A94' },
+        { step: '04', text: '全隊都亮綠燈 → 完美的一週 ⭐', color: '#F59E0B' },
+      ],
+    },
+  ];
+
+  return (
+    <section id="retention" style={{ padding: '120px 24px', background: 'linear-gradient(180deg, transparent 0%, rgba(156,122,109,0.03) 50%, transparent 100%)' }}>
+      <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+        <div style={{ textAlign: 'center', marginBottom: 80 }}>
+          <SectionTag icon={Zap} text="RETENTION SYSTEM" />
+          <Heading gradient>不再輕言放棄</Heading>
+          <p style={{ fontSize: 18, color: 'var(--text-muted)', maxWidth: 560, margin: '0 auto', lineHeight: 1.7 }}>
+            三道精心設計的心理安全網，讓每一次「差點放棄」都變成繼續前進的理由。
+          </p>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+          {features.map((f, fi) => (
+            <motion.div key={f.tag}
+              initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: fi * 0.2 }}
+              className="glass-card"
+              style={{ padding: '48px 40px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 48, alignItems: 'center' }}>
+
+              {/* Left — text */}
+              <div>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: `${f.color}15`, border: `1px solid ${f.color}30`, padding: '5px 14px', borderRadius: 999, marginBottom: 20 }}>
+                  <f.icon size={14} color={f.color} />
+                  <span style={{ fontSize: 12, fontWeight: 800, color: f.color, letterSpacing: 1 }}>{f.tag}</span>
+                </div>
+                <h3 style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(24px,3vw,32px)', fontWeight: 900, color: 'var(--text-main)', marginBottom: 16, lineHeight: 1.3 }}>{f.title}</h3>
+                <p style={{ fontSize: 16, color: 'var(--text-muted)', lineHeight: 1.8 }}>{f.desc}</p>
+              </div>
+
+              {/* Right — flow steps */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {f.flow.map((s, i) => (
+                  <motion.div key={i}
+                    initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: fi * 0.2 + i * 0.08 }}
+                    style={{ display: 'flex', alignItems: 'center', gap: 16, background: '#fff', borderRadius: 16, padding: '14px 20px', boxShadow: '0 4px 16px rgba(0,0,0,0.04)', border: '1px solid rgba(0,0,0,0.04)' }}>
+                    <div style={{ width: 32, height: 32, borderRadius: 10, background: `${s.color}18`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <span style={{ fontSize: 11, fontWeight: 900, color: s.color }}>{s.step}</span>
+                    </div>
+                    <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-main)' }}>{s.text}</span>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function FloatingCardsSection() {
+  const [nudged, setNudged] = useState(false);
   const mockMembers = [
-    { name: '木子', day: 183, pct: 50.1, streak: 21, c: '#9C7A6D', me: true },
-    { name: '小恩', day: 170, pct: 46.6, streak: 14, c: '#8B9A94', me: false },
-    { name: '阿民', day: 155, pct: 42.5, streak: 8, c: '#7B8A9C', me: false },
+    { name: '木子', day: 183, pct: 50.1, streak: 21, c: '#9C7A6D', me: true, done: true },
+    { name: '小恩', day: 170, pct: 46.6, streak: 14, c: '#8B9A94', me: false, done: true },
+    { name: '阿民', day: 155, pct: 42.5, streak: 8, c: '#7B8A9C', me: false, done: false },
   ];
 
   return (
@@ -298,7 +385,7 @@ function FloatingCardsSection() {
             建立或加入讀經小組。當你透過乾淨的介面看見朋友的「連讀火把」持續燃燒時，會成為你今天翻開這古老書卷最大的動力。
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {['進度視覺化，互相激勵', '專屬小組排行榜，健康競爭', '隨時邀請朋友加入'].map((t, i) => (
+            {['進度視覺化，互相激勵', '一鍵戳一下提醒隊友', '全隊完美一週獲得特殊徽章'].map((t, i) => (
               <motion.div key={i} initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
                 style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 15, fontWeight: 700, color: 'var(--text-main)' }}>
                 <CheckCircle2 color="var(--primary)" size={20} /> {t}
@@ -307,24 +394,60 @@ function FloatingCardsSection() {
           </div>
         </div>
 
-        {/* Dynamic Mockup Area */}
+        {/* Interactive Team Card */}
         <div style={{ position: 'relative' }}>
           <div style={{ position: 'absolute', inset: -20, background: 'radial-gradient(circle, rgba(156,122,109,0.1) 0%, transparent 60%)', zIndex: -1 }} />
           <div className="glass-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span style={{ fontSize: 18, fontWeight: 900 }}>恩典小組 🏆</span>
-              <span style={{ fontSize: 12, background: 'rgba(156,122,109,0.1)', color: '#9C7A6D', padding: '4px 10px', borderRadius: 12, fontWeight: 800 }}>3 人</span>
+              <span style={{ fontSize: 18, fontWeight: 900 }}>恩典小組</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: 12, background: 'rgba(156,122,109,0.1)', color: '#9C7A6D', padding: '4px 10px', borderRadius: 12, fontWeight: 800 }}>3 人</span>
+              </div>
             </div>
+
+            {/* Today status dots */}
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '10px 14px', background: 'rgba(0,0,0,0.02)', borderRadius: 12 }}>
+              <span style={{ fontSize: 11, fontWeight: 700, color: '#999', marginRight: 4 }}>今日</span>
+              {mockMembers.map((m, i) => (
+                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: m.done ? '#22C55E' : '#D1D5DB' }} />
+                  <span style={{ fontSize: 12, fontWeight: 600, color: m.done ? '#16A34A' : '#9CA3AF' }}>{m.name}</span>
+                </div>
+              ))}
+            </div>
+
             {mockMembers.map((m, i) => (
               <motion.div key={m.name} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.15 }}
                 style={{ background: '#fff', padding: 16, borderRadius: 20, display: 'flex', alignItems: 'center', gap: 16, boxShadow: m.me ? '0 12px 24px rgba(156,122,109,0.1)' : '0 4px 12px rgba(0,0,0,0.03)', border: m.me ? '2px solid rgba(156,122,109,0.3)' : '1px solid #f8f8f8' }}>
-                <div style={{ width: 44, height: 44, borderRadius: 14, background: `${m.c}22`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: m.c, fontSize: 18, fontWeight: 900 }}>
-                  {m.name[0]}
+                {/* Avatar with status dot */}
+                <div style={{ position: 'relative' }}>
+                  <div style={{ width: 44, height: 44, borderRadius: 14, background: `${m.c}22`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: m.c, fontSize: 18, fontWeight: 900 }}>
+                    {m.name[0]}
+                  </div>
+                  <div style={{ position: 'absolute', bottom: -2, right: -2, width: 12, height: 12, borderRadius: '50%', background: m.done ? '#22C55E' : '#D1D5DB', border: '2px solid #fff' }} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                    <span style={{ fontSize: 14, fontWeight: 800 }}>{m.name} {m.me && <span style={{ color: '#9C7A6D' }}> (你)</span>}</span>
-                    <span style={{ fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4, color: '#F5900B' }}><Flame size={14} /> {m.streak}天</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, alignItems: 'center' }}>
+                    <span style={{ fontSize: 14, fontWeight: 800 }}>{m.name} {m.me && <span style={{ color: '#9C7A6D' }}>(你)</span>}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <span style={{ fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4, color: '#F5900B' }}><Flame size={14} /> {m.streak}天</span>
+                      {/* Nudge button for non-done, non-me */}
+                      {!m.done && !m.me && (
+                        <motion.button
+                          onClick={() => setNudged(true)}
+                          whileTap={{ scale: 0.9 }}
+                          style={{
+                            display: 'flex', alignItems: 'center', gap: 4,
+                            background: nudged ? '#F0FDF4' : 'rgba(99,102,241,0.1)',
+                            border: nudged ? '1px solid #22C55E' : '1px solid rgba(99,102,241,0.3)',
+                            color: nudged ? '#16A34A' : '#6366F1',
+                            borderRadius: 8, padding: '4px 8px', fontSize: 11, fontWeight: 700, cursor: 'pointer',
+                          }}>
+                          <Bell size={11} />
+                          {nudged ? '已戳！' : '戳一下'}
+                        </motion.button>
+                      )}
+                    </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <div style={{ flex: 1, height: 6, background: '#f0f0f0', borderRadius: 3, overflow: 'hidden' }}>
@@ -336,6 +459,19 @@ function FloatingCardsSection() {
                 </div>
               </motion.div>
             ))}
+
+            {/* Perfect week hint */}
+            <AnimatePresence>
+              {nudged && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  style={{ background: '#FFFBEB', border: '1.5px solid #FCD34D', borderRadius: 14, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Star size={16} fill="#F59E0B" color="#F59E0B" />
+                  <span style={{ fontSize: 13, fontWeight: 700, color: '#92400E' }}>阿民已收到通知，完美一週快達成！</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>
@@ -385,8 +521,8 @@ function DownloadBanner() {
     <section id="download" style={{ padding: '80px 24px 120px' }}>
       <div style={{ maxWidth: 1000, margin: '0 auto', position: 'relative' }}>
         <div className="glass-card" style={{ padding: '80px 40px', textAlign: 'center', background: 'linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.1))', border: '1px solid #fff', boxShadow: '0 32px 80px rgba(156,122,109,0.1)' }}>
-          <div style={{ width: 80, height: 80, background: '#fff', borderRadius: 24, margin: '0 auto 32px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 16px 32px rgba(156,122,109,0.15)' }}>
-            <img src="/icon.png" style={{ width: 50, height: 50 }} alt="icon" />
+          <div style={{ width: 80, height: 80, borderRadius: 20, margin: '0 auto 32px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 16px 32px rgba(156,122,109,0.15)', overflow: 'hidden' }}>
+            <img src="/icon.png" style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="icon" />
           </div>
           <Heading>你的第一年讀經計劃</Heading>
           <p style={{ fontSize: 18, color: 'var(--text-muted)', marginBottom: 40, fontWeight: 500 }}>立刻下載 Android 正式版，體驗前所未有的閱讀樂趣。</p>
@@ -427,12 +563,12 @@ function Navbar() {
         borderRadius: 999, boxShadow: scrolled ? '0 16px 32px rgba(0,0,0,0.06)' : 'none',
         transition: 'background 0.4s, box-shadow 0.4s'
       }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <img src="/icon.png" width={28} height={28} style={{ borderRadius: 8 }} alt="Logo" />
-        <span style={{ fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 16 }}>BibleDaily</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <img src="/icon.png" width={36} height={36} style={{ borderRadius: 10, objectFit: 'cover' }} alt="Logo" />
+        <span style={{ fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 18, letterSpacing: 0.5 }}>BibleDaily</span>
       </div>
       <div style={{ display: 'flex', gap: isMobile ? 12 : 32, alignItems: 'center' }}>
-        {!isMobile && [['#features', '功能'], ['#team', '團隊'], ['#themes', '主題']].map(([h, l]) => (
+        {!isMobile && [['#features', '功能'], ['#retention', '留存機制'], ['#team', '團隊'], ['#themes', '主題']].map(([h, l]) => (
           <a key={h} href={h} style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-muted)', textDecoration: 'none', transition: '0.2s' }}
             onMouseEnter={e => e.target.style.color = 'var(--primary)'} onMouseLeave={e => e.target.style.color = 'var(--text-muted)'}>{l}</a>
         ))}
@@ -454,13 +590,14 @@ export default function App() {
       <HeroSection />
       <StatsBento />
       <FeatureGrid />
+      <RetentionSection />
       <FloatingCardsSection />
       <ThemeShowcase />
       <DownloadBanner />
 
       <footer style={{ padding: '60px 24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 14, borderTop: '1px solid rgba(0,0,0,0.03)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 16 }}>
-          <img src="/icon.png" width={24} height={24} style={{ borderRadius: 6, opacity: 0.6 }} alt="Logo" />
+          <img src="/icon.png" width={24} height={24} style={{ borderRadius: 6, opacity: 0.6, objectFit: 'cover' }} alt="Logo" />
           <span style={{ fontFamily: 'var(--serif)', fontWeight: 800, opacity: 0.6 }}>BibleDaily</span>
         </div>
         <p>© 2026 BibleDaily | Made with <Heart size={12} color="#9C7A6D" style={{ display: 'inline', verticalAlign: '-1px' }} /> in Taiwan</p>

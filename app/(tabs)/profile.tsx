@@ -157,9 +157,8 @@ function CrownIcon({ size = 22, color = '#F59E0B' }) {
 }
 function FlameIcon({ size = 22, color = '#F97316' }) {
     return (
-        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-            <Path d="M8.5 14.5A2.5 2.5 0 0 0 11 17c.9 0 1.71-.5 2.13-1.25.5.9.87 1.51.87 2.25a4 4 0 0 1-8 0c0-2.25 1.5-4 3.5-4.5z" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
-            <Path d="M12 2c0 4-4 6-4 10a5 5 0 0 0 10 0c0-4-3-6-4-10" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+        <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
+            <Path d="M12.96 2.286a.75.75 0 0 0-1.071-.136 9.742 9.742 0 0 0-3.539 6.177A7.547 7.547 0 0 1 6.648 6.61a.75.75 0 0 0-1.152-.082A9 9 0 1 0 15.68 4.534a7.46 7.46 0 0 1-2.717-2.248zM15.75 14.25a3.75 3.75 0 1 1-7.313-1.172c.628.465 1.35.81 2.133 1a5.99 5.99 0 0 1 1.925-3.545 3.75 3.75 0 0 1 3.255 3.717z" />
         </Svg>
     );
 }
@@ -208,15 +207,42 @@ function SettingRow({ icon, label, value, onPress, danger, rightNode, s }: {
 }
 
 // ── Achievement Badge ─────────────────────────────────────────────────────────
-function AchievementBadge({ icon, label, bgColor, s }: { icon: React.ReactNode; label: string; bgColor: string; s: any }) {
+function AchievementBadge({ icon, title, label, isUnlocked, bgCol, t, s }: {
+    icon: React.ReactNode; title: string; label: string; isUnlocked: boolean; bgCol: string; t: ThemeColors; s: any;
+}) {
     const scale = useRef(new Animated.Value(0)).current;
+
     useEffect(() => {
-        Animated.spring(scale, { toValue: 1, friction: 5, tension: 70, useNativeDriver: true }).start();
-    }, []);
+        if (isUnlocked) {
+            Animated.spring(scale, { toValue: 1, friction: 6, tension: 50, useNativeDriver: true }).start();
+        } else {
+            scale.setValue(1);
+        }
+    }, [isUnlocked]);
+
     return (
-        <Animated.View style={[s.badge, { backgroundColor: bgColor, transform: [{ scale }] }]}>
-            {icon}
-            <Text style={s.badgeText}>{label}</Text>
+        <Animated.View style={[s.badgeCard, { transform: [{ scale: isUnlocked ? scale : 1 }], opacity: isUnlocked ? 1 : 0.4 }]}>
+            <View style={[
+                s.badgeIconWrap,
+                isUnlocked ? {
+                    backgroundColor: t.CARD,
+                    borderColor: bgCol,
+                    borderWidth: 1.5,
+                    shadowColor: bgCol,
+                    shadowOffset: { width: 0, height: 6 },
+                    shadowOpacity: 0.3,
+                    shadowRadius: 10,
+                    elevation: 8,
+                } : {
+                    backgroundColor: 'rgba(0,0,0,0.05)',
+                    borderColor: 'rgba(0,0,0,0.08)',
+                    borderWidth: 1,
+                }
+            ]}>
+                {icon}
+            </View>
+            <Text style={[s.badgeTitle, !isUnlocked && { color: t.MUTED }]}>{title}</Text>
+            <Text style={s.badgeLabel}>{label}</Text>
         </Animated.View>
     );
 }
@@ -332,7 +358,7 @@ export default function ProfileScreen() {
                                         <StatChip value={currentStreak} label="連讀天" color="#F59E0B" s={s} />
                                     </View>
                                     <View style={[s.guestSyncHint]}>
-                                        <Text style={s.guestSyncText}>🔐 登入後進度自動同步至雲端，不怕換裝置遺失</Text>
+                                        <Text style={s.guestSyncText}>登入後進度自動同步至雲端，不怕換裝置遺失</Text>
                                     </View>
                                 </View>
                             )}
@@ -468,38 +494,21 @@ export default function ProfileScreen() {
                     </FadeUp>
 
                     {/* ── 成就 ── */}
-                    {done >= 1 && (
-                        <FadeUp delay={300}>
-                            <View style={s.section}>
-                                <Text style={s.sectionTitle}>成就</Text>
-                                <View style={[s.settingsCard, lifted, { padding: 16 }]}>
-                                    <View style={s.badgesWrap}>
-                                        {done >= 1 && (
-                                            <AchievementBadge bgColor="rgba(34,197,94,0.1)" label="起步" icon={<LeafIcon />} s={s} />
-                                        )}
-                                        {done >= 7 && (
-                                            <AchievementBadge bgColor="rgba(59,130,246,0.1)" label="一週" icon={<CalCheckIcon />} s={s} />
-                                        )}
-                                        {done >= 30 && (
-                                            <AchievementBadge bgColor="rgba(245,158,11,0.1)" label="一個月" icon={<MedalIcon />} s={s} />
-                                        )}
-                                        {done >= 100 && (
-                                            <AchievementBadge bgColor="rgba(239,68,68,0.1)" label="百日" icon={<TrophyIcon />} s={s} />
-                                        )}
-                                        {done >= 365 && (
-                                            <AchievementBadge bgColor="rgba(245,158,11,0.1)" label="全年" icon={<CrownIcon />} s={s} />
-                                        )}
-                                        {currentStreak >= 7 && (
-                                            <AchievementBadge bgColor="rgba(249,115,22,0.1)" label="連讀7天" icon={<FlameIcon />} s={s} />
-                                        )}
-                                        {currentStreak >= 30 && (
-                                            <AchievementBadge bgColor="rgba(139,92,246,0.1)" label="連讀30天" icon={<DiamondIcon />} s={s} />
-                                        )}
-                                    </View>
+                    <FadeUp delay={300}>
+                        <View style={s.section}>
+                            <Text style={s.sectionTitle}>我的成就</Text>
+                            <View style={[s.settingsCard, lifted, { padding: 20 }]}>
+                                <View style={s.badgesWrap}>
+                                    <AchievementBadge t={theme} s={s} isUnlocked={done >= 1} title="起步" label="完成 1 天" bgCol="#22C55E" icon={<LeafIcon size={26} color={done >= 1 ? '#22C55E' : MUTED} />} />
+                                    <AchievementBadge t={theme} s={s} isUnlocked={currentStreak >= 7} title="火熱" label="連讀 7 天" bgCol="#F97316" icon={<FlameIcon size={26} color={currentStreak >= 7 ? '#F97316' : MUTED} />} />
+                                    <AchievementBadge t={theme} s={s} isUnlocked={done >= 30} title="累積" label="完成 30 天" bgCol="#3B82F6" icon={<CalCheckIcon size={26} color={done >= 30 ? '#3B82F6' : MUTED} />} />
+                                    <AchievementBadge t={theme} s={s} isUnlocked={currentStreak >= 30} title="堅定" label="連讀 30 天" bgCol="#8B5CF6" icon={<DiamondIcon size={26} color={currentStreak >= 30 ? '#8B5CF6' : MUTED} />} />
+                                    <AchievementBadge t={theme} s={s} isUnlocked={done >= 100} title="恆心" label="完成 100 天" bgCol="#EF4444" icon={<TrophyIcon size={26} color={done >= 100 ? '#EF4444' : MUTED} />} />
+                                    <AchievementBadge t={theme} s={s} isUnlocked={done >= 365} title="讀完一遍" label="完成 365 天" bgCol="#F59E0B" icon={<CrownIcon size={26} color={done >= 365 ? '#F59E0B' : MUTED} />} />
                                 </View>
                             </View>
-                        </FadeUp>
-                    )}
+                        </View>
+                    </FadeUp>
 
                     <FadeUp delay={360}>
                         <View style={s.footerRow}>
@@ -627,12 +636,19 @@ const createStyles = (t: ThemeColors) => StyleSheet.create({
     settingValue: { fontSize: 13.5, fontWeight: '700', color: t.MUTED },
 
     // Badges
-    badgesWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-    badge: {
-        alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10,
-        borderRadius: 14, gap: 4,
+    badgesWrap: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12 },
+    badgeCard: {
+        width: '30%',
+        alignItems: 'center',
+        paddingVertical: 4,
     },
-    badgeText: { fontSize: 10, fontWeight: '700', color: t.SUB },
+    badgeIconWrap: {
+        width: 56, height: 56, borderRadius: 28,
+        alignItems: 'center', justifyContent: 'center',
+        marginBottom: 8,
+    },
+    badgeTitle: { fontSize: 13, fontWeight: '800', color: t.TEXT, marginBottom: 2 },
+    badgeLabel: { fontSize: 10, fontWeight: '600', color: t.MUTED },
 
     // Footer
     footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 10 },

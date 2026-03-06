@@ -44,6 +44,23 @@ app.get('/api/me', async (c) => {
     return c.json({ id: user.id, name: user.display_name, avatar: user.picture_url });
 });
 
+// ── PUT /api/push-token — register or refresh device push token ────────────
+app.put('/api/push-token', async (c) => {
+    const userId = c.get('userId');
+    const { token, platform } = await c.req.json<{ token: string; platform?: string }>();
+    if (!token?.startsWith('ExponentPushToken[')) {
+        return c.json({ error: 'invalid_token_format' }, 400);
+    }
+    await c.env.DB.prepare(`
+        INSERT INTO push_tokens (user_id, token, platform, updated_at)
+        VALUES (?, ?, ?, unixepoch())
+        ON CONFLICT(user_id, token) DO UPDATE SET
+            platform   = excluded.platform,
+            updated_at = unixepoch()
+    `).bind(userId, token, platform ?? 'unknown').run();
+    return c.json({ ok: true });
+});
+
 // ── Protected Routes ───────────────────────────────────────────────────────
 app.route('/api/reading', readingRouter);
 app.route('/api/teams', teamsRouter);
