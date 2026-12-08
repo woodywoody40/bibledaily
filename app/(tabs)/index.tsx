@@ -1,509 +1,192 @@
-import { useEffect, useRef, useMemo, useState } from 'react';
-import {
-    View, Text, StyleSheet, ScrollView,
-    TouchableOpacity, Dimensions, Platform, Animated, Alert
-} from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
-import Svg, { Path, Circle, Defs, LinearGradient as SvgGrad, Stop, Rect } from 'react-native-svg';
+import { Text } from '../../src/components/ReadableText';
+import { useMemo, useState, useRef, useCallback } from 'react';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useBibleStore } from '../../src/store/useBibleStore';
+import { useBibleStore, dateToPlanDay } from '../../src/store/useBibleStore';
 import { useAuthStore } from '../../src/services/auth';
-import { useTheme, type ThemeColors } from '../../src/store/useThemeStore';
-import { useTeamStore, type TeamMember } from '../../src/store/useTeamStore';
-import FreezeToast from '../../src/components/FreezeToast';
+import { useTheme, useThemeStore, type ThemeColors } from '../../src/store/useThemeStore';
+import EditorialImage from '../../src/components/EditorialImage';
+import { homeEditorial } from '../../src/constants/editorial';
+import { useTeamStore } from '../../src/store/useTeamStore';
+import { GOLDEN_VERSES } from '../../src/constants/goldenVerses';
+import biblePlan from '../../src/constants/biblePlan.json';
+import AppIcon from '../../src/components/AppIcon';
+import BrandMark from '../../src/components/BrandMark';
+import { useAppWidth } from '../../src/utils/layout';
+import { useReaderStore } from '../../src/store/useReaderStore';
+import ReadingStatus from '../../src/components/ReadingStatus';
+import ListenTodayButton from '../../src/components/ListenTodayButton';
+import { useSettingsStore } from '../../src/store/useSettingsStore';
+import PublicResourceLinks from '../../src/components/PublicResourceLinks';
 
-const { width } = Dimensions.get('window');
-const CARD_W = width - 40;
-const COLS = 25;
-const GAP = 3;
-const CELL = Math.floor((CARD_W - 32 - GAP * (COLS - 1)) / COLS);
-
-function getFloatStyle(SHD: string) {
-    return {
-        shadowColor: SHD,
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: 0.22,
-        shadowRadius: 44,
-        elevation: 14,
-        borderTopWidth: 0.8,
-        borderTopColor: 'rgba(255,255,255,0.05)',
-        borderLeftWidth: 0.5,
-        borderLeftColor: 'rgba(255,255,255,0.05)',
-        borderRightWidth: 0,
-        borderBottomWidth: 0,
-    } as const;
-}
-
-function RingProgress({ value, max, size = 110, theme }: { value: number; max: number; size?: number; theme: ThemeColors }) {
-    const { ACC, ACCM } = theme;
-    const r = (size - 18) / 2;
-    const circ = 2 * Math.PI * r;
-    const used = Math.min(value / max, 1) * circ;
-    const cx = size / 2;
-    return (
-        <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-            <Defs>
-                <SvgGrad id="rg" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <Stop offset="0%" stopColor={ACCM} />
-                    <Stop offset="100%" stopColor={ACC} />
-                </SvgGrad>
-            </Defs>
-            <Circle cx={cx} cy={cx} r={r} stroke="rgba(0,0,0,0.06)" strokeWidth={11} fill="none" />
-            <Circle cx={cx} cy={cx} r={r}
-                stroke="url(#rg)" strokeWidth={11} fill="none"
-                strokeDasharray={`${used} ${circ - used}`}
-                strokeDashoffset={circ / 4} strokeLinecap="round" />
-        </Svg>
-    );
-}
-
-function ArrowRight() {
-    return (
-        <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-            <Path d="M5 12h14M12 5l7 7-7 7" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
-        </Svg>
-    );
-}
-
-function FadeUp({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
-    const anim = useRef(new Animated.Value(0)).current;
-    useEffect(() => {
-        Animated.spring(anim, { toValue: 1, delay, friction: 8, tension: 45, useNativeDriver: true }).start();
-    }, []);
-    const opacity = anim;
-    const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [28, 0] });
-    return (
-        <Animated.View style={{ opacity, transform: [{ translateY }] }}>
-            {children}
-        </Animated.View>
-    );
-}
-
-// ── Shield icon for freeze ticket display ──────────────────────────────────────
-function ShieldIcon({ color, size = 14 }: { color: string; size?: number }) {
-    return (
-        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-            <Path
-                d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
-                stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"
-            />
-        </Svg>
-    );
-}
-
-// ── Squad status bar component ─────────────────────────────────────────────────
-function SquadStatusBar({ members, theme, floatStyle }: {
-    members: TeamMember[];
-    theme: ThemeColors;
-    floatStyle: object;
-}) {
-    // Show max 4 members
-    const visible = members.slice(0, 4);
-    const todayPlanDay = useBibleStore(s => s.currentDay);
-
-    return (
-        <View style={[squadStyles.container, { backgroundColor: theme.CARD }, floatStyle]}>
-            <View style={squadStyles.header}>
-                <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
-                    <Path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
-                        stroke={theme.ACC} strokeWidth={2} strokeLinecap="round" />
-                    <Circle cx="9" cy="7" r="4" stroke={theme.ACC} strokeWidth={2} />
-                    <Path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
-                        stroke={theme.ACC} strokeWidth={2} strokeLinecap="round" />
-                </Svg>
-                <Text style={[squadStyles.label, { color: theme.MUTED }]}>讀經小隊</Text>
-            </View>
-
-            <View style={squadStyles.membersRow}>
-                {visible.map((m, i) => {
-                    const hasDoneToday = m.currentDay > todayPlanDay;
-                    const avatarColors = ['#6366F1', '#EC4899', '#F59E0B', '#10B981'];
-                    const avatarColor = avatarColors[i % avatarColors.length];
-                    return (
-                        <View key={m.id} style={squadStyles.memberPill}>
-                            <View style={[
-                                squadStyles.statusDot,
-                                { backgroundColor: hasDoneToday ? '#22C55E' : '#D1D5DB' },
-                            ]} />
-                            <View style={[squadStyles.avatarCircle, { backgroundColor: avatarColor + '22' }]}>
-                                <Text style={[squadStyles.avatarText, { color: avatarColor }]}>
-                                    {m.name[0]}
-                                </Text>
-                            </View>
-                            <Text style={[squadStyles.memberName, { color: m.isMe ? theme.ACC : theme.TEXT }]}
-                                numberOfLines={1}>
-                                {m.isMe ? '我' : m.name.split('')[0]}
-                            </Text>
-                        </View>
-                    );
-                })}
-            </View>
-
-            <View style={squadStyles.legend}>
-                <View style={[squadStyles.legendDot, { backgroundColor: '#22C55E' }]} />
-                <Text style={[squadStyles.legendText, { color: theme.MUTED }]}>今日已讀</Text>
-                <View style={[squadStyles.legendDot, { backgroundColor: '#D1D5DB', marginLeft: 10 }]} />
-                <Text style={[squadStyles.legendText, { color: theme.MUTED }]}>未讀</Text>
-            </View>
-        </View>
-    );
-}
-
-const squadStyles = StyleSheet.create({
-    container: {
-        borderRadius: 20,
-        paddingHorizontal: 18,
-        paddingVertical: 14,
-        gap: 10,
-    },
-    header: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    label: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' },
-    membersRow: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
-    memberPill: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    statusDot: { width: 8, height: 8, borderRadius: 4 },
-    avatarCircle: {
-        width: 30, height: 30, borderRadius: 8,
-        alignItems: 'center', justifyContent: 'center',
-    },
-    avatarText: { fontSize: 13, fontWeight: '800' },
-    memberName: { fontSize: 12, fontWeight: '600', maxWidth: 40 },
-    legend: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-    legendDot: { width: 6, height: 6, borderRadius: 3 },
-    legendText: { fontSize: 10, fontWeight: '600' },
-});
-
-// ── Freeze ticket counter pill ─────────────────────────────────────────────────
-function FreezeCounter({ count, theme }: { count: number; theme: ThemeColors }) {
-    const isEmpty = count === 0;
-
-    // 漸層背景上的小按鈕，需要高對比的實體背景（例如純白 / 深灰）才會清楚
-    const bg = theme.CARD;
-    const color = isEmpty ? theme.MUTED : theme.ACC;
-
-    return (
-        <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={() => Alert.alert(
-                '安息日券',
-                `目前擁有的數量：${count} 張\n\n連續讀經 7 天即可獲得 1 張（最多 3 張）。當你某天太忙錯過讀經時，系統會在隔日自動幫你消耗 1 張，保護你的連續天數不中斷！`
-            )}
-            style={[
-                freezeStyles.pill,
-                {
-                    backgroundColor: bg,
-                    borderColor: 'rgba(0,0,0,0.05)',
-                    opacity: isEmpty ? 0.85 : 1, // 沒票的時候稍微透明一點，但仍保有足夠對比
-                    shadowColor: theme.SHD,
-                    shadowOffset: { width: 0, height: 6 },
-                    shadowOpacity: 0.2,
-                    shadowRadius: 16,
-                    elevation: 8,
-                },
-            ]}
-        >
-            <ShieldIcon color={color} size={12} />
-            <Text style={[freezeStyles.text, { color }]}>安息卷 ×{count}</Text>
-        </TouchableOpacity>
-    );
-}
-
-const freezeStyles = StyleSheet.create({
-    pill: {
-        flexDirection: 'row', alignItems: 'center', gap: 4,
-        borderRadius: 10, borderWidth: 1,
-        paddingHorizontal: 9, paddingVertical: 4,
-        marginTop: 4,
-    },
-    text: { fontSize: 12, fontWeight: '800' },
-});
-
-// ── Main screen ───────────────────────────────────────────────────────────────
+const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
 export default function DashboardScreen() {
     const theme = useTheme();
-    const { GRAD, GRAD_LOC, GRAD_START, GRAD_END, ACC, ACCL, ACCM, CARD, TEXT, MUTED, SHD, BG } = theme;
+    const themeType = useThemeStore(s => s.themeType);
+    const easyRead = useSettingsStore(s => s.easyRead);
+    const [showDetails, setShowDetails] = useState(false);
+    const scrollRef = useRef<ScrollView>(null);
+    useFocusEffect(useCallback(() => { scrollRef.current?.scrollTo({ y: 0, animated: false }); }, [easyRead]));
     const styles = useMemo(() => createStyles(theme), [theme]);
-    const floatStyle = useMemo(() => getFloatStyle(SHD), [SHD]);
-
+    const width = useAppWidth();
     const router = useRouter();
-    const {
-        currentStreak, completedDays, currentDay,
-        freezeTickets, freezeJustUsed, ticketJustEarned,
-        checkAndApplyFreeze, clearFreezeFlags,
-    } = useBibleStore();
+    const { currentStreak, completedDays, currentDay, startDate } = useBibleStore();
     const { user, login, loading } = useAuthStore();
     const { teamId, members } = useTeamStore();
-
-    const done = completedDays.length;
-    const pct = ((done / 365) * 100).toFixed(1);
+    const [showYear, setShowYear] = useState(false);
+    const today = new Date();
+    const dateLabel = `${today.getMonth() + 1} 月 ${today.getDate()} 日 · 星期${WEEKDAYS[today.getDay()]}`;
     const todayDone = completedDays.includes(currentDay);
-
-    // Toast state
-    const [toastVisible, setToastVisible] = useState(false);
-    const [toastMode, setToastMode] = useState<'freeze' | 'ticket'>('freeze');
-
-    // On mount: check if freeze should be auto-applied
-    useEffect(() => {
-        checkAndApplyFreeze();
-    }, []);
-
-    // Show toast when flags are set
-    useEffect(() => {
-        if (freezeJustUsed) {
-            setToastMode('freeze');
-            setToastVisible(true);
-        } else if (ticketJustEarned) {
-            setToastMode('ticket');
-            setToastVisible(true);
-        }
-    }, [freezeJustUsed, ticketJustEarned]);
-
-    const hasTeam = !!teamId && members.length > 0;
+    const bookmark = useReaderStore(s => s.bookmarks[`${startDate}:${currentDay}`]);
+    const bookmarks = useReaderStore(s => s.bookmarks);
+    const previous = Object.values(bookmarks).filter(b => b.startDate === startDate && b.day !== currentDay && !completedDays.includes(b.day)).sort((a, b) => b.updatedAt - a.updatedAt)[0];
+    const done = completedDays.length;
+    const dailyVerse = GOLDEN_VERSES[Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000) % GOLDEN_VERSES.length];
+    const passages = biblePlan[Math.max(0, Math.min(currentDay - 1, 364))]?.passages ?? [];
+    const passageLabel = passages.map(p => p.ref).join('・');
+    const completed = new Set(completedDays);
+    const week = Array.from({ length: 7 }, (_, index) => {
+        const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7) + index);
+        const day = dateToPlanDay(date, startDate);
+        return { date, day, isToday: date.toDateString() === today.toDateString(), isDone: day !== null && completed.has(day) };
+    });
+    const cellSize = Math.max(5, Math.floor((width - 50 - 24 * 4) / 25));
 
     return (
-        <LinearGradient colors={[...GRAD] as [string, string, ...string[]]} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={styles.gradient}>
-            <SafeAreaView style={styles.safe}>
-                {/* Freeze toast — floats above everything */}
-                <FreezeToast
-                    visible={toastVisible}
-                    mode={toastMode}
-                    ticketCount={freezeTickets}
-                    theme={theme}
-                    onHide={() => {
-                        setToastVisible(false);
-                        clearFreezeFlags();
-                    }}
-                />
-
-                <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-
-                    <FadeUp delay={0}>
-                        <View style={styles.titleRow}>
-                            <View>
-                                <Text style={styles.eyebrow}>每日讀經</Text>
-                                <Text style={styles.title}>一年讀完聖經</Text>
-                            </View>
-                            <View style={styles.topRight}>
-                                <View style={[styles.dayChip, floatStyle]}>
-                                    <Text style={styles.dayChipText}>Day {currentDay}</Text>
+        <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+            <ScrollView ref={scrollRef} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+                <View style={styles.appBar}>
+                    <View style={styles.brand}>
+                        <BrandMark size={26} color={theme.TEXT} />
+                        <Text style={styles.brandName}>每日讀經</Text>
+                    </View>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel={easyRead ? '關閉好讀模式' : '開啟好讀模式'} onPress={() => useSettingsStore.getState().setEasyRead(!easyRead)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}><Text style={{ fontSize: 16, color: theme.TEXT, textDecorationLine: 'underline' }}>{easyRead ? '一般字級' : '字大一點'}</Text></TouchableOpacity>
+                </View>
+                <View style={styles.welcome}>
+                    <Text style={styles.date}>{dateLabel}</Text>
+                    <Text accessibilityRole="header" style={styles.title}>{todayDone ? '今天，也與神靠近了一點。' : '把今天，留一點給神。'}</Text>
+                    <Text style={styles.subtitle}>{todayDone ? '讓讀過的話語，陪你走進生活。' : '放慢腳步，從一段經文開始。'}</Text>
+                </View>
+                {!easyRead && <EditorialImage source={homeEditorial(themeType)} style={styles.morningImage} resizeMode="cover" />}
+                {easyRead && <View style={{ gap: 12, paddingTop: 10, paddingBottom: 24 }}>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="開始今日閱讀" onPress={() => router.push({ pathname: '/(tabs)/read', params: { day: String(currentDay) } })} style={styles.readButton}><AppIcon name="book-open" size={24} color={theme.ON_ACC} /><Text style={styles.readButtonText}>{bookmark ? '接續今日閱讀' : '開始今日閱讀'}</Text></TouchableOpacity>
+                    <ListenTodayButton />
+                    <Text style={styles.passage}>{passageLabel}</Text>
+                </View>}
+                <View style={styles.verseSection}>
+                    <Text style={styles.verseText}>{dailyVerse.text}</Text>
+                    <Text style={styles.verseReference}>{dailyVerse.ref}</Text>
+                </View>
+                {!easyRead && <View style={styles.readingSection}>
+                    <View style={styles.sectionHeader}>
+                        <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>今日讀經</Text>
+                        <Text style={styles.meta}>第 {currentDay} / 365 天</Text>
+                    </View>
+                    <Text style={styles.passage}>{passageLabel}</Text>
+                    <TouchableOpacity onPress={() => router.push({ pathname: '/(tabs)/read', params: { day: String(currentDay) } })} activeOpacity={0.82} style={styles.readButton} accessibilityRole="button" accessibilityLabel={todayDone ? '重新閱讀今天的經文' : `${bookmark ? '接續' : '開始'}第 ${currentDay} 天閱讀`}>
+                        <AppIcon name={todayDone ? 'check' : 'book-open'} size={19} color={theme.ON_ACC} strokeWidth={1.8} />
+                        <Text style={styles.readButtonText}>{todayDone ? '今日已完成，再讀一次' : bookmark ? '接續今日閱讀' : '開始今日閱讀'}</Text>
+                        <AppIcon name="arrow-right" size={18} color={theme.ON_ACC} strokeWidth={1.7} />
+                    </TouchableOpacity>
+                    <ListenTodayButton />
+                    {!todayDone && bookmark && <Text style={styles.meta}>上次讀到 {bookmark.anchor.book} {bookmark.anchor.chapter} 章 {bookmark.anchor.verseNum.split(':').pop()} 節</Text>}
+                    {previous && <TouchableOpacity accessibilityRole="button" accessibilityLabel={`接續第 ${previous.day} 天未完成的閱讀`} onPress={() => router.push({ pathname: '/(tabs)/read', params: { day: String(previous.day) } })} style={{ minHeight: 44, justifyContent: 'center' }}>
+                        <Text style={styles.meta}>接續第 {previous.day} 天 · {previous.anchor.book} {previous.anchor.chapter} 章</Text>
+                    </TouchableOpacity>}
+                </View>}
+                {easyRead && <TouchableOpacity style={{ minHeight: 56, paddingVertical: 14 }} accessibilityRole="button" accessibilityState={{ expanded: showDetails }} onPress={() => setShowDetails(value => !value)}><Text style={styles.sectionTitle}>{showDetails ? '收起閱讀紀錄' : `查看閱讀紀錄 · 已讀 ${done} 天`}</Text></TouchableOpacity>}
+                {(!easyRead || showDetails) && <>
+                <View style={styles.weekSection}>
+                    <View style={styles.sectionHeader}>
+                        <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>慢慢讀，日日累積</Text>
+                        <Text style={styles.meta}>{currentStreak > 0 ? `已連續 ${currentStreak} 天` : '每一天，都是新的開始'}</Text>
+                    </View>
+                    <View style={styles.weekRow}>
+                        {week.map(({ date, isToday, isDone }) => (
+                            <View key={date.toDateString()} style={styles.weekDay} accessible accessibilityLabel={`星期${WEEKDAYS[date.getDay()]}，${isToday ? '今天，' : ''}${isDone ? '已閱讀' : '尚未閱讀'}`}>
+                                <Text style={[styles.weekLabel, isToday && { color: theme.TEXT }]}>{WEEKDAYS[date.getDay()]}</Text>
+                                <View style={[styles.weekCircle, isToday && { borderColor: theme.ACC }, isDone && { backgroundColor: theme.ACC, borderColor: theme.ACC }]}>
+                                    {isDone ? <AppIcon name="check" size={17} color={theme.ON_ACC} strokeWidth={1.8} /> : <Text style={[styles.weekDate, isToday && { color: theme.TEXT, fontWeight: '600' }]}>{date.getDate()}</Text>}
                                 </View>
-                                {/* Freeze ticket counter */}
-                                <FreezeCounter count={freezeTickets} theme={theme} />
+                                <View style={[styles.todayDot, { backgroundColor: isToday ? theme.ACC : 'transparent' }]} />
                             </View>
-                        </View>
-                    </FadeUp>
-
-                    {/* 登入 Banner */}
-                    {!user ? (
-                        <FadeUp delay={40}>
-                            <TouchableOpacity
-                                style={styles.loginBanner}
-                                onPress={login}
-                                activeOpacity={0.85}
-                                disabled={loading}
-                            >
-                                <View style={styles.loginBannerLeft}>
-                                    <Text style={styles.loginBannerTitle}>
-                                        {loading ? '登入中...' : '登入以同步進度'}
-                                    </Text>
-                                    <Text style={styles.loginBannerSub}>
-                                        用 LINE 登入，讀經進度自動雲端保存
-                                    </Text>
-                                </View>
-                                <View style={styles.loginBannerArrow}>
-                                    <Text style={{ color: '#fff', fontSize: 18 }}>›</Text>
-                                </View>
-                            </TouchableOpacity>
-                        </FadeUp>
-                    ) : (
-                        <FadeUp delay={40}>
-                            <View style={styles.userGreeting}>
-                                <Text style={styles.greetingText}>你好，{user.name}</Text>
-                                <Text style={styles.greetingSync}>進度已同步</Text>
-                            </View>
-                        </FadeUp>
-                    )}
-
-                    {/* ── 小隊狀態列 (Squad Status Bar) ─────────────────────── */}
-                    {hasTeam && (
-                        <FadeUp delay={60}>
-                            <SquadStatusBar
-                                members={members}
-                                theme={theme}
-                                floatStyle={floatStyle}
-                            />
-                        </FadeUp>
-                    )}
-
-                    <FadeUp delay={80}>
-                        <View style={[styles.card, floatStyle]}>
-                            <View style={styles.streakRow}>
-                                <View style={styles.streakLeft}>
-                                    <View style={styles.streakDisplay}>
-                                        <Text style={styles.streakNum}>{currentStreak}</Text>
-                                        <Text style={styles.streakLabel}>天連續閱讀</Text>
-                                    </View>
-                                    <View style={styles.miniStats}>
-                                        <View style={styles.miniStat}>
-                                            <Text style={styles.miniNum}>{done}</Text>
-                                            <Text style={styles.miniLabel}>完成</Text>
-                                        </View>
-                                        <View style={styles.miniDiv} />
-                                        <View style={styles.miniStat}>
-                                            <Text style={styles.miniNum}>{365 - done}</Text>
-                                            <Text style={styles.miniLabel}>剩餘</Text>
-                                        </View>
-                                    </View>
-                                </View>
-                                <View style={styles.ringWrap}>
-                                    <RingProgress value={done} max={365} size={108} theme={theme} />
-                                    <Text style={styles.pct}>{pct}%</Text>
-                                </View>
-                            </View>
-                        </View>
-                    </FadeUp>
-
-
-                    <FadeUp delay={160}>
-                        <View style={[styles.card, floatStyle]}>
-                            <View style={styles.secHead}>
-                                <Text style={styles.secTitle}>年度進度</Text>
-                                <Text style={styles.secSub}>{done} / 365</Text>
-                            </View>
-                            <View style={styles.grid}>
-                                {Array.from({ length: 365 }, (_, i) => {
-                                    const d = i + 1;
-                                    const isDone = completedDays.includes(d);
-                                    const isToday = d === currentDay;
-                                    return (
-                                        <View key={d} style={[styles.cell, {
-                                            backgroundColor: isDone ? ACC : isToday ? ACCM : '#e8e8e8',
-                                        }]} />
-                                    );
-                                })}
-                            </View>
-                            <View style={styles.legend}>
-                                {[['#e8e8e8', '未讀'], [ACCM, '今天'], [ACC, '完成']].map(([col, lbl]) => (
-                                    <View key={lbl} style={styles.legendItem}>
-                                        <View style={[styles.legendDot, { backgroundColor: col }]} />
-                                        <Text style={styles.legendText}>{lbl}</Text>
-                                    </View>
-                                ))}
-                            </View>
-                        </View>
-                    </FadeUp>
-
-                    <FadeUp delay={250}>
-                        <TouchableOpacity activeOpacity={0.85}
-                            onPress={() => router.push('/(tabs)/read')}
-                            style={[styles.cta, {
-                                shadowColor: todayDone ? '#22C55E' : ACC,
-                                shadowOffset: { width: 0, height: 10 },
-                                shadowOpacity: 0.45, shadowRadius: 22, elevation: 14,
-                                backgroundColor: todayDone ? '#16A34A' : ACC,
-                            }]}
-                        >
-                            <View style={styles.ctaInner}>
-                                <View>
-                                    <Text style={styles.ctaSub}>{todayDone ? '今日已完成！' : '準備好了嗎？'}</Text>
-                                    <Text style={styles.ctaMain}>{todayDone ? '再讀一次經文' : '開始今日讀經'}</Text>
-                                </View>
-                                <View style={styles.ctaCircle}>
-                                    {todayDone
-                                        ? <Svg width={20} height={20} viewBox="0 0 24 24" fill="none"><Path d="M20 6L9 17l-5-5" stroke="#fff" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" /></Svg>
-                                        : <ArrowRight />}
-                                </View>
-                            </View>
-                        </TouchableOpacity>
-                    </FadeUp>
-
-                    <View style={{ height: 20 }} />
-                </ScrollView>
-            </SafeAreaView>
-        </LinearGradient>
+                        ))}
+                    </View>
+                    <TouchableOpacity onPress={() => router.push('/(tabs)/read')} style={styles.progressLink} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="查看完整讀經日曆">
+                        <Text style={styles.meta}>已讀 {done} 天，讓每一次累積都有意義。</Text>
+                        <AppIcon name="chevron-right" size={16} color={theme.MUTED} />
+                    </TouchableOpacity>
+                </View>
+                {!!teamId && members.length > 0 && (
+                    <TouchableOpacity style={styles.teamRow} onPress={() => router.push('/(tabs)/team')} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="查看讀經小隊">
+                        <AppIcon name="users" size={20} color={theme.SUB} />
+                        <View style={{ flex: 1, gap: 4 }}><Text style={styles.sectionTitle}>有人與你一起讀</Text><Text style={styles.meta}>小隊今日已有 {members.filter(m => m.doneToday).length} 人完成閱讀</Text></View>
+                        <AppIcon name="chevron-right" size={17} color={theme.MUTED} />
+                    </TouchableOpacity>
+                )}
+                <View style={styles.yearSection}>
+                    <TouchableOpacity onPress={() => setShowYear(v => !v)} style={styles.yearToggle} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={showYear ? '收起年度足跡' : '展開年度足跡'} accessibilityState={{ expanded: showYear }}>
+                        <Text style={styles.sectionTitle}>這一年的足跡</Text>
+                        <View style={styles.yearValue}><Text style={styles.meta}>{done} / 365</Text><View style={{ transform: [{ rotate: showYear ? '90deg' : '0deg' }] }}><AppIcon name="chevron-right" size={16} color={theme.MUTED} /></View></View>
+                    </TouchableOpacity>
+                    <View style={styles.progressTrack}><View style={[styles.progressFill, { width: `${Math.min(done / 365 * 100, 100)}%` }]} /></View>
+                    {showYear && <View style={styles.yearGrid}>
+                        {Array.from({ length: 365 }, (_, i) => <View key={i} accessible accessibilityLabel={`第 ${i + 1} 天，${completed.has(i + 1) ? '已讀' : '未讀'}`} style={{ width: cellSize, height: cellSize, borderRadius: 2, backgroundColor: completed.has(i + 1) ? theme.ACC : i + 1 === currentDay ? theme.ACCM : theme.BORDER }} />)}
+                    </View>}
+                </View>
+                </>}
+                <ReadingStatus />
+                <TouchableOpacity onPress={user ? () => router.push('/(tabs)/profile') : login} disabled={loading} activeOpacity={0.7} style={styles.syncRow} accessibilityRole="button" accessibilityLabel={user ? '查看個人設定' : '使用 LINE 登入並同步閱讀進度'}>
+                    <AppIcon name={user ? 'check' : 'user'} size={15} color={theme.MUTED} />
+                    <Text style={styles.syncText}>{user ? `${user.name}，查看同步與閱讀設定` : loading ? '正在登入…' : '登入 LINE，同步完成紀錄'}</Text>
+                    <AppIcon name="chevron-right" size={14} color={theme.MUTED} />
+                </TouchableOpacity>
+                <Text style={styles.footer}>一天一點，讓話語走進生活。</Text>
+                <PublicResourceLinks />
+            </ScrollView>
+        </SafeAreaView>
     );
 }
 
 const createStyles = (t: ThemeColors) => StyleSheet.create({
-    gradient: { flex: 1 },
-    safe: { flex: 1 },
-    scroll: { paddingHorizontal: 20, paddingTop: 8, gap: 16 },
-
-    titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', paddingVertical: 8 },
-    eyebrow: { fontSize: 11, fontWeight: '600', letterSpacing: 2, color: 'rgba(255,255,255,0.8)', textTransform: 'uppercase' },
-    title: {
-        fontSize: 28, fontWeight: '900', color: '#fff', letterSpacing: -0.5, marginTop: 3,
-        textShadowColor: 'rgba(0,0,0,0.15)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4,
-        ...(Platform.OS === 'ios' ? { fontFamily: 'Georgia' } : {}),
-    },
-    topRight: { alignItems: 'flex-end', gap: 4 },
-    dayChip: { backgroundColor: t.CARD, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, marginTop: 8 },
-    dayChipText: { fontSize: 13, fontWeight: '800', color: t.ACC },
-
-    card: { backgroundColor: t.CARD, borderRadius: 24, padding: 22 },
-
-    streakRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    streakLeft: { flex: 1, gap: 4 },
-    streakNum: { fontSize: 56, fontWeight: '900', color: t.TEXT, letterSpacing: -3, lineHeight: 62 },
-    streakLabel: { fontSize: 13, fontWeight: '700', color: t.ACC },
-    miniStats: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 10 },
-    miniStat: { gap: 1 },
-    miniNum: { fontSize: 18, fontWeight: '800', color: t.TEXT },
-    miniLabel: { fontSize: 10, fontWeight: '600', color: t.MUTED },
-    miniDiv: { width: 1, height: 28, backgroundColor: '#E8E0E4' },
-    ringWrap: { alignItems: 'center', gap: 2 },
-    pct: { fontSize: 12, fontWeight: '800', color: t.ACC },
-
-    secHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 },
-    secTitle: { fontSize: 15, fontWeight: '800', color: t.TEXT },
-    secSub: { fontSize: 12, fontWeight: '600', color: t.MUTED },
-    grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
-    cell: { width: CELL, height: CELL, borderRadius: 2 },
-    legend: { flexDirection: 'row', justifyContent: 'flex-end', gap: 4, marginTop: 12, alignItems: 'center' },
-    legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5, marginLeft: 8 },
-    legendDot: { width: 9, height: 9, borderRadius: 2 },
-    legendText: { fontSize: 10, fontWeight: '600', color: t.MUTED },
-
-    cta: { backgroundColor: t.ACC, borderRadius: 22, overflow: 'hidden' },
-    ctaInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingVertical: 22 },
-    ctaSub: { color: 'rgba(255,255,255,0.65)', fontSize: 11, fontWeight: '600', marginBottom: 3 },
-    ctaMain: { color: '#fff', fontSize: 20, fontWeight: '900', letterSpacing: -0.3 },
-    ctaCircle: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
-
-    // Login banner
-    loginBanner: {
-        backgroundColor: t.ACC, borderRadius: 18,
-        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-        paddingHorizontal: 20, paddingVertical: 14,
-        shadowColor: t.ACC, shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.35, shadowRadius: 16, elevation: 10,
-    },
-    loginBannerLeft: { flex: 1, gap: 3 },
-    loginBannerTitle: { color: '#fff', fontSize: 15, fontWeight: '800' },
-    loginBannerSub: { color: 'rgba(255,255,255,0.75)', fontSize: 12, fontWeight: '500' },
-    loginBannerArrow: {
-        width: 32, height: 32, borderRadius: 16,
-        backgroundColor: 'rgba(255,255,255,0.2)',
-        alignItems: 'center', justifyContent: 'center', marginLeft: 12,
-    },
-
-    // User greeting
-    userGreeting: {
-        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-        backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: 16,
-        paddingHorizontal: 18, paddingVertical: 12,
-        borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)',
-    },
-    greetingText: { fontSize: 15, fontWeight: '700', color: t.TEXT },
-    greetingSync: { fontSize: 12, fontWeight: '600', color: t.ACC },
-
-    // Verse section
-    streakDisplay: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-    quoteIcon: { width: 32, height: 32, borderRadius: 10, backgroundColor: t.ACCL, alignItems: 'center', justifyContent: 'center' },
-    verseBody: {
-        fontSize: 15, lineHeight: 26, color: t.TEXT, fontWeight: '500',
-        ...(Platform.OS === 'ios' ? { fontFamily: 'Georgia' } : { fontStyle: 'italic' }),
-    },
-    verseRef: { fontSize: 12, fontWeight: '700', color: t.MUTED, textAlign: 'right', marginTop: 10 },
+    safe: { flex: 1, backgroundColor: t.BG },
+    scroll: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 32 },
+    appBar: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+    brand: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+    brandName: { fontSize: 15, fontWeight: '600', letterSpacing: 1, color: t.TEXT },
+    date: { fontSize: 12, color: t.MUTED },
+    welcome: { paddingTop: 32, paddingBottom: 22, gap: 9 },
+    title: { fontSize: 25, lineHeight: 36, fontWeight: '600', letterSpacing: 0.2, color: t.TEXT },
+    subtitle: { fontSize: 14, lineHeight: 22, color: t.SUB },
+    morningImage: { width: '100%', height: 162, borderRadius: 12, backgroundColor: t.ACCL },
+    verseSection: { paddingTop: 22, paddingBottom: 24, borderBottomWidth: 1, borderColor: t.BORDER, gap: 10 },
+    verseText: { fontSize: 17, lineHeight: 30, letterSpacing: 0.6, fontWeight: '400', color: t.TEXT },
+    verseReference: { fontSize: 12, color: t.MUTED },
+    readingSection: { paddingTop: 26, paddingBottom: 26, gap: 14 },
+    sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 },
+    sectionTitle: { fontSize: 15, fontWeight: '600', lineHeight: 23, color: t.TEXT },
+    meta: { fontSize: 12, lineHeight: 19, color: t.MUTED },
+    passage: { fontSize: 16, lineHeight: 26, color: t.SUB },
+    readButton: { minHeight: 56, borderRadius: 12, backgroundColor: t.ACC, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 14 },
+    readButtonText: { flex: 1, fontSize: 15, fontWeight: '600', color: t.ON_ACC, textAlign: 'center' },
+    weekSection: { paddingVertical: 23, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.BORDER },
+    weekRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 21, marginBottom: 9 },
+    weekDay: { alignItems: 'center', gap: 8 },
+    weekLabel: { fontSize: 11, color: t.MUTED },
+    weekCircle: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'transparent', backgroundColor: t.ACCL },
+    weekDate: { fontSize: 12, color: t.MUTED },
+    todayDot: { width: 3, height: 3, borderRadius: 2 },
+    progressLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, minHeight: 44 },
+    teamRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 23, borderBottomWidth: 1, borderColor: t.BORDER },
+    yearSection: { paddingTop: 12, paddingBottom: 23 },
+    yearToggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
+    yearValue: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    progressTrack: { height: 3, borderRadius: 2, backgroundColor: t.BORDER, overflow: 'hidden' },
+    progressFill: { height: '100%', backgroundColor: t.ACC },
+    yearGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 20 },
+    syncRow: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, justifyContent: 'center' },
+    syncText: { flexShrink: 1, fontSize: 12, lineHeight: 20, color: t.MUTED },
+    footer: { textAlign: 'center', color: t.MUTED, fontSize: 11, marginTop: 18, lineHeight: 18 },
 });

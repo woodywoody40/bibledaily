@@ -1,124 +1,30 @@
+import { Text, TextInput } from '../../src/components/ReadableText';
 import { useState, useRef, useEffect, useMemo } from 'react';
-import {
-    View, Text, StyleSheet, ScrollView, TouchableOpacity,
-    TextInput, Alert, Dimensions, Platform, Animated, Share,
-} from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Platform, Animated, Share, ActivityIndicator } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import { useTeamStore, type TeamMember } from '../../src/store/useTeamStore';
-import { useBibleStore } from '../../src/store/useBibleStore';
 import { useAuthStore } from '../../src/services/auth';
 import { useTheme, type ThemeColors } from '../../src/store/useThemeStore';
 import * as API from '../../src/services/api';
-
-const { width: W } = Dimensions.get('window');
-
-// ── Palette ───────────────────────────────────────────────────────────────────
-function getLiftedStyle(SHD: string) {
-    return {
-        shadowColor: SHD, shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.20, shadowRadius: 36, elevation: 12,
-        borderTopWidth: 0.8, borderTopColor: 'rgba(255,255,255,0.25)',
-        borderLeftWidth: 0.5, borderLeftColor: 'rgba(255,255,255,0.15)',
-        borderRightWidth: 0, borderBottomWidth: 0,
-    } as const;
-}
-
-// ── Avatar colors by index ────────────────────────────────────────────────────
-const AVATAR_COLORS = ['#6366F1', '#EC4899', '#F59E0B', '#10B981', '#3B82F6', '#EF4444'];
-
-// ── FadeUp ────────────────────────────────────────────────────────────────────
-function FadeUp({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
-    const anim = useRef(new Animated.Value(0)).current;
-    useEffect(() => {
-        Animated.spring(anim, { toValue: 1, delay, friction: 8, tension: 50, useNativeDriver: true }).start();
-    }, []);
-    return (
-        <Animated.View style={{
-            opacity: anim,
-            transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }],
-        }}>
-            {children}
-        </Animated.View>
-    );
-}
-
-// ── Icons ─────────────────────────────────────────────────────────────────────
-function UsersIcon({ color = '#9A7A90', size = 24 }: { color?: string; size?: number }) {
-    return (
-        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-            <Path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
-            <Circle cx="9" cy="7" r="4" stroke={color} strokeWidth={1.8} />
-            <Path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
-        </Svg>
-    );
-}
-function CopyIcon({ size = 16, color }: { size?: number; color: string }) {
-    return (
-        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-            <Rect x="9" y="9" width="13" height="13" rx="2" stroke={color} strokeWidth={1.8} />
-            <Path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
-        </Svg>
-    );
-}
-function TrophyIcon({ size = 18, color = '#F59E0B' }: { size?: number; color?: string }) {
-    return (
-        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-            <Path d="M12 15c-4.97 0-9-4.03-9-9V3h18v3c0 4.97-4.03 9-9 9zM8.21 15H15.8M12 15v4M8 21h8" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
-            <Path d="M3 3H1v3a5 5 0 0 0 5 5M21 3h2v3a5 5 0 0 1-5 5" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
-        </Svg>
-    );
-}
-function BellIcon({ color = '#6366F1', size = 14 }: { color?: string; size?: number }) {
-    return (
-        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-            <Path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"
-                stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-        </Svg>
-    );
-}
-function StarIcon({ color = '#F59E0B', size = 14 }: { color?: string; size?: number }) {
-    return (
-        <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
-            <Path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
-                stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
-        </Svg>
-    );
-}
-function FlameIcon({ size = 14, color = '#F97316' }) {
-    return (
-        <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
-            <Path d="M12.96 2.286a.75.75 0 0 0-1.071-.136 9.742 9.742 0 0 0-3.539 6.177A7.547 7.547 0 0 1 6.648 6.61a.75.75 0 0 0-1.152-.082A9 9 0 1 0 15.68 4.534a7.46 7.46 0 0 1-2.717-2.248zM15.75 14.25a3.75 3.75 0 1 1-7.313-1.172c.628.465 1.35.81 2.133 1a5.99 5.99 0 0 1 1.925-3.545 3.75 3.75 0 0 1 3.255 3.717z" />
-        </Svg>
-    );
-}
-function ClapIcon({ size = 16, color = '#F59E0B' }) {
-    return (
-        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-            <Path d="M10 15v-6a2 2 0 1 1 4 0v6M14 15v-4a2 2 0 1 1 4 0v4M18 15v-2a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-3.8 0-7.3-2.1-8.9-5.5L4.8 17c-.6-1.3.1-2.8 1.4-3.4 1.2-.5 2.6.1 3.2 1.3L10 17.5V5a2 2 0 1 1 4 0v10" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
-        </Svg>
-    );
-}
-function PrayIcon({ size = 16, color = '#3B82F6' }) {
-    return (
-        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-            <Path d="M14 12v5a2 2 0 0 1-4 0v-5M10 12V7a2 2 0 1 1 4 0v5M14 12V9a2 2 0 1 1 4 0v5M18 14a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8v-6a2 2 0 1 1 4 0v-2M6 14V9a2 2 0 1 1 4 0v5" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
-        </Svg>
-    );
-}
+import AppIcon from '../../src/components/AppIcon';
+import EditorialImage from '../../src/components/EditorialImage';
+import { EDITORIAL } from '../../src/constants/editorial';
+import FadeUp from '../../src/components/FadeUp';
+import { getLiftedStyle, AVATAR_COLORS, SUCCESS_GREEN, IDLE_GRAY } from '../../src/utils/ui';
+import { alertDialog, confirmDialog } from '../../src/utils/dialog';
 
 // ── Rank badge ────────────────────────────────────────────────────────────────
 function RankBadge({ rank, t, s }: { rank: number; t: ThemeColors; s: any }) {
-    const colors = ['#F59E0B', '#94A3B8', '#CD7C2F'];
+    const colors = [t.SUB, t.SUB, t.SUB];
     if (rank <= 3) return (
         <View style={[s.rankBadge, { backgroundColor: colors[rank - 1] + '22', borderColor: colors[rank - 1] }]}>
             <Text style={[s.rankText, { color: colors[rank - 1] }]}>{rank}</Text>
         </View>
     );
     return (
-        <View style={[s.rankBadge, { backgroundColor: t.CARD, borderColor: 'rgba(0,0,0,0.1)' }]}>
+        <View style={[s.rankBadge, { backgroundColor: t.CARD, borderColor: t.BORDER }]}>
             <Text style={[s.rankText, { color: t.MUTED }]}>{rank}</Text>
         </View>
     );
@@ -126,11 +32,10 @@ function RankBadge({ rank, t, s }: { rank: number; t: ThemeColors; s: any }) {
 
 // ── Member Interactions ────────────────────────────────────────────────────────
 function InteractionButtons({
-    member, inviteCode, currentDay, t, s,
+    member, inviteCode, t, s,
 }: {
     member: TeamMember;
     inviteCode: string;
-    currentDay: number;
     t: ThemeColors;
     s: any;
 }) {
@@ -140,7 +45,7 @@ function InteractionButtons({
     // Is this me? If so, no interactions.
     if (member.isMe) return null;
 
-    const doneToday = member.currentDay > currentDay;
+    const doneToday = member.doneToday ?? false;
 
     async function handleReact(type: string, label: string) {
         if (reactedLabel) return;
@@ -169,11 +74,11 @@ function InteractionButtons({
         // They completed today's reading. Cheer for them!
         return (
             <View style={{ flexDirection: 'row', gap: 6 }}>
-                <TouchableOpacity onPress={() => handleReact('clap', '拍手')} style={s.miniInterBtn} activeOpacity={0.7}>
-                    <ClapIcon size={14} color={t.ACC} />
+                <TouchableOpacity onPress={() => handleReact('clap', '拍手')} style={s.miniInterBtn} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={`為 ${member.name} 拍手`}>
+                    <AppIcon name="heart" size={14} color={t.ACC} filled />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => handleReact('fire', '火力支援')} style={s.miniInterBtn} activeOpacity={0.7}>
-                    <FlameIcon size={14} color="#F97316" />
+                <TouchableOpacity onPress={() => handleReact('fire', '火力支援')} style={s.miniInterBtn} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={`為 ${member.name} 加油`}>
+                    <AppIcon name="flame" size={14} color={t.SUB} filled />
                 </TouchableOpacity>
             </View>
         );
@@ -182,12 +87,12 @@ function InteractionButtons({
     // They haven't completed it yet. Pray or nudge.
     return (
         <View style={{ flexDirection: 'row', gap: 6 }}>
-            <TouchableOpacity onPress={() => handleReact('nudge', '提醒')} style={[s.nudgeBtn, { backgroundColor: `${t.ACC}15`, borderColor: `${t.ACC}40` }]} activeOpacity={0.7}>
-                <BellIcon color={t.ACC} size={11} />
+            <TouchableOpacity onPress={() => handleReact('nudge', '提醒')} style={[s.nudgeBtn, { backgroundColor: `${t.ACC}15`, borderColor: `${t.ACC}40` }]} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={`提醒 ${member.name} 今天讀經`}>
+                <AppIcon name="bell" color={t.ACC} size={12} />
                 <Text style={[s.nudgeBtnText, { color: t.ACC }]}>戳一下</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => handleReact('pray', '禱告')} style={s.miniInterBtn} activeOpacity={0.7}>
-                <PrayIcon size={14} color={t.ACC} />
+            <TouchableOpacity onPress={() => handleReact('pray', '禱告')} style={s.miniInterBtn} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={`為 ${member.name} 禱告`}>
+                <AppIcon name="hands" size={14} color={t.ACC} />
             </TouchableOpacity>
         </View>
     );
@@ -195,14 +100,14 @@ function InteractionButtons({
 
 // ── Member Card ───────────────────────────────────────────────────────────────
 function MemberCard({
-    member, rank, total, t, s, lifted, inviteCode, currentDay,
+    member, rank, total, t, s, lifted, inviteCode,
 }: {
     member: TeamMember; rank: number; total: number; t: ThemeColors;
-    s: any; lifted: any; inviteCode: string; currentDay: number;
+    s: any; lifted: any; inviteCode: string;
 }) {
     const pct = (member.completedCount / 365) * 100;
     const color = AVATAR_COLORS[rank % AVATAR_COLORS.length];
-    const doneToday = member.currentDay > currentDay;
+    const doneToday = member.doneToday ?? false;
 
     return (
         <View style={[s.memberCard, lifted, member.isMe && { borderLeftWidth: 3, borderLeftColor: t.ACC }]}>
@@ -212,28 +117,27 @@ function MemberCard({
                 {/* Avatar with today done indicator */}
                 <View style={{ position: 'relative' }}>
                     <View style={[s.avatar, { backgroundColor: color + '22' }]}>
-                        <Text style={[s.avatarText, { color }]}>{member.name[0]}</Text>
+                        <Text style={[s.avatarText, { color: t.TEXT }]}>{member.name[0]}</Text>
                     </View>
                     <View style={[
                         s.readDot,
-                        { backgroundColor: doneToday ? '#22C55E' : '#D1D5DB' },
+                        { backgroundColor: doneToday ? SUCCESS_GREEN : IDLE_GRAY },
                     ]} />
                 </View>
                 {/* Info */}
                 <View style={s.memberInfo}>
                     <View style={s.memberTitleRow}>
-                        <Text style={[s.memberName, member.isMe && { color: t.ACC }]}>
+                        <Text numberOfLines={1} style={[s.memberName, member.isMe && { color: t.ACC }]}>
                             {member.name}{member.isMe ? ' (我)' : ''}
                         </Text>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                             <View style={s.streakChip}>
-                                <FlameIcon size={11} color="#92400E" />
+                                <AppIcon name="flame" size={11} color={t.SUB} filled />
                                 <Text style={s.streakChipText}>{member.streak}天</Text>
                             </View>
                             <InteractionButtons
                                 member={member}
                                 inviteCode={inviteCode}
-                                currentDay={currentDay}
                                 t={t}
                                 s={s}
                             />
@@ -257,7 +161,7 @@ function ActivityCard({ activity, t, s }: { activity: any; t: ThemeColors; s: an
         <View style={s.activityCard}>
             <View style={s.activityDot} />
             <Text style={s.activityText}>
-                <Text style={{ fontWeight: '800' }}>{activity.user}</Text> 剛讀完了第 <Text style={{ color: t.ACC, fontWeight: '800' }}>{activity.day}</Text> 天的進度
+                <Text style={{ fontWeight: '600' }}>{activity.user}</Text> 剛讀完了第 <Text style={{ color: t.ACC, fontWeight: '600' }}>{activity.day}</Text> 天的進度
             </Text>
             <Text style={s.activityTime}>{timeStr}</Text>
         </View>
@@ -266,22 +170,12 @@ function ActivityCard({ activity, t, s }: { activity: any; t: ThemeColors; s: an
 
 // ── Perfect Week Badge ────────────────────────────────────────────────────────
 function PerfectWeekBadge({ t, s }: { t: ThemeColors; s: any }) {
-    const pulse = useRef(new Animated.Value(1)).current;
-    useEffect(() => {
-        Animated.loop(
-            Animated.sequence([
-                Animated.timing(pulse, { toValue: 1.04, duration: 1200, useNativeDriver: true }),
-                Animated.timing(pulse, { toValue: 1, duration: 1200, useNativeDriver: true }),
-            ])
-        ).start();
-    }, []);
-
     return (
-        <Animated.View style={[s.perfectWeekBadge, { transform: [{ scale: pulse }] }]}>
-            <StarIcon color="#F59E0B" size={16} />
-            <Text style={s.perfectWeekText}>完美的一週</Text>
-            <StarIcon color="#F59E0B" size={16} />
-        </Animated.View>
+        <View style={s.perfectWeekBadge}>
+            <AppIcon name="star" color={t.SUB} size={16} filled />
+            <Text style={s.perfectWeekText}>今日全隊完成</Text>
+            <AppIcon name="star" color={t.SUB} size={16} filled />
+        </View>
     );
 }
 
@@ -295,12 +189,12 @@ function SetupView({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }) {
     const { createTeam, joinTeam, loading, error } = useTeamStore();
 
     async function handleCreate() {
-        if (!teamName.trim()) { Alert.alert('請填寫團隊名稱'); return; }
+        if (!teamName.trim()) { alertDialog('請填寫團隊名稱'); return; }
         await createTeam(teamName.trim());
     }
 
     async function handleJoin() {
-        if (!code.trim()) { Alert.alert('請填寫邀請碼'); return; }
+        if (!code.trim()) { alertDialog('請填寫邀請碼'); return; }
         await joinTeam(code.trim().toUpperCase());
     }
 
@@ -308,7 +202,7 @@ function SetupView({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }) {
         <View style={s.setupWrap}>
             <FadeUp delay={0}>
                 <View style={s.setupHero}>
-                    <UsersIcon size={52} color={t.ACC} />
+                    <EditorialImage source={EDITORIAL.shared} style={{ width: '100%', height: 156, borderRadius: 12, marginBottom: 12 }} resizeMode="cover" />
                     <Text style={s.setupTitle}>一起讀經</Text>
                     <Text style={s.setupSub}>邀請好友組成讀經小組{'\n'}互相激勵，一起在一年內讀完全本聖經</Text>
                 </View>
@@ -329,8 +223,9 @@ function SetupView({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }) {
     if (mode === 'create') return (
         <View style={s.setupWrap}>
             <FadeUp>
-                <TouchableOpacity onPress={() => setMode('choose')} style={s.backLink}>
-                    <Text style={s.backLinkText}>← 返回</Text>
+                <TouchableOpacity onPress={() => setMode('choose')} style={s.backLink} accessibilityRole="button" accessibilityLabel="返回">
+                    <AppIcon name="chevron-left" size={15} color={t.ACC} strokeWidth={2.2} />
+                    <Text style={s.backLinkText}>返回</Text>
                 </TouchableOpacity>
                 <Text style={s.setupFormTitle}>建立團隊</Text>
                 <View style={[s.inputCard, lifted]}>
@@ -339,7 +234,7 @@ function SetupView({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }) {
                         placeholder="例如：靈光讀書會" placeholderTextColor={t.MUTED}
                         style={s.input} maxLength={20} />
                 </View>
-                {error && <Text style={{ color: 'red', marginTop: 8 }}>{error}</Text>}
+                {error && <Text style={s.errorText} accessibilityRole="alert">{error}</Text>}
                 <TouchableOpacity onPress={handleCreate} disabled={loading} style={[s.primaryBtn, { marginTop: 24, opacity: loading ? 0.7 : 1 }]} activeOpacity={0.85}>
                     <Text style={s.primaryBtnText}>{loading ? '建立中...' : '建立並取得邀請碼'}</Text>
                 </TouchableOpacity>
@@ -350,18 +245,19 @@ function SetupView({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }) {
     return ( // join
         <View style={s.setupWrap}>
             <FadeUp>
-                <TouchableOpacity onPress={() => setMode('choose')} style={s.backLink}>
-                    <Text style={s.backLinkText}>← 返回</Text>
+                <TouchableOpacity onPress={() => setMode('choose')} style={s.backLink} accessibilityRole="button" accessibilityLabel="返回">
+                    <AppIcon name="chevron-left" size={15} color={t.ACC} strokeWidth={2.2} />
+                    <Text style={s.backLinkText}>返回</Text>
                 </TouchableOpacity>
                 <Text style={s.setupFormTitle}>加入團隊</Text>
                 <View style={[s.inputCard, lifted]}>
                     <Text style={s.inputLabel}>邀請碼（6位）</Text>
                     <TextInput value={code} onChangeText={t => setCode(t.toUpperCase())}
                         placeholder="例如：A1B2C3" placeholderTextColor={t.MUTED}
-                        style={[s.input, { letterSpacing: 4, fontSize: 18, fontWeight: '800' }]}
+                        style={[s.input, { letterSpacing: 4, fontSize: 18, fontWeight: '600' }]}
                         maxLength={6} autoCapitalize="characters" />
                 </View>
-                {error && <Text style={{ color: 'red', marginTop: 8 }}>{error}</Text>}
+                {error && <Text style={s.errorText} accessibilityRole="alert">{error}</Text>}
                 <TouchableOpacity onPress={handleJoin} disabled={loading} style={[s.primaryBtn, { marginTop: 24, opacity: loading ? 0.7 : 1 }]} activeOpacity={0.85}>
                     <Text style={s.primaryBtnText}>{loading ? '加入中...' : '加入團隊'}</Text>
                 </TouchableOpacity>
@@ -373,7 +269,6 @@ function SetupView({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }) {
 // ── Team Dashboard ────────────────────────────────────────────────────────────
 function TeamDashboard({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }) {
     const { teamName, teamId: inviteCode, members, activities, leaveTeam, refreshTeam, loading } = useTeamStore();
-    const { currentDay } = useBibleStore();
     const [copied, setCopied] = useState(false);
 
     useEffect(() => {
@@ -381,7 +276,7 @@ function TeamDashboard({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }
     }, []);
 
     // ── Perfect week detection: all members done today ─────────────────────
-    const allDoneToday = members.length > 0 && members.every(m => m.currentDay > currentDay);
+    const allDoneToday = members.length > 0 && members.every(m => m.doneToday ?? false);
 
     async function copyCode() {
         if (!inviteCode) return;
@@ -392,12 +287,26 @@ function TeamDashboard({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }
 
     async function shareCode() {
         if (!inviteCode) return;
+        const message = `加入我的讀經小組「${teamName}」！\n邀請碼：${inviteCode}\n開啟 BibleDaily 並輸入邀請碼即可加入`;
         try {
-            await Share.share({
-                message: `加入我的讀經小組「${teamName}」！\n邀請碼：${inviteCode}\n下載 BibleDaily App 後輸入邀請碼即可加入`,
-                title: '邀請你加入讀經小組',
-            });
-        } catch (_) { }
+            if (Platform.OS === 'web') {
+                if (typeof navigator !== 'undefined' && navigator.share) {
+                    await navigator.share({ title: '邀請你加入讀經小組', text: message });
+                    return;
+                }
+                await Clipboard.setStringAsync(message);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+                alertDialog('邀請訊息已複製', '貼到 LINE 或其他通訊軟體，傳給朋友即可加入。');
+                return;
+            }
+            await Share.share({ message, title: '邀請你加入讀經小組' });
+        } catch (error) {
+            if ((error as { name?: string })?.name !== 'AbortError') {
+                await Clipboard.setStringAsync(message).catch(() => { });
+                alertDialog('邀請訊息已複製', '貼到通訊軟體傳給朋友即可加入。');
+            }
+        }
     }
 
     const totalCompleted = members.reduce((sum, m) => sum + m.completedCount, 0);
@@ -418,20 +327,24 @@ function TeamDashboard({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }
                 <View style={[s.card, lifted]}>
                     <View style={s.teamHeaderRow}>
                         <View style={{ flex: 1 }}>
-                            <Text style={s.teamName}>{teamName}{loading ? ' ↻' : ''}</Text>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                <Text style={s.teamName}>{teamName}</Text>
+                                {loading && <ActivityIndicator size="small" color={t.ACC} />}
+                            </View>
                             <Text style={s.memberCount}>{members.length} 位成員</Text>
                         </View>
                     </View>
                     {/* Invite code row */}
                     <View style={s.inviteRow}>
-                        <TouchableOpacity onPress={copyCode} style={[s.codeChip, { flex: 1 }]} activeOpacity={0.75}>
+                        <TouchableOpacity onPress={copyCode} style={[s.codeChip, { flex: 1 }]} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={`複製邀請碼 ${inviteCode}`}>
                             <Text style={s.codeLabel}>邀請碼</Text>
                             <Text style={s.codeValue}>{inviteCode}</Text>
-                            <CopyIcon size={14} color={t.ACC} />
+                            <AppIcon name="copy" size={14} color={t.ACC} />
                             {copied && <Text style={s.copiedText}>已複製</Text>}
                         </TouchableOpacity>
-                        <TouchableOpacity onPress={shareCode} style={[s.shareBtn, { backgroundColor: t.ACC }]} activeOpacity={0.85}>
-                            <Text style={s.shareBtnText}>分享 ↗</Text>
+                        <TouchableOpacity onPress={shareCode} style={[s.shareBtn, { backgroundColor: t.ACC }]} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel="分享團隊邀請碼">
+                            <Text style={s.shareBtnText}>分享</Text>
+                            <AppIcon name="external" size={14} color={t.ON_ACC} />
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -456,17 +369,17 @@ function TeamDashboard({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }
             {/* Leaderboard */}
             <FadeUp delay={160}>
                 <View style={s.sectionHead}>
-                    <TrophyIcon color={t.ACC} />
+                    <AppIcon name="trophy" color={t.ACC} size={19} filled />
                     <Text style={s.sectionTitle}>排行榜</Text>
                     <View style={{ flex: 1 }} />
                     {/* Today's read status summary */}
                     <View style={s.todayStatusRow}>
                         {members.map((m, i) => {
-                            const done = m.currentDay > currentDay;
+                            const done = m.doneToday ?? false;
                             return (
                                 <View key={m.id} style={[
                                     s.todayDot,
-                                    { backgroundColor: done ? '#22C55E' : '#D1D5DB' },
+                                    { backgroundColor: done ? SUCCESS_GREEN : IDLE_GRAY },
                                 ]} />
                             );
                         })}
@@ -482,7 +395,6 @@ function TeamDashboard({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }
                         s={s}
                         lifted={lifted}
                         inviteCode={inviteCode ?? ''}
-                        currentDay={currentDay}
                     />
                 ))}
             </FadeUp>
@@ -506,10 +418,13 @@ function TeamDashboard({ t, s, lifted }: { t: ThemeColors; s: any; lifted: any }
 
             {/* Leave */}
             <FadeUp delay={250}>
-                <TouchableOpacity onPress={() => Alert.alert('離開團隊', '確定要離開這個讀經小組嗎？', [
-                    { text: '取消', style: 'cancel' },
-                    { text: '離開', style: 'destructive', onPress: leaveTeam },
-                ])} style={s.leaveBtn} activeOpacity={0.75}>
+                <TouchableOpacity onPress={() => confirmDialog({
+                    title: '離開團隊',
+                    message: '確定要離開這個讀經小組嗎？',
+                    confirmText: '離開',
+                    destructive: true,
+                    onConfirm: () => { void leaveTeam(); },
+                })} style={s.leaveBtn} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel="離開團隊">
                     <Text style={s.leaveBtnText}>離開團隊</Text>
                 </TouchableOpacity>
             </FadeUp>
@@ -528,19 +443,20 @@ export default function TeamScreen() {
     const liftedStyle = useMemo(() => getLiftedStyle(SHD), [SHD]);
 
     const { teamId } = useTeamStore();
-    const { user, login } = useAuthStore();
+    const { user, login, loading } = useAuthStore();
 
     if (!user) {
         return (
             <LinearGradient colors={GRAD as readonly [string, string, ...string[]]} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={s.gradient}>
                 <SafeAreaView style={[s.safe, { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 }]}>
-                    <UsersIcon size={64} color={ACC} />
-                    <Text style={[s.setupTitle, { marginTop: 24 }]}>登入加入團隊</Text>
+                    <EditorialImage source={EDITORIAL.shared} style={{ width: '100%', height: 184, borderRadius: 12 }} resizeMode="cover" />
+                    <Text style={[s.setupTitle, { marginTop: 24 }]}>一起讀，走得更遠</Text>
                     <Text style={[s.setupSub, { marginTop: 12, marginBottom: 32 }]}>
-                        請先使用 LINE 登入，即可建立或加入讀經小組，與好友一起讀經。
+                        與朋友分享進度，也分享一路上的領受。
+登入 LINE，建立或加入你的讀經小隊。
                     </Text>
-                    <TouchableOpacity onPress={login} style={[s.primaryBtn, { width: '100%', shadowColor: ACC }]} activeOpacity={0.85}>
-                        <Text style={s.primaryBtnText}>使用 LINE 登入</Text>
+                    <TouchableOpacity onPress={login} disabled={loading} style={[s.primaryBtn, { width: '100%', shadowColor: ACC, opacity: loading ? 0.65 : 1 }]} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel="使用 LINE 登入">
+                        <Text style={s.primaryBtnText}>{loading ? '登入中...' : '使用 LINE 登入'}</Text>
                     </TouchableOpacity>
                 </SafeAreaView>
             </LinearGradient>
@@ -561,74 +477,76 @@ export default function TeamScreen() {
 const createStyles = (t: ThemeColors) => StyleSheet.create({
     gradient: { flex: 1 },
     safe: { flex: 1 },
-    pageTitle: { fontSize: 22, fontWeight: '800', color: t.TEXT, textAlign: 'center', paddingVertical: 12 },
+    pageTitle: { fontSize: 25, fontWeight: '600', color: t.TEXT, paddingHorizontal: 24, paddingTop: 26, paddingBottom: 24 },
 
     // Setup
     setupWrap: { flex: 1, paddingHorizontal: 24, paddingTop: 8 },
     setupHero: { alignItems: 'center', gap: 12, paddingVertical: 32 },
     setupTitle: {
-        fontSize: 28, fontWeight: '900', color: t.TEXT, letterSpacing: -0.5,
-        ...(Platform.OS === 'ios' ? { fontFamily: 'Georgia' } : {}),
+        fontSize: 25, fontWeight: '600', color: t.TEXT, letterSpacing: -0.5,
+
     },
     setupSub: { fontSize: 14, color: t.SUB, textAlign: 'center', lineHeight: 22 },
+    emptyHeroIcon: { width: 88, height: 88, borderRadius: 44, backgroundColor: t.ACCL, alignItems: 'center', justifyContent: 'center' },
     primaryBtn: {
-        backgroundColor: t.ACC, borderRadius: 18, paddingVertical: 18,
+        backgroundColor: t.ACC, borderRadius: 12, paddingVertical: 18,
         alignItems: 'center',
-        shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.4, shadowRadius: 16, elevation: 10,
+        shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0, shadowRadius: 16, elevation: 0,
     },
-    primaryBtnText: { color: '#fff', fontSize: 16, fontWeight: '800' },
-    secondaryBtn: { marginTop: 12, backgroundColor: t.CARD, borderRadius: 18, paddingVertical: 18, alignItems: 'center' },
+    primaryBtnText: { color: t.ON_ACC, fontSize: 16, fontWeight: '600' },
+    secondaryBtn: { marginTop: 12, backgroundColor: t.CARD, borderRadius: 12, paddingVertical: 18, alignItems: 'center' },
     secondaryBtnText: { color: t.TEXT, fontSize: 16, fontWeight: '700' },
-    backLink: { paddingVertical: 8, marginBottom: 8 },
+    backLink: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 8, marginBottom: 8 },
     backLinkText: { fontSize: 15, color: t.ACC, fontWeight: '600' },
-    setupFormTitle: { fontSize: 22, fontWeight: '800', color: t.TEXT, marginBottom: 16 },
+    setupFormTitle: { fontSize: 22, fontWeight: '600', color: t.TEXT, marginBottom: 16 },
     inputCard: { backgroundColor: t.CARD, borderRadius: 16, paddingHorizontal: 18, paddingVertical: 16, gap: 8 },
     inputLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', color: t.MUTED },
     input: { fontSize: 16, color: t.TEXT, fontWeight: '600', paddingVertical: 4 },
+    errorText: { color: '#DC2626', fontSize: 13, fontWeight: '600', lineHeight: 19, marginTop: 10 },
 
     // Dashboard
-    dashScroll: { paddingHorizontal: 20, gap: 12, paddingTop: 4, paddingBottom: 24 },
-    card: { backgroundColor: t.CARD, borderRadius: 22, padding: 20 },
+    dashScroll: { paddingHorizontal: 24, gap: 18, paddingTop: 4, paddingBottom: 32 },
+    card: { backgroundColor: t.CARD, borderRadius: 12, padding: 20 },
     teamHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-    teamName: { fontSize: 20, fontWeight: '900', color: t.TEXT },
+    teamName: { fontSize: 20, fontWeight: '600', color: t.TEXT },
     memberCount: { fontSize: 12, color: t.MUTED, fontWeight: '600', marginTop: 2 },
     codeChip: {
         backgroundColor: t.ACCL, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10,
         flexDirection: 'row', alignItems: 'center', gap: 8,
     },
     codeLabel: { fontSize: 11, fontWeight: '700', color: t.ACC, letterSpacing: 1 },
-    codeValue: { fontSize: 15, fontWeight: '900', color: t.ACC, letterSpacing: 3, flex: 1 },
-    copiedText: { fontSize: 10, color: t.ACC, fontWeight: '700' },
+    codeValue: { fontSize: 15, fontWeight: '600', color: t.ACC, letterSpacing: 3, flex: 1 },
+    copiedText: { fontSize: 11, color: t.ACC, fontWeight: '700' },
     inviteRow: { flexDirection: 'row', gap: 10, marginTop: 14, alignItems: 'center' },
-    shareBtn: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, alignItems: 'center', justifyContent: 'center' },
-    shareBtnText: { color: '#fff', fontSize: 13, fontWeight: '800' },
+    shareBtn: { flexDirection: 'row', gap: 6, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, alignItems: 'center', justifyContent: 'center' },
+    shareBtnText: { color: t.ON_ACC, fontSize: 13, fontWeight: '600' },
 
     statsRow: { flexDirection: 'row', gap: 10 },
     statCard: { flex: 1, backgroundColor: t.CARD, borderRadius: 16, paddingVertical: 14, alignItems: 'center', gap: 4 },
-    statValue: { fontSize: 15, fontWeight: '900', color: t.TEXT },
-    statLabel: { fontSize: 10, fontWeight: '600', color: t.MUTED },
+    statValue: { fontSize: 15, fontWeight: '600', color: t.TEXT },
+    statLabel: { fontSize: 11, fontWeight: '600', color: t.MUTED },
 
     sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
-    sectionTitle: { fontSize: 15, fontWeight: '800', color: t.TEXT },
+    sectionTitle: { fontSize: 15, fontWeight: '600', color: t.TEXT },
 
-    memberCard: { backgroundColor: t.CARD, borderRadius: 18, padding: 16, marginBottom: 8 },
+    memberCard: { backgroundColor: t.CARD, borderRadius: 12, padding: 16, marginBottom: 8 },
     memberRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     rankBadge: { width: 28, height: 28, borderRadius: 8, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-    rankText: { fontSize: 12, fontWeight: '900' },
+    rankText: { fontSize: 12, fontWeight: '600' },
     avatar: { width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-    avatarText: { fontSize: 18, fontWeight: '900' },
+    avatarText: { fontSize: 18, fontWeight: '600' },
     readDot: {
         position: 'absolute', bottom: -2, right: -2,
         width: 12, height: 12, borderRadius: 6,
-        borderWidth: 2, borderColor: '#fff',
+        borderWidth: 2, borderColor: t.CARD,
     },
-    memberInfo: { flex: 1, gap: 4 },
-    memberTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    memberName: { fontSize: 15, fontWeight: '800', color: t.TEXT },
-    streakChip: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#FEF3C7', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
-    streakChipText: { fontSize: 11, fontWeight: '700', color: '#92400E' },
+    memberInfo: { flex: 1, gap: 4, minWidth: 0 },
+    memberTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+    memberName: { flexShrink: 1, minWidth: 0, fontSize: 15, fontWeight: '600', color: t.TEXT },
+    streakChip: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: t.ACCL, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
+    streakChipText: { fontSize: 11, fontWeight: '700', color: t.SUB },
     memberDay: { fontSize: 11, color: t.MUTED, fontWeight: '600' },
-    barTrack: { height: 5, backgroundColor: 'rgba(0,0,0,0.06)', borderRadius: 3, overflow: 'hidden' },
+    barTrack: { height: 5, backgroundColor: t.BORDER, borderRadius: 3, overflow: 'hidden' },
     barFill: { height: 5, borderRadius: 3 },
 
     // Interactions
@@ -637,18 +555,18 @@ const createStyles = (t: ThemeColors) => StyleSheet.create({
         borderRadius: 8, borderWidth: 1,
         paddingHorizontal: 8, paddingVertical: 4,
     },
-    nudgeBtnText: { fontSize: 10, fontWeight: '800' },
+    nudgeBtnText: { fontSize: 11, fontWeight: '600' },
     miniInterBtn: {
-        backgroundColor: 'rgba(0,0,0,0.04)', borderWidth: 1, borderColor: 'rgba(0,0,0,0.06)',
+        backgroundColor: t.BORDER, borderWidth: 1, borderColor: t.BORDER,
         borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4,
         alignItems: 'center', justifyContent: 'center',
     },
     reactedPill: {
-        backgroundColor: '#F0FDF4', borderColor: '#22C55E', borderWidth: 1,
+        backgroundColor: t.ACCL, borderColor: t.BORDER, borderWidth: 1,
         borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4,
     },
     reactedPillText: {
-        color: '#16A34A', fontSize: 10, fontWeight: '800'
+        color: t.SUB, fontSize: 11, fontWeight: '600'
     },
 
     // Today dot row in section header
@@ -658,22 +576,22 @@ const createStyles = (t: ThemeColors) => StyleSheet.create({
     // Perfect week badge
     perfectWeekBadge: {
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-        backgroundColor: '#FEF3C7',
-        borderRadius: 18, paddingVertical: 14, paddingHorizontal: 24,
-        borderWidth: 1.5, borderColor: '#FCD34D',
+        backgroundColor: t.ACCL,
+        borderRadius: 12, paddingVertical: 14, paddingHorizontal: 24,
+        borderWidth: 1.5, borderColor: t.BORDER,
     },
-    perfectWeekText: { fontSize: 16, fontWeight: '900', color: '#92400E', letterSpacing: -0.3 },
+    perfectWeekText: { fontSize: 16, fontWeight: '600', color: t.SUB, letterSpacing: -0.3 },
 
     leaveBtn: {
         marginTop: 8, padding: 16, borderRadius: 16, alignItems: 'center',
-        backgroundColor: '#FEF2F2',
+        backgroundColor: t.DANGER_BG,
     },
-    leaveBtnText: { color: '#DC2626', fontSize: 14, fontWeight: '700' },
+    leaveBtnText: { color: t.DANGER, fontSize: 14, fontWeight: '700' },
 
     // Activity
     activityCard: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 4, gap: 10 },
     activityDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: t.ACC },
     activityText: { flex: 1, fontSize: 13, color: t.TEXT },
     activityTime: { fontSize: 11, color: t.MUTED, fontWeight: '500' },
-    activityDivider: { height: 1, backgroundColor: 'rgba(0,0,0,0.05)', marginHorizontal: 4 },
+    activityDivider: { height: 1, backgroundColor: t.BORDER, marginHorizontal: 4 },
 });

@@ -3,13 +3,67 @@ import type { Env, JWTPayload } from './types';
 
 const auth = new Hono<{ Bindings: Env }>();
 
-// ── Step 1: Redirect user to LINE Login ────────────────────────────────────
-auth.get('/line', (c) => {
-    const redirectTo = c.req.query('redirect_to') || `${c.env.APP_SCHEME}://auth`;
+const DEFAULT_WEB_ORIGIN = 'https://bibledaily.pages.dev';
+const PRIVATE_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/;
+
+/** Only the configured web app, local dev, Expo Go, and the native scheme may receive a token. */
+function isAllowedRedirect(raw: string, env: Env): boolean {
+    let url: URL;
+    try {
+        url = new URL(raw);
+    } catch {
+        return false;
+    }
+
+    if (url.protocol === 'exp:' || url.protocol === 'exps:') {
+        return url.pathname === '/--/auth';
+    }
+
+    const nativeScheme = `${env.APP_SCHEME}:`;
+    if (url.protocol === nativeScheme) {
+        return `${url.protocol}//${url.host}` === `${nativeScheme}//auth`;
+    }
+
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return false;
+    if (url.pathname !== '/auth') return false;
+    if (PRIVATE_ORIGIN_RE.test(url.origin)) return true;
+
+    const configured = (env.FRONTEND_URL ?? '').replace(/\/$/, '');
+    const configuredOrigin = configured ? new URL(configured).origin : '';
+    return url.origin === DEFAULT_WEB_ORIGIN || (!!configuredOrigin && url.origin === configuredOrigin);
+}
+
+function safeFallback(env: Env): string {
+    return `${env.APP_SCHEME}://auth`;
+}
+
+function escapeHtml(value: string): string {
+    return value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function scriptString(value: string): string {
+    return JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+}
+
+// ── Step 1: Redirect user to LINE Login ─────────────────────────────────────
+auth.get('/line', async (c) => {
+    const requested = c.req.query('redirect_to');
+    const redirectTo = requested && isAllowedRedirect(requested, c.env)
+        ? requested
+        : safeFallback(c.env);
     const callbackUrl = `${new URL(c.req.url).origin}/auth/line/callback`;
 
-    // Encode redirectTo inside state to retrieve it in the callback
-    const state = btoa(JSON.stringify({ r: redirectTo, s: crypto.randomUUID() }));
+    // Sign the redirect target for a short time so the callback can trust it.
+    const state = await signJWT({
+        r: redirectTo,
+        s: crypto.randomUUID(),
+        exp: Math.floor(Date.now() / 1000) + 600,
+    }, c.env.JWT_SECRET);
 
     const lineAuthUrl = new URL('https://access.line.me/oauth2/v2.1/authorize');
     lineAuthUrl.searchParams.set('response_type', 'code');
@@ -27,17 +81,18 @@ auth.get('/line/callback', async (c) => {
     const state = c.req.query('state');
     const callbackUrl = `${new URL(c.req.url).origin}/auth/line/callback`;
 
-    // Decode state to get original redirect app url
-    let returnUrl = `${c.env.APP_SCHEME}://auth`;
-    try {
-        if (state) {
-            const decoded = JSON.parse(atob(state));
-            if (decoded.r) returnUrl = decoded.r;
+    // Verify the signed state before trusting the redirect target.
+    let returnUrl = safeFallback(c.env);
+    if (state) {
+        const decoded = await verifyJWT(state, c.env.JWT_SECRET) as (JWTPayload & { r?: string }) | null;
+        if (decoded?.r && isAllowedRedirect(decoded.r, c.env)) {
+            returnUrl = decoded.r;
         }
-    } catch { }
+    }
 
     if (error || !code) {
-        return c.redirect(`${returnUrl}?error=${error ?? 'cancelled'}`);
+        const separator = returnUrl.includes('?') ? '&' : '?';
+        return c.redirect(`${returnUrl}${separator}error=${encodeURIComponent(error ?? 'cancelled')}`);
     }
 
     try {
@@ -101,46 +156,55 @@ auth.get('/line/callback', async (c) => {
         const token = await signJWT(payload, c.env.JWT_SECRET);
 
         let finalRedirect: string;
-        try {
-            const finalUrl = new URL(returnUrl);
+        const finalUrl = new URL(returnUrl);
+        if (finalUrl.protocol === 'http:' || finalUrl.protocol === 'https:') {
+            // Keep the token out of server logs, Referer headers, and the query string.
+            finalUrl.hash = `token=${encodeURIComponent(token)}`;
+        } else {
             finalUrl.searchParams.set('token', token);
-            finalRedirect = finalUrl.toString();
-        } catch {
-            const separator = returnUrl.includes('?') ? '&' : '?';
-            finalRedirect = `${returnUrl}${separator}token=${encodeURIComponent(token)}`;
         }
+        finalRedirect = finalUrl.toString();
 
-        // Return an HTML page with JavaScript redirect. 
-        // Chrome on Android blocks HTTP 302 to custom schemes, so JS redirect is required.
+        const safeRedirect = escapeHtml(finalRedirect);
+        const scriptRedirect = scriptString(finalRedirect);
+
+        // Chrome on Android blocks HTTP 302 to custom schemes, so keep the JS redirect.
         return c.html(`
             <!DOCTYPE html>
             <html>
-                <head><title>Authentication Successful</title></head>
+                <head>
+                    <meta charset="utf-8" />
+                    <meta name="referrer" content="no-referrer" />
+                    <title>Authentication Successful</title>
+                </head>
                 <body style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; font-family:sans-serif;">
-                    <h2>登入成功！</h2>
+                    <h2>登入成功</h2>
                     <p>正在返回應用程式...</p>
-                    <a href="${finalRedirect}" style="margin-top:20px; padding:10px 20px; background:#06C755; color:white; text-decoration:none; border-radius:8px;">如果沒有自動返回，請點擊這裡</a>
-                    <script>
-                        // Try redirect immediately
-                        window.location.href = "${finalRedirect}";
-                    </script>
+                    <a href="${safeRedirect}" style="margin-top:20px; padding:10px 20px; background:#06C755; color:white; text-decoration:none; border-radius:8px;">如果沒有自動返回，請點這裡</a>
+                    <script>window.location.href = ${scriptRedirect};</script>
                 </body>
             </html>
         `);
     } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
         console.error('LINE callback error:', errMsg);
-        const sep = returnUrl.includes('?') ? '&' : '?';
-        const finalRedirect = `${returnUrl}${sep}error=${encodeURIComponent(errMsg)}`;
+        const separator = returnUrl.includes('?') ? '&' : '?';
+        const finalRedirect = `${returnUrl}${separator}error=${encodeURIComponent(errMsg)}`;
+        const safeRedirect = escapeHtml(finalRedirect);
+        const safeError = escapeHtml(errMsg);
         return c.html(`
             <!DOCTYPE html>
             <html>
-                <head><title>Authentication Failed</title></head>
+                <head>
+                    <meta charset="utf-8" />
+                    <meta name="referrer" content="no-referrer" />
+                    <title>Authentication Failed</title>
+                </head>
                 <body style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; font-family:sans-serif;">
                     <h2>登入失敗</h2>
-                    <p>${errMsg}</p>
-                    <a href="${finalRedirect}" style="margin-top:20px; padding:10px 20px; background:#DC2626; color:white; text-decoration:none; border-radius:8px;">回到應用程式</a>
-                    <script>window.location.href = "${finalRedirect}";</script>
+                    <p>${safeError}</p>
+                    <a href="${safeRedirect}" style="margin-top:20px; padding:10px 20px; background:#DC2626; color:white; text-decoration:none; border-radius:8px;">回到應用程式</a>
+                    <script>window.location.href = ${scriptString(finalRedirect)};</script>
                 </body>
             </html>
         `);

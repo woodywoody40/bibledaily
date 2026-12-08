@@ -1,0 +1,37 @@
+{
+  "date": "2026-10-29",
+  "reference": "User-supplied screenshot selects the original quiet-morning.jpg visual style",
+  "tool": "built-in image_gen for two matching variants; three existing originals reused",
+  "assets": [
+    {
+      "id": "morning",
+      "file": "quiet-morning.jpg",
+      "origin": "Restored original built-in imagegen asset; original pixels retained",
+      "prompt": "Create a high-end minimalist editorial photograph for BibleDaily, a calm Traditional Chinese daily Bible reading app. Landscape 3:2 composition. A beautifully worn open book with blank/unreadable cream pages rests on a warm ivory linen-covered table near a tall window; a slender single olive branch with dusty gray green leaves lies gently diagonally across the lower right of the open book, and the soft silhouette of a window casts late morning sunlight and delicate leaf shadows across warm off-white plaster behind it. Camera at low slightly elevated three-quarter angle. Book positioned in lower center and right, lots of clean naturally lit ivory negative space in upper left. Palette strictly warm ivory, oatmeal, graphite shadows and very muted olive; neutral, desaturated, no peach, orange, red, purple, blue. Understated Kinfolk / Japanese editorial still-life, real analog film feel with subtle fine natural texture, beautiful tangible paper and linen, quiet sacred everyday ritual, believable photography, soft lighting with depth and gentle contrast. No text, no typography, no logos, no watermarks, no extra objects, no candle, no decorative artificial gradients. Intended final file: assets/editorial/quiet-morning.png"
+    },
+    {
+      "id": "water",
+      "file": "still-water.jpg",
+      "origin": "Restored original built-in imagegen asset; original pixels retained",
+      "prompt": "Landscape 3:2 minimalist fine art editorial photograph for a serene daily Bible reading app. A quiet still lake at dawn, soft pale ivory fog merging with an overcast off-white sky, a single low distant shoreline of muted gray trees on the right, very subtle reflected ripples. Strict warm off-white, soft stone gray and graphite palette, nearly monochrome with no blue or orange. No people, no buildings, no boats, no mountains, no objects. Gentle organic film grain, analog quiet natural light, deeply contemplative and timeless, believable photographic landscape. Clean calm negative space. No text, no logos, no watermarks. Will accompany cream and dark gray scripture cards."
+    },
+    {
+      "id": "olive",
+      "file": "olive-study.jpg",
+      "origin": "Restored original built-in imagegen asset; original pixels retained",
+      "prompt": "Landscape 3:2 high-end minimalist editorial still life photograph. A single slender olive twig with a handful of desaturated gray green leaves rests on a sheet of beautifully textured warm ivory handmade cotton paper on an off-white linen table. Side sunlight from a window on the left creates a soft organically shaped gray shadow. Composition has the olive branch diagonally across the lower right, generous breathing room at top left. Palette warm white, ivory, oatmeal, gray, muted olive only; nearly monochrome, no saturated color. Kinfolk editorial photography, tactile subtle paper, restrained, calming everyday spiritual practice. No text, no writing, no logos, no watermarks, no books, no extra objects."
+    },
+    {
+      "id": "night",
+      "file": "quiet-night.jpg",
+      "source": "C:\\Users\\user\\.codex\\generated_images\\01a182ca-efd3-76b1-a1b3-74cabcb5dac1\\exec-8d345a50-e1e1-4dce-a2fa-d5f45f0b151f.png",
+      "prompt": "Use case: photorealistic-natural. The attached image is a STYLE REFERENCE only, not an edit target: match its quiet book-and-linen composition, generous negative space, warm ivory paper, muted olive and soft stone colors, poetic window light, tactile restrained editorial feel. Create one new landscape 3:2 evening-reading photograph for the same BibleDaily app. One open cream-paged Bible rests on a pale linen-covered table beside a window at blue hour. A small soft pool of off-camera reading light gently warms the paper and linen; the window beyond is muted gray blue, with a faint organic olive leaf shadow. Book in lower half, clean calm wall/window negative space above, centered enough for a wide 2:1 mobile crop. LOW SATURATION, subtly colored warm ivory, oatmeal, gray-blue and sage; gentle soft midtones, no pitch-black gloomy corners, no orange or gold wash. Keep it as visually simple and refined as the reference. No visible lamp, no mug, no couch, no bookshelf, no skyline or furniture clutter, no people, no hands, no readable lettering, no candles, no ornamental symbols, no logo, no watermark. One standalone photograph, not a collage."
+    },
+    {
+      "id": "shared",
+      "file": "quiet-shared.jpg",
+      "source": "C:\\Users\\user\\.codex\\generated_images\\01a182ca-efd3-76b1-a1b3-74cabcb5dac1\\exec-ed557503-046c-456a-aac7-60cbc8e99ce3.png",
+      "prompt": "Use case: photorealistic-natural. The attached image is a STYLE REFERENCE only, not an edit target. Match its warm ivory linen, cream paper, olive twig, soft window-light shadows and clean spacious editorial composition. Create one new landscape 3:2 photograph for the same BibleDaily small reading group page. Two open cream-paged books lie quietly side by side on an ivory linen table, one slightly behind the other, a single slender muted olive twig resting near the edge. A small part of two adult hands may rest naturally at the very outer frame edges, understated and anatomically correct, suggesting shared reading without taking attention from the books. Main books centered in lower-middle for a wide 2:1 mobile crop, generous clean softly sunlit plaster/wall space above. LOW SATURATION warm ivory, oatmeal, muted sage green and soft warm gray with natural subtle skin tone if visible. Gentle midtone contrast and tactile paper, elegant calm and minimal like the reference. No mugs, glassware, apartment view, window skyline, bookshelf, sofa, visible clothing or visual clutter. No gray filter, no sepia filter, no orange cast, no dark mood, no legible text, no logos or watermarks. One standalone photograph, not a collage."
+    }
+  ]
+}

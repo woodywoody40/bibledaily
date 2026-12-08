@@ -4,21 +4,53 @@
  * All lookups are synchronous O(1) via pre-built index.
  */
 
-// @ts-ignore – no type declarations for this package
-import bibleSearch from 'chinese-bible-search';
-
 export type Verse = {
     verseNum: string;  // e.g. "1", "2:3"
     text: string;
 };
 
-let isConfigured = false;
+type BibleSearch = {
+    setOptions: (options: {
+        onError: (err: string, source?: string) => void;
+        onTitle: (title: string) => void;
+        onTextLine: (prefix: string, text: string) => void;
+    }) => void;
+    indexSearch: (reference: string) => void;
+};
+
+let bibleSearch: BibleSearch | null = null;
+let loading: Promise<void> | null = null;
+
+/**
+ * Load the ~3.6MB Bible index on demand instead of putting it in the
+ * initial web bundle. Safe to call repeatedly.
+ */
+export function preloadBibleSearch(): Promise<void> {
+    if (bibleSearch) return Promise.resolve();
+    if (!loading) {
+        loading = import('chinese-bible-search')
+            .then((mod: any) => {
+                bibleSearch = (mod.default ?? mod) as BibleSearch;
+            })
+            .catch(err => {
+                loading = null;
+                throw err;
+            });
+    }
+    return loading;
+}
+
+export function isBibleSearchReady(): boolean {
+    return bibleSearch !== null;
+}
 
 function ensureConfigured(
     onTitle: (t: string) => void,
     onVerse: (prefix: string, text: string) => void,
-) {
-    bibleSearch.setOptions({
+): BibleSearch {
+    if (!bibleSearch) throw new Error('Bible data is still loading');
+    const search = bibleSearch;
+    search.setOptions({
         onError: (err: string, source?: string) => {
             // Silently ignore lookup errors (e.g. invalid reference)
             console.warn('[Bible]', err, source ?? '');
@@ -26,6 +58,7 @@ function ensureConfigured(
         onTitle,
         onTextLine: onVerse,
     });
+    return search;
 }
 
 /**
@@ -36,7 +69,7 @@ export function getChapterVerses(bookName: string, chapter: number): Verse[] {
     const verses: Verse[] = [];
     let title = '';
 
-    ensureConfigured(
+    const search = ensureConfigured(
         (t) => { title = t; },
         (prefix, text) => {
             verses.push({ verseNum: prefix.trim(), text: text.trim() });
@@ -44,8 +77,12 @@ export function getChapterVerses(bookName: string, chapter: number): Verse[] {
     );
 
     // indexSearch format: book + chapter number (no space needed)
-    // e.g. '創世記1'  '馬太福音5'
-    bibleSearch.indexSearch(`${bookName}${chapter}`);
+    // e.g. '?��?�?'  '馬太福音5'
+    const aliases: Readonly<Record<string, string>> = {
+        哀歌: '耶利米哀歌', 腓立比書: '腓利比書',
+        約翰一書: '約翰壹書', 約翰二書: '約翰貳書', 約翰三書: '約翰參書',
+    };
+    search.indexSearch(`${aliases[bookName] ?? bookName}${chapter}`);
 
     return verses;
 }

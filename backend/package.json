@@ -13,6 +13,7 @@
     "secrets": "echo 'Run: wrangler secret put LINE_CHANNEL_ID && wrangler secret put LINE_CHANNEL_SECRET && wrangler secret put JWT_SECRET'"
   },
   "dependencies": {
+    "@block65/webcrypto-web-push": "2.0.0",
     "hono": "^4.6.0"
   },
   "devDependencies": {

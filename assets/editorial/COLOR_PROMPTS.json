@@ -1,0 +1,62 @@
+{
+  "tool": "built-in image_gen",
+  "date": "2026-10-29",
+  "intent": "Low saturation, visible natural color; warm-white and gray-sage UI",
+  "initialPrompts": [
+    [
+      "morning",
+      "Use case: photorealistic-natural. Asset type: landscape 3:2 editorial photograph for the homepage of BibleDaily, a Traditional Chinese daily Bible app used by older Taiwanese church members. Primary request: replace stark desaturated imagery with a comfortable, ordinary, living moment in full natural color. A modern open Bible with very fine printed text too small to read sits on a light honey-oak breakfast table beside an ordinary pale celadon ceramic mug. A modest leafy green plant and soft blue sky visible through a window in the background. Clean, lived-in Taiwanese apartment, cheerful soft morning daylight, balanced neutral white balance, healthy true-to-life green, pale blue and warm wood tones. Camera slightly above table at three-quarter angle; the book and mug centered in the lower middle, composition remains recognizable in a wide 2:1 mobile crop. Contemporary documentary/editorial lifestyle photograph, inviting and believable, moderate natural saturation, gently defined paper detail, no dark moody grading, no grayscale, no sepia wash, no heavy golden-orange tint, no abandoned or aged atmosphere, no over-styled olive branch across the book, no candles, no vignette, no hands, no people, no logos, no watermarks. No readable typography. Generate one standalone photograph."
+    ],
+    [
+      "shared",
+      "Use case: photorealistic-natural. Asset type: landscape 3:2 photograph for a BibleDaily small reading group invitation page. Primary request: an approachable real-life reading table, full natural color, comfortable for older Taiwanese church members. Close tabletop view of two older East Asian adults sitting together in a bright ordinary community room, only their naturally aged hands and forearms visible at opposite sides. One hand gently points to a line in a modern open Bible, the other person's hands relaxed near a second open book. Correct human anatomy, ordinary comfortable light blue and muted green cotton sleeves, light oak table, two simple ceramic tea cups, daylight from a window, soft green leaves outside, realistic warm skin tones. Candid companionship rather than staged still life. Believable moderate saturation, neutral daylight white balance, soft light without dramatic shadows. Center books and hands in a composition that works in a 2:1 mobile crop. No faces, no prayer poses, no eerie cropped floating hands, no grayscale, no sepia, no artificial golden cast, no candles, no extra fingers, no legible typography, no logos, no watermarks. Generate one standalone photograph."
+    ],
+    [
+      "night",
+      "Use case: photorealistic-natural. Asset type: landscape 3:2 evening photograph for BibleDaily dark mode. Primary request: a cozy inhabited home reading corner, full natural color, inviting rather than gloomy. A modern open Bible with fine printed text on a light oak side table beside a simple warm desk lamp and a muted blue ceramic cup. Gentle amber lamplight on cream paper balanced with soft blue dusk from a nearby window, a small healthy green houseplant in the background. Comfortable familiar Taiwanese home, midtone details remain visible, no pitch black corners, no harsh chiaroscuro, no empty abandoned feeling. Natural photographic color, balanced believable highlights and shadows, warm but not orange washed. Book and lamp base visible near center for 2:1 mobile crops, slight above-table angle. No people, no hands, no monochrome, no sepia, no candles, no fake decorative bokeh, no readable text, no logos, no watermarks. Generate one standalone photograph."
+    ]
+  ],
+  "assets": [
+    {
+      "id": "morning",
+      "file": "daylight-bible.jpg",
+      "source": "C:\\Users\\user\\.codex\\generated_images\\01a182ca-efd3-76b1-a1b3-74cabcb5dac1\\exec-9d38e700-0ec6-4792-b500-3d4cb1fff73b.png",
+      "prompt": "Edit target: the attached photograph. Keep the scene, objects, book, printed texture, composition, camera angle and anatomy exactly intact. The user explicitly requires LOW SATURATION. Apply a refined softly colored editorial photo grade: substantially reduce yellow, orange, green and blue chroma (about 45 percent less colorful than the input), neutralize the orange/yellow cast, render wood as pale ash/oat rather than orange honey, foliage as quiet gray-sage, blues as dusty slate blue, whites as clean soft warm white. If skin is present, keep natural gentle beige-pink skin with restrained color and lifelike detail. Keep the daylight bright, diffuse and comfortable. Final image must remain visibly softly colored, not grayscale or sepia. No dramatic contrast, no dark gloomy shadows, no desaturated funeral mood, no oversaturated highlights, no new objects, no text or logos. This is a precise photographic color-grade edit only.",
+      "references": [
+        "C:/Users/user/.codex/generated_images/01a182ca-efd3-76b1-a1b3-74cabcb5dac1/exec-26657c1e-2e6e-4aa4-b328-245b60907cb4.png"
+      ]
+    },
+    {
+      "id": "shared",
+      "file": "shared-daylight.jpg",
+      "source": "C:\\Users\\user\\.codex\\generated_images\\01a182ca-efd3-76b1-a1b3-74cabcb5dac1\\exec-34face28-577b-469a-91bb-7b11024275a2.png",
+      "prompt": "Edit target: the attached photograph. Keep the scene, objects, book, printed texture, composition, camera angle and anatomy exactly intact. The user explicitly requires LOW SATURATION. Apply a refined softly colored editorial photo grade: substantially reduce yellow, orange, green and blue chroma (about 45 percent less colorful than the input), neutralize the orange/yellow cast, render wood as pale ash/oat rather than orange honey, foliage as quiet gray-sage, blues as dusty slate blue, whites as clean soft warm white. If skin is present, keep natural gentle beige-pink skin with restrained color and lifelike detail. Keep the daylight bright, diffuse and comfortable. Final image must remain visibly softly colored, not grayscale or sepia. No dramatic contrast, no dark gloomy shadows, no desaturated funeral mood, no oversaturated highlights, no new objects, no text or logos. This is a precise photographic color-grade edit only.",
+      "references": [
+        "C:/Users/user/.codex/generated_images/01a182ca-efd3-76b1-a1b3-74cabcb5dac1/exec-583850d5-4bc7-44f1-99ba-8aff68fd2355.png"
+      ]
+    },
+    {
+      "id": "night",
+      "file": "evening-bible.jpg",
+      "source": "C:\\Users\\user\\.codex\\generated_images\\01a182ca-efd3-76b1-a1b3-74cabcb5dac1\\exec-8522d2fb-63bb-4db6-9045-4f8900e7ec03.png",
+      "prompt": "Edit target: the attached photograph. Keep the scene, objects, book, printed texture, composition, camera angle and anatomy exactly intact. The user explicitly requires LOW SATURATION. Apply a refined softly colored editorial photo grade: substantially reduce yellow, orange, green and blue chroma (about 45 percent less colorful than the input), neutralize the orange/yellow cast, render wood as pale ash/oat rather than orange honey, foliage as quiet gray-sage, blues as dusty slate blue, whites as clean soft warm white. If skin is present, keep natural gentle beige-pink skin with restrained color and lifelike detail. Keep the lamp a soft cream glow rather than vivid yellow-orange; reduce the intense golden cast while retaining cozy midtone detail. Final image must remain visibly softly colored, not grayscale or sepia. No dramatic contrast, no dark gloomy shadows, no desaturated funeral mood, no oversaturated highlights, no new objects, no text or logos. This is a precise photographic color-grade edit only.",
+      "references": [
+        "C:/Users/user/.codex/generated_images/01a182ca-efd3-76b1-a1b3-74cabcb5dac1/exec-f105fdc8-e8d1-447f-ad6b-3c5abdfaa5a1.png"
+      ]
+    },
+    {
+      "id": "water",
+      "file": "quiet-lake-color.jpg",
+      "source": "C:\\Users\\user\\.codex\\generated_images\\01a182ca-efd3-76b1-a1b3-74cabcb5dac1\\exec-5d003498-ec58-4f25-a2a6-d514f9640a14.png",
+      "prompt": "Use case: photorealistic-natural. One landscape 3:2 editorial photo for BibleDaily scripture sharing: a peaceful Taiwanese lakeside in ordinary soft morning daylight, subtle pale blue-green water, gentle ripples, a distant low green hillside, a few softly sunlit reeds at one edge, no people or buildings. Calm and living, no fog, no dramatic loneliness, no sunset. Explicit LOW SATURATION color photography: dusty pale blue, gray-sage green, soft oat reeds, neutral whites. Subtle visible natural color, not monochrome or sepia, no vivid turquoise, no intense green, no orange cast. Clear midtones, restrained contrast, natural documentary photo, credible detail, wide center safe for 2:1 mobile crop. No text, symbols, borders, logos or watermarks.",
+      "references": []
+    },
+    {
+      "id": "olive",
+      "file": "olive-daylight.jpg",
+      "source": "C:\\Users\\user\\.codex\\generated_images\\01a182ca-efd3-76b1-a1b3-74cabcb5dac1\\exec-5548ceb5-b516-480d-87f2-70fa034c8482.png",
+      "prompt": "Use case: photorealistic-natural. One landscape 3:2 editorial tabletop photograph for BibleDaily scripture sharing: a small fresh olive sprig with softly green leaves in a simple clear water glass near an open modern book on a pale ash wood table. Diffuse natural daylight, ordinary comfortable home, a little cream linen visible, close but unforced everyday still life, modern paper with tiny print too small to read. Explicit LOW SATURATION color photography, quiet gray-sage leaves, pale oat wood, clean warm-white paper, a hint of dusty blue in the soft background. No dark dramatic shadows, no old or withered paper, no sepia, no black and white, no yellow-orange tint, no saturated colors. Gentle true-to-life photo with clear midtones, center-safe 2:1 crop, no readable typography, logo or watermark.",
+      "references": []
+    }
+  ]
+}

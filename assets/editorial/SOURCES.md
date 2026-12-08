@@ -1,0 +1,17 @@
+# Editorial assets
+
+Original source record: the three 2026-10-28 photographs described below are active again, restored from their existing JPEGs without regenerating or regrading them. The user reselected the warm ivory book/linen/olive/window style. The full active set adds two reference-matched night/shared variants; see [QUIET_SOURCES.md](QUIET_SOURCES.md) and [QUIET_PROMPTS.json](QUIET_PROMPTS.json) for current files, origins and exact prompts. `src/constants/editorial.ts` owns runtime mappings; photos retain their original low saturation natural color with no runtime grayscale or brightness filter. The intermediate color-photo pass remains historical in [COLOR_SOURCES.md](COLOR_SOURCES.md).
+
+Generated with the built-in image_gen tool on 2026-10-28. The JPEGs are compressed copies of the generated PNG masters. No external stock assets are used in this set.
+
+## quiet-morning
+
+Create a high-end minimalist editorial photograph for BibleDaily, a calm Traditional Chinese daily Bible reading app. Landscape 3:2 composition. A beautifully worn open book with blank/unreadable cream pages rests on a warm ivory linen-covered table near a tall window; a slender single olive branch with dusty gray green leaves lies gently diagonally across the lower right of the open book, and the soft silhouette of a window casts late morning sunlight and delicate leaf shadows across warm off-white plaster behind it. Camera at low slightly elevated three-quarter angle. Book positioned in lower center and right, lots of clean naturally lit ivory negative space in upper left. Palette strictly warm ivory, oatmeal, graphite shadows and very muted olive; neutral, desaturated, no peach, orange, red, purple, blue. Understated Kinfolk / Japanese editorial still-life, real analog film feel with subtle fine natural texture, beautiful tangible paper and linen, quiet sacred everyday ritual, believable photography, soft lighting with depth and gentle contrast. No text, no typography, no logos, no watermarks, no extra objects, no candle, no decorative artificial gradients. Intended final file: assets/editorial/quiet-morning.png
+
+## still-water
+
+Landscape 3:2 minimalist fine art editorial photograph for a serene daily Bible reading app. A quiet still lake at dawn, soft pale ivory fog merging with an overcast off-white sky, a single low distant shoreline of muted gray trees on the right, very subtle reflected ripples. Strict warm off-white, soft stone gray and graphite palette, nearly monochrome with no blue or orange. No people, no buildings, no boats, no mountains, no objects. Gentle organic film grain, analog quiet natural light, deeply contemplative and timeless, believable photographic landscape. Clean calm negative space. No text, no logos, no watermarks. Will accompany cream and dark gray scripture cards.
+
+## olive-study
+
+Landscape 3:2 high-end minimalist editorial still life photograph. A single slender olive twig with a handful of desaturated gray green leaves rests on a sheet of beautifully textured warm ivory handmade cotton paper on an off-white linen table. Side sunlight from a window on the left creates a soft organically shaped gray shadow. Composition has the olive branch diagonally across the lower right, generous breathing room at top left. Palette warm white, ivory, oatmeal, gray, muted olive only; nearly monochrome, no saturated color. Kinfolk editorial photography, tactile subtle paper, restrained, calming everyday spiritual practice. No text, no writing, no logos, no watermarks, no books, no extra objects.

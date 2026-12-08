@@ -20,3 +20,18 @@ backend/dist/
 backend/.wrangler/
 google-service-account.json
 backend/wrangler.toml
+
+# Local build artifacts
+*.apk
+unpacked_apk/
+*.log
+.codex-remote-attachments/
+
+# Generated from the installed Bible package before PWA export.
+/public/reading-days/
+
+# Generated review screenshots and marketing exports (large, reproducible)
+/artifacts/
+/.impeccable/review/
+__pycache__/
+*.pyc

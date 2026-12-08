@@ -1,0 +1,467 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-29T00:00:00+08:00",
+  "title": "Design System: BibleDaily",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "灰鼠尾草綠",
+        "canonical": "#526B5B",
+        "tonalRamp": [
+          "oklch(15% 0.0179 156.6)",
+          "oklch(25% 0.0279 156.6)",
+          "oklch(35% 0.0352 156.6)",
+          "oklch(45% 0.0390 156.6)",
+          "oklch(60% 0.0375 156.6)",
+          "oklch(75% 0.0279 156.6)",
+          "oklch(86% 0.0168 156.6)",
+          "oklch(95% 0.0062 156.6)"
+        ]
+      },
+      "primary-muted": {
+        "role": "primary",
+        "displayName": "霧草綠",
+        "canonical": "#7B8A75",
+        "tonalRamp": [
+          "oklch(15% 0.0164 136.7)",
+          "oklch(25% 0.0255 136.7)",
+          "oklch(35% 0.0321 136.7)",
+          "oklch(45% 0.0356 136.7)",
+          "oklch(60% 0.0343 136.7)",
+          "oklch(75% 0.0255 136.7)",
+          "oklch(86% 0.0153 136.7)",
+          "oklch(95% 0.0057 136.7)"
+        ]
+      },
+      "primary-tint": {
+        "role": "neutral",
+        "displayName": "淺草木底",
+        "canonical": "#EDF1E9",
+        "tonalRamp": [
+          "oklch(15% 0.0052 128.6)",
+          "oklch(25% 0.0082 128.6)",
+          "oklch(35% 0.0103 128.6)",
+          "oklch(45% 0.0114 128.6)",
+          "oklch(60% 0.0110 128.6)",
+          "oklch(75% 0.0082 128.6)",
+          "oklch(86% 0.0049 128.6)",
+          "oklch(95% 0.0018 128.6)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "暖白紙底",
+        "canonical": "#FAF7F2",
+        "tonalRamp": [
+          "oklch(15% 0.0034 80.7)",
+          "oklch(25% 0.0053 80.7)",
+          "oklch(35% 0.0067 80.7)",
+          "oklch(45% 0.0074 80.7)",
+          "oklch(60% 0.0071 80.7)",
+          "oklch(75% 0.0053 80.7)",
+          "oklch(86% 0.0032 80.7)",
+          "oklch(95% 0.0012 80.7)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "淺紙白",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(25% 0.0000 0.0)",
+          "oklch(35% 0.0000 0.0)",
+          "oklch(45% 0.0000 0.0)",
+          "oklch(60% 0.0000 0.0)",
+          "oklch(75% 0.0000 0.0)",
+          "oklch(86% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "暖灰文字",
+        "canonical": "#3D3A34",
+        "tonalRamp": [
+          "oklch(15% 0.0051 84.6)",
+          "oklch(25% 0.0079 84.6)",
+          "oklch(35% 0.0099 84.6)",
+          "oklch(45% 0.0110 84.6)",
+          "oklch(60% 0.0106 84.6)",
+          "oklch(75% 0.0079 84.6)",
+          "oklch(86% 0.0047 84.6)",
+          "oklch(95% 0.0017 84.6)"
+        ]
+      },
+      "subtext": {
+        "role": "neutral",
+        "displayName": "次級暖灰",
+        "canonical": "#625F56",
+        "tonalRamp": [
+          "oklch(15% 0.0067 91.6)",
+          "oklch(25% 0.0104 91.6)",
+          "oklch(35% 0.0131 91.6)",
+          "oklch(45% 0.0145 91.6)",
+          "oklch(60% 0.0140 91.6)",
+          "oklch(75% 0.0104 91.6)",
+          "oklch(86% 0.0063 91.6)",
+          "oklch(95% 0.0023 91.6)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "輔助灰",
+        "canonical": "#6D6B60",
+        "tonalRamp": [
+          "oklch(15% 0.0078 98.5)",
+          "oklch(25% 0.0122 98.5)",
+          "oklch(35% 0.0153 98.5)",
+          "oklch(45% 0.0170 98.5)",
+          "oklch(60% 0.0163 98.5)",
+          "oklch(75% 0.0122 98.5)",
+          "oklch(86% 0.0073 98.5)",
+          "oklch(95% 0.0027 98.5)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "暖灰分隔",
+        "canonical": "#E3DDD2",
+        "tonalRamp": [
+          "oklch(15% 0.0075 82.8)",
+          "oklch(25% 0.0116 82.8)",
+          "oklch(35% 0.0146 82.8)",
+          "oklch(45% 0.0162 82.8)",
+          "oklch(60% 0.0156 82.8)",
+          "oklch(75% 0.0116 82.8)",
+          "oklch(86% 0.0070 82.8)",
+          "oklch(95% 0.0026 82.8)"
+        ]
+      },
+      "outer-canvas": {
+        "role": "neutral",
+        "displayName": "燕麥紙底",
+        "canonical": "#F0EBE2",
+        "tonalRamp": [
+          "oklch(15% 0.0061 82.4)",
+          "oklch(25% 0.0094 82.4)",
+          "oklch(35% 0.0119 82.4)",
+          "oklch(45% 0.0132 82.4)",
+          "oklch(60% 0.0127 82.4)",
+          "oklch(75% 0.0094 82.4)",
+          "oklch(86% 0.0057 82.4)",
+          "oklch(95% 0.0021 82.4)"
+        ]
+      },
+      "share-canvas": {
+        "role": "neutral",
+        "displayName": "分享畫布",
+        "canonical": "#F0EBE2",
+        "tonalRamp": [
+          "oklch(15% 0.0061 82.4)",
+          "oklch(25% 0.0094 82.4)",
+          "oklch(35% 0.0119 82.4)",
+          "oklch(45% 0.0132 82.4)",
+          "oklch(60% 0.0127 82.4)",
+          "oklch(75% 0.0094 82.4)",
+          "oklch(86% 0.0057 82.4)",
+          "oklch(95% 0.0021 82.4)"
+        ]
+      },
+      "share-paper": {
+        "role": "neutral",
+        "displayName": "分享紙白",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(25% 0.0000 0.0)",
+          "oklch(35% 0.0000 0.0)",
+          "oklch(45% 0.0000 0.0)",
+          "oklch(60% 0.0000 0.0)",
+          "oklch(75% 0.0000 0.0)",
+          "oklch(86% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "白色",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(25% 0.0000 0.0)",
+          "oklch(35% 0.0000 0.0)",
+          "oklch(45% 0.0000 0.0)",
+          "oklch(60% 0.0000 0.0)",
+          "oklch(75% 0.0000 0.0)",
+          "oklch(86% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "完成草綠",
+        "canonical": "#6B8067",
+        "tonalRamp": [
+          "oklch(15% 0.0207 140.6)",
+          "oklch(25% 0.0321 140.6)",
+          "oklch(35% 0.0405 140.6)",
+          "oklch(45% 0.0449 140.6)",
+          "oklch(60% 0.0432 140.6)",
+          "oklch(75% 0.0321 140.6)",
+          "oklch(86% 0.0194 140.6)",
+          "oklch(95% 0.0071 140.6)"
+        ]
+      },
+      "idle": {
+        "role": "semantic",
+        "displayName": "待讀暖灰",
+        "canonical": "#B7B8AA",
+        "tonalRamp": [
+          "oklch(15% 0.0090 110.2)",
+          "oklch(25% 0.0139 110.2)",
+          "oklch(35% 0.0176 110.2)",
+          "oklch(45% 0.0195 110.2)",
+          "oklch(60% 0.0188 110.2)",
+          "oklch(75% 0.0139 110.2)",
+          "oklch(86% 0.0084 110.2)",
+          "oklch(95% 0.0031 110.2)"
+        ]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "陶土紅",
+        "canonical": "#A34435",
+        "tonalRamp": [
+          "oklch(15% 0.0595 31.1)",
+          "oklch(25% 0.0926 31.1)",
+          "oklch(35% 0.1168 31.1)",
+          "oklch(45% 0.1293 31.1)",
+          "oklch(60% 0.1246 31.1)",
+          "oklch(75% 0.0926 31.1)",
+          "oklch(86% 0.0557 31.1)",
+          "oklch(95% 0.0206 31.1)"
+        ]
+      },
+      "modal-scrim": {
+        "role": "neutral",
+        "displayName": "完成遮罩",
+        "canonical": "rgba(29,33,28,0.46)",
+        "tonalRamp": [
+          "oklch(15% 0.0051 139.4)",
+          "oklch(25% 0.0079 139.4)",
+          "oklch(35% 0.0100 139.4)",
+          "oklch(45% 0.0110 139.4)",
+          "oklch(60% 0.0106 139.4)",
+          "oklch(75% 0.0079 139.4)",
+          "oklch(86% 0.0048 139.4)",
+          "oklch(95% 0.0018 139.4)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "頁面標題",
+        "purpose": "各分頁的主標題。"
+      },
+      "welcome": {
+        "displayName": "首頁問候",
+        "purpose": "首頁問候；寬行高容納繁體中文。"
+      },
+      "title": {
+        "displayName": "區段標題",
+        "purpose": "閱讀、進度與小隊區段。"
+      },
+      "body": {
+        "displayName": "經文正文",
+        "purpose": "每日閱讀；平台系統字體。"
+      },
+      "support": {
+        "displayName": "解說文字",
+        "purpose": "問候下方與功能說明。"
+      },
+      "label": {
+        "displayName": "輔助標籤",
+        "purpose": "日期、參照與進度。"
+      },
+      "button": {
+        "displayName": "主要操作",
+        "purpose": "當日閱讀和完成提示主行動。"
+      },
+      "easy-ui-floor": {
+        "displayName": "好讀介面下限",
+        "purpose": "一般介面以 max(18, round(原字級 × 1.12)) 放大，行高至少1.5倍；PWA 閱讀輔助資料16px、節號15px。"
+      },
+      "easy-button": {
+        "displayName": "好讀主要操作",
+        "purpose": "18px／600／27px；主要操作最小56px，可隨換行增高。"
+      },
+      "easy-reader-title": {
+        "displayName": "好讀閱讀標題",
+        "purpose": "PWA 頁面與章節標題23px／600／1.5。"
+      },
+      "easy-reader-body": {
+        "displayName": "好讀經文下限",
+        "purpose": "PWA 經文至少24px，行高1.85、字距0.3px；依可用高度分頁。"
+      },
+      "easy-navigation": {
+        "displayName": "好讀導覽標籤",
+        "purpose": "18px／500／26px；導覽80px加安全區。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "flat",
+        "value": "none",
+        "purpose": "getLiftedStyle 的 shadowOpacity / elevation 均為 0；日常面板、底部導覽、選卡與分享卡保持平面。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "reading-flight",
+        "value": "220ms",
+        "purpose": "保留的原生 App 閱讀移動；PWA 交由瀏覽器原生捲動與 CSS scroll snap，reduced-motion 直接定位。"
+      },
+      {
+        "name": "draw-selection",
+        "value": "180ms / 250ms, cubic-out",
+        "purpose": "抽卡復位／選取；reduced-motion 為 0。"
+      },
+      {
+        "name": "draw-entrance",
+        "value": "120ms + index × 90ms; spring(friction:8,tension:72)",
+        "purpose": "抽卡錯開入場；reduced-motion 直接顯示。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "app-max-width",
+        "value": "640px"
+      },
+      {
+        "name": "draw-max-width",
+        "value": "520px"
+      },
+      {
+        "name": "completion-max-width",
+        "value": "380px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "今日閱讀主按鈕",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "首頁唯一的當日閱讀主行動；52px 高，按壓降低透明度。",
+      "html": "<button class=\"ds-read-button\"><svg aria-hidden=\"true\" width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 4.5h5.5A3.5 3.5 0 0 1 12 8v12a3.5 3.5 0 0 0-3.5-3.5H3z\"/><path d=\"M21 4.5h-5.5A3.5 3.5 0 0 0 12 8v12a3.5 3.5 0 0 1 3.5-3.5H21z\"/></svg><span class=\"ds-read-button-label\">開始今日閱讀</span><svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-read-button{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 18px;border:0;border-radius:12px;background:var(--app-accent,#526B5B);color:#FFFFFF;font-family:system-ui, sans-serif;font-size:15px;font-weight:600}.ds-read-button-label{flex:1;text-align:center}.ds-read-button:hover{cursor:pointer}.ds-read-button:focus-visible{outline:2px solid var(--app-accent,#526B5B);outline-offset:4px}.ds-read-button:active{opacity:.82}.ds-read-button:disabled{cursor:default;opacity:.65}"
+    },
+    {
+      "name": "查經搜尋欄",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "紙白搜尋容器；保留原生輸入焦點與主色游標。",
+      "html": "<label class=\"ds-search\"><svg aria-hidden=\"true\" width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"10.8\" cy=\"10.8\" r=\"6.8\"/><path d=\"m16 16 4.5 4.5\"/></svg><input class=\"ds-search-input\" type=\"search\" aria-label=\"搜尋書卷名稱\" placeholder=\"搜尋書卷名稱…\"/></label>",
+      "css": ".ds-search{display:flex;align-items:center;gap:10px;background:#FFFFFF;padding:12px 16px;border-radius:16px;color:#6D6B60;font-family:system-ui, sans-serif}.ds-search-input{flex:1;min-width:0;border:0;background:transparent;color:#3D3A34;font-family:system-ui, sans-serif;font-size:15px;caret-color:var(--app-accent,#526B5B)}.ds-search-input::placeholder{color:#6D6B60;opacity:1}.ds-search-input:hover{cursor:text}.ds-search-input:focus-visible{outline:2px solid var(--app-accent,#526B5B);outline-offset:4px}"
+    },
+    {
+      "name": "底部五項導覽",
+      "kind": "nav",
+      "refersTo": "navigation-bottom",
+      "description": "首頁、閱讀、小隊、查經、設定；主色表示目前目的地，保留圖示及標籤。",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"主要導覽\"><button class=\"ds-tab\" aria-current=\"page\"><svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 10.2 12 3.5l8.5 6.7v9.3a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z\"/><path d=\"M9.2 20.5v-7h5.6v7\"/></svg><span class=\"ds-tab-label\">首頁</span></button><button class=\"ds-tab\"><svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 4.5h5.5A3.5 3.5 0 0 1 12 8v12a3.5 3.5 0 0 0-3.5-3.5H3z\"/><path d=\"M21 4.5h-5.5A3.5 3.5 0 0 0 12 8v12a3.5 3.5 0 0 1 3.5-3.5H21z\"/></svg><span class=\"ds-tab-label\">閱讀</span></button><button class=\"ds-tab\"><svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0M16 5.2a3.5 3.5 0 0 1 0 6.6M17 14.2A6.1 6.1 0 0 1 21.5 20\"/></svg><span class=\"ds-tab-label\">小隊</span></button><button class=\"ds-tab\"><svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"10.8\" cy=\"10.8\" r=\"6.8\"/><path d=\"m16 16 4.5 4.5\"/></svg><span class=\"ds-tab-label\">查經</span></button><button class=\"ds-tab\"><svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"7.5\" r=\"3.8\"/><path d=\"M4.5 20a7.5 7.5 0 0 1 15 0\"/></svg><span class=\"ds-tab-label\">設定</span></button></nav>",
+      "css": ".ds-tabs{display:flex;align-items:flex-start;padding:6px 0 8px;min-height:64px;background:#FFFFFF;border-top:1px solid #E3DDD2;font-family:system-ui, sans-serif}.ds-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:3px 0;border:0;background:transparent;color:#6D6B60}.ds-tab-label{font-family:system-ui, sans-serif;font-size:11px;line-height:15px;font-weight:500}.ds-tab[aria-current=page]{color:var(--app-accent,#526B5B)}.ds-tab:hover{cursor:pointer}.ds-tab:focus-visible{outline:2px solid var(--app-accent,#526B5B);outline-offset:4px}.ds-tab:active{opacity:.7}"
+    },
+    {
+      "name": "小隊邀請碼",
+      "kind": "chip",
+      "refersTo": "chip-invite",
+      "description": "可複製的邀請碼；實際 App 點擊後呈現已複製文字。",
+      "html": "<button class=\"ds-invite\" aria-label=\"複製邀請碼 ABC123\"><span class=\"ds-invite-label\">邀請碼</span><span class=\"ds-invite-code\">ABC123</span><svg aria-hidden=\"true\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2.5\"/><path d=\"M16 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1\"/></svg></button>",
+      "css": ".ds-invite{width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;border:0;border-radius:12px;background:var(--app-tint,#EDF1E9);color:var(--app-accent,#526B5B);font-family:system-ui, sans-serif}.ds-invite-label{font-size:11px;font-weight:700;letter-spacing:1px}.ds-invite-code{flex:1;text-align:left;font-size:15px;font-weight:600;letter-spacing:3px}.ds-invite:hover{cursor:pointer}.ds-invite:focus-visible{outline:2px solid var(--app-accent,#526B5B);outline-offset:4px}.ds-invite:active{opacity:.75}"
+    },
+    {
+      "name": "每日閱讀卡",
+      "kind": "card",
+      "refersTo": "card-reading",
+      "description": "與頁面同色的平面閱讀卡；書卷、正文和操作以細線相隔。",
+      "html": "<article class=\"ds-reading\"><header class=\"ds-reading-head\"><div><div class=\"ds-reading-book\">詩篇</div><div class=\"ds-reading-chapter\">第 119 章</div></div><span class=\"ds-reading-chunk\">1/1</span></header><div class=\"ds-reading-divider\"></div><div class=\"ds-reading-verse\"><span class=\"ds-reading-number\">105</span><p class=\"ds-reading-body\">你的話是我腳前的燈，是我路上的光。</p></div><div class=\"ds-reading-divider\"></div><footer class=\"ds-reading-footer\"><div class=\"ds-reading-count\">1 / 3 頁</div><button class=\"ds-reading-next\">下一頁 <svg aria-hidden=\"true\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg></button></footer></article>",
+      "css": ".ds-reading{display:flex;flex-direction:column;gap:20px;padding:16px;border:0;border-radius:12px;background:#FAF7F2;color:#3D3A34;font-family:system-ui, sans-serif}.ds-reading-head{display:flex;align-items:flex-start;justify-content:space-between}.ds-reading-book{font-size:11px;font-weight:600;letter-spacing:1.5px;color:#6D6B60}.ds-reading-chapter{font-size:18px;font-weight:700;letter-spacing:-.3px}.ds-reading-chunk{padding:5px 10px;border-radius:10px;background:#E3DDD2;font-size:12px;font-weight:600;color:#6D6B60}.ds-reading-divider{height:1px;background:#E3DDD2}.ds-reading-verse{display:flex;align-items:flex-start;gap:10px}.ds-reading-number{min-width:22px;padding-top:2px;text-align:right;font-size:11px;font-weight:700;color:var(--app-accent,#526B5B)}.ds-reading-body{flex:1;margin:0;font-size:18px;line-height:33px;font-weight:400;letter-spacing:.3px}.ds-reading-footer{display:flex;flex-direction:column;gap:8px}.ds-reading-count{text-align:center;font-size:11px;font-weight:500;color:#6D6B60}.ds-reading-next{display:flex;justify-content:center;align-items:center;gap:6px;padding:12px 0;border:0;border-radius:12px;background:#E3DDD2;color:var(--app-accent,#526B5B);font-family:system-ui, sans-serif;font-size:14px;font-weight:600}.ds-reading-next:hover{cursor:pointer}.ds-reading-next:focus-visible{outline:2px solid var(--app-accent,#526B5B);outline-offset:4px}.ds-reading-next:active{opacity:.75}"
+    },
+    {
+      "name": "好讀今日閱讀主按鈕",
+      "kind": "button",
+      "refersTo": "button-primary-easy",
+      "description": "最小56px，文字18px／27px，可隨內容增高；目前暖白主題預覽。",
+      "html": "<button class=\"ds-easy-primary\">開始今日閱讀</button>",
+      "css": ".ds-easy-primary{width:100%;min-height:56px;padding:14px 18px;border:0;border-radius:12px;background:#526B5B;color:#FFFFFF;font-family:system-ui,sans-serif;font-size:18px;font-weight:600;line-height:27px}.ds-easy-primary:hover{cursor:pointer}.ds-easy-primary:focus-visible{outline:2px solid #526B5B;outline-offset:4px}.ds-easy-primary:active{opacity:.82}.ds-easy-primary:disabled{opacity:.65;cursor:default}"
+    },
+    {
+      "name": "好讀底部導覽標籤",
+      "kind": "nav",
+      "refersTo": "navigation-bottom-easy",
+      "description": "標籤18px／26px，80px導覽加安全區；此片段示範目前頁面的單一項目。",
+      "html": "<nav class=\"ds-easy-nav\" aria-label=\"主要導覽\"><button aria-current=\"page\"><svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 10.2 12 3.5l8.5 6.7v9.3a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z\"/><path d=\"M9.2 20.5v-7h5.6v7\"/></svg><span>首頁</span></button></nav>",
+      "css": ".ds-easy-nav{display:flex;align-items:flex-start;min-height:80px;padding:6px 0 max(8px,env(safe-area-inset-bottom));border-top:1px solid #E3DDD2;background:#FAF7F2;font-family:system-ui,sans-serif}.ds-easy-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;padding:3px 12px;border:0;background:transparent;color:#526B5B}.ds-easy-nav span{font-family:system-ui,sans-serif;font-size:18px;font-weight:500;line-height:26px}.ds-easy-nav button:hover{cursor:pointer}.ds-easy-nav button:focus-visible{outline:2px solid #526B5B;outline-offset:4px}.ds-easy-nav button:active{opacity:.7}"
+    },
+    {
+      "name": "好讀聽經與經文",
+      "kind": "custom",
+      "refersTo": "card-reading-easy",
+      "description": "經文24px、標題23px、輔助資料16px、節號15px；聽經控制最小56px。",
+      "html": "<article class=\"ds-easy-reader\"><div class=\"ds-easy-listen\"><button>接續聽經</button><button>慢速 0.8×</button></div><p class=\"ds-easy-status\" role=\"status\">詩篇 119 章 105 節 · 已保存聆聽位置</p><header><span class=\"ds-easy-book\">詩篇</span><h2>第 119 章</h2></header><div class=\"ds-easy-verse\"><span class=\"ds-easy-number\">105</span><p>你的話是我腳前的燈，是我路上的光。</p></div></article>",
+      "css": ".ds-easy-reader{padding:20px;background:#FAF7F2;color:#3D3A34;font-family:system-ui,sans-serif}.ds-easy-listen{display:flex;gap:10px}.ds-easy-listen button{min-height:56px;padding:10px 12px;border:0;border-radius:12px;background:#EDF1E9;color:#3D3A34;font:inherit;font-size:18px;line-height:1.5}.ds-easy-listen button:first-child{flex:1}.ds-easy-listen button:hover{cursor:pointer}.ds-easy-listen button:focus-visible{outline:2px solid #526B5B;outline-offset:4px}.ds-easy-listen button:active{opacity:.75}.ds-easy-status{font-size:16px;line-height:1.6;color:#6D6B60;margin:8px 0 16px}.ds-easy-reader header{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;padding-bottom:12px;border-bottom:1px solid #E3DDD2}.ds-easy-book{font-size:16px;color:#6D6B60}.ds-easy-reader h2{margin:0;font-size:23px;line-height:1.5;font-weight:600}.ds-easy-verse{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px;align-items:baseline;margin-top:22px}.ds-easy-number{font-size:15px;line-height:1.8;color:#6D6B60}.ds-easy-verse p{margin:0;font-size:24px;line-height:1.85;letter-spacing:.3px;overflow-wrap:anywhere}"
+    },
+    {
+      "name": "好讀每日提醒設定",
+      "kind": "custom",
+      "refersTo": "reminder-controls-easy",
+      "description": "具名時間輸入、最小56px的提醒／測試操作與狀態文字；靜態預覽不要求權限。",
+      "html": "<section class=\"ds-reminder\" aria-labelledby=\"ds-reminder-heading\"><h2 id=\"ds-reminder-heading\">每日提醒</h2><p role=\"status\">每日提醒已啟用</p><label class=\"ds-reminder-time\">提醒時間<input aria-label=\"每日提醒時間\" type=\"time\" value=\"08:00\"/></label><div class=\"ds-reminder-actions\"><button class=\"ds-reminder-primary\">關閉每日提醒</button><button>傳送測試提醒</button></div><p>每天最多提醒一次，完成今日讀經後就不再提醒。送達時間會受手機的網路與專注模式影響。</p></section>",
+      "css": ".ds-reminder{padding:24px 0;border-top:1px solid #E3DDD2;color:#3D3A34;font-family:system-ui,sans-serif;font-size:18px;line-height:1.6}.ds-reminder h2{font-size:21px;font-weight:600;margin:0 0 14px}.ds-reminder p{color:#625F56}.ds-reminder-time{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}.ds-reminder input,.ds-reminder button{min-height:56px;padding:12px 16px;border:1px solid #E3DDD2;border-radius:12px;color:#3D3A34;background:transparent;font:inherit}.ds-reminder input{font-size:20px;min-width:140px;max-width:100%;color-scheme:light}.ds-reminder-actions{display:flex;flex-wrap:wrap;gap:10px}.ds-reminder-actions .ds-reminder-primary{flex:1 1 170px;background:#526B5B;color:#FFFFFF}.ds-reminder button:hover{cursor:pointer}.ds-reminder :is(button,input):focus-visible{outline:2px solid #526B5B;outline-offset:4px}.ds-reminder button:active{opacity:.75}.ds-reminder button:disabled{opacity:.5;cursor:default}"
+    }
+  ],
+  "narrative": {
+    "northStar": "暖白與草木",
+    "overview": "安靜、留白、低飽和自然色。介面像每天能重新翻開的一頁：暖紙白、灰鼠尾草綠與暖灰文字讓經文和當日閱讀行動清楚可見，數據與設定以較低的視覺音量陪伴。保留使用者認可的乾淨版面；攝影回到使用者重新選定的原始晨光書本圖，以暖象牙白、亞麻、低飽和橄欖綠、柔和窗影與充足留白形成安靜的閱讀材質。\n\n本文件記錄 Expo / React Native App 與其網頁 PWA 的實作，涵蓋首頁、閱讀、小隊、查經、設定、介紹與完成／經文卡流程；獨立的 `landing/` 不在此系統範圍。主題僅有暖白（`gray`，預設）、黑白（`mono`）、深色（`dark`）；完整角色值以 `src/constants/themes.ts` 為準。暖白沿用 `gray` 識別值，主題儲存鍵 `bible-theme-storage` 與版本 1 保留；本次配色調整不新增偏好或讀經資料移轉。",
+    "keyCharacteristics": [
+      "暖紙白底、灰鼠尾草綠主行動與暖灰文字；深色以綠炭底延續柔和色相。",
+      "系統字體、平面材質、細分隔線與充裕段落間距。",
+      "日、週、年度進度保留，完成狀態同時使用文字或勾選符號。",
+      "晨光、靜水與橄欖恢復原始素材；夜讀與共讀依晨光原圖的暖象牙白、亞麻、細微橄欖色、柔和窗影及充足留白延伸。深色首頁使用夜讀素材，黑白首頁使用靜水，新手介紹與共讀流程依內容選圖。照片在所有主題保留原有低飽和自然色，不加黑白或亮度濾鏡，圖片與閱讀正文分離。"
+    ],
+    "rules": [
+      {
+        "name": "The Semantic Theme Rule",
+        "body": "新增 App 介面與經文分享卡應使用 `useTheme()` 的語意色；照片保留低飽和自然色，不因主題轉為灰階。",
+        "section": "colors"
+      },
+      {
+        "name": "The Reading Rhythm Rule",
+        "body": "經文維持常規字重與寬行距；節號與頁碼降低視覺份量。",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Paper Rule",
+        "body": "以背景階差和分隔線區分內容；不為日常面板增加浮起陰影。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** 延續暖白、灰鼠尾草綠、暖灰文字與低飽和度，使用語意主題色與平台系統字體。",
+      "**Do** 讓當日經文與一個清楚的閱讀主行動先被看見。",
+      "**Do** 保留日、週、年度進度，以及讀經完成的文字或勾選回饋。",
+      "**Do** 在新元件保留可見鍵盤焦點、具名操作與 reduced-motion 行為。",
+      "**Do** 延續好讀模式的全介面放大、56px 主要操作下限與閱讀器獨立分頁；保留輔助資料的已實作字級變體。",
+      "**Do** 延續原始晨光素材的暖象牙白、亞麻、低飽和橄欖色、柔和窗影與留白，維持經文與照片分區。"
+    ],
+    "donts": [
+      "**Don't** 用高飽和色、大面積彩色漸層、浮起陰影或裝飾字體取代已確認的乾淨柔和風格。",
+      "**Don't** 把每一段內容都包成卡片，或用純色差作唯一狀態提示。",
+      "**Don't** 因黑白或深色主題將照片強制灰階、壓暗或加上濃重橘黃色調。",
+      "**Don't** 把本 App 設計文件套用到獨立 `landing/`，或宣稱完成了未執行的原生／可及性驗證。"
+    ]
+  }
+}

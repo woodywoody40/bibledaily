@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#FAF7F2"/>
+<rect x="88" y="172" width="256" height="256" rx="48" fill="#526B5B"/>
+<g transform="translate(88 172) scale(4)"><path d="M40 19a8 8 0 1 1-16 0 8 8 0 1 1 16 0Z M30.8 13.2h2.4v3.6h2.5v2.2h-2.5v6h-2.4v-6h-2.5v-2.2h2.5Z" fill="#FAF7F2" fill-rule="evenodd"/>
+<path d="M13 31c5.5-2 11.2-.8 16 3v17c-4.8-3.8-10.5-5-16-3V31Z" fill="#FAF7F2" fill-rule="evenodd"/>
+<path d="M35 34c4.8-3.8 10.5-5 16-3v17c-5.5-2-11.2-.8-16 3V34Z" fill="#FAF7F2" fill-rule="evenodd"/></g>
+<g fill="#526B5B" font-family="Microsoft JhengHei, Noto Sans CJK TC, sans-serif">
+<text x="408" y="272" font-size="76" font-weight="700">每日讀經</text>
+<text x="410" y="329" font-size="29" font-weight="500">BibleDaily</text>
+<text x="410" y="407" font-size="29" fill="#5C5C5C">一天一點，讓話語走進生活。</text>
+</g></svg>

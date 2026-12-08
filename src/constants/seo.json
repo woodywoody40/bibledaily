@@ -1,0 +1,19 @@
+{
+  "origin": "https://bibledaily.pages.dev",
+  "name": "每日讀經 BibleDaily",
+  "title": "每日讀經 BibleDaily｜365 天讀經計畫・和合本聖經",
+  "description": "用繁體中文和合本聖經開始每日閱讀。BibleDaily 提供 365 天讀經計畫、字級調整、一鍵聽經、讀經小隊、閱讀位置保存與已下載經文離線閱讀，支援 iPhone、Android 加入主畫面的 PWA。",
+  "language": "zh-Hant",
+  "locale": "zh_TW",
+  "appRoutes": [
+    {"path":"/","title":"每日讀經 BibleDaily｜365 天讀經計畫・和合本聖經","description":"用繁體中文和合本聖經開始每日閱讀。365 天讀經計畫、大字好讀、一鍵聽經、讀經小隊與已下載經文離線閱讀，讓讀經放進每天的生活。","index":true},
+    {"path":"/read","title":"每日閱讀與讀經進度｜每日讀經 BibleDaily","description":"開始今天的經文、接續上次閱讀位置，或查看此裝置的讀經日曆。","index":false},
+    {"path":"/bible","title":"聖經查經工具｜每日讀經 BibleDaily","description":"在應用中依書卷與章節查閱繁體中文和合本聖經。","index":false},
+    {"path":"/team","title":"我的讀經小隊｜每日讀經 BibleDaily","description":"登入 LINE，建立或加入讀經小隊，與朋友分享閱讀進度。","index":false},
+    {"path":"/profile","title":"個人設定與提醒｜每日讀經 BibleDaily","description":"設定字級、主題與自願訂閱的每日提醒，查看此裝置的閱讀與同步狀態。","index":false},
+    {"path":"/auth","title":"LINE 登入｜每日讀經 BibleDaily","description":"完成 LINE 登入，連結讀經完成紀錄與小隊功能。","index":false},
+    {"path":"/install","title":"加入手機主畫面｜每日讀經 BibleDaily","description":"查看 iPhone 與 iPad 將每日讀經加入主畫面的步驟。","index":false},
+    {"path":"/onboarding","title":"開始使用｜每日讀經 BibleDaily","description":"認識每日讀經的閱讀計畫、紀錄與小隊共讀。","index":false},
+    {"path":"/CompletionModal","title":"讀經完成｜每日讀經 BibleDaily","description":"查看本次閱讀完成的回饋。","index":false}
+  ]
+}

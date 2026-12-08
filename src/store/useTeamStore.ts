@@ -9,6 +9,7 @@ export interface TeamMember {
     avatar: string;
     isMe: boolean;
     currentDay: number;
+    doneToday: boolean;
     completedCount: number;
     streak: number;
 }
@@ -93,6 +94,7 @@ export const useTeamStore = create<TeamState>()(
                 } catch (err: any) {
                     if (err.message === 'not_found' || err.message === 'not_member') {
                         set({ teamId: null, teamName: '', members: [], activities: [] }); // Kicked out / deleted
+                        return;
                     }
                     set({ error: err.message ?? '同步失敗' });
                 } finally {

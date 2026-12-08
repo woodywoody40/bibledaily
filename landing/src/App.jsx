@@ -1,607 +1,727 @@
-﻿import { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useTransform, useInView, AnimatePresence } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { motion as Motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
-  BookOpen, DownloadCloud, Sparkles, Calendar, Flame, Users, Palette,
-  Bell, CloudUpload, Bookmark, Award, ShieldCheck, CheckCircle2,
-  ArrowRight, Heart, Link, TrendingUp, Zap, Check, Shield, Star, Smartphone
+  ArrowRight,
+  BellRing,
+  BookOpen,
+  CalendarDays,
+  Check,
+  Clock3,
+  CloudUpload,
+  Download as DownloadIcon,
+  Flame,
+  HeartHandshake,
+  Menu,
+  Palette,
+  Quote,
+  ShieldCheck,
+  Users,
+  X,
 } from 'lucide-react';
 
 const APK_URL = 'https://expo.dev/artifacts/eas/ufNNhN94JG73T5mdwKbJiY.apk';
 
-// ── Background & Effects ──────────────────────────────────────────────────────
-function WarmBackground() {
+const NAV_LINKS = [
+  { href: '#features', label: '功能' },
+  { href: '#rhythm', label: '節奏' },
+  { href: '#app-screenshots', label: 'APP 畫面' },
+  { href: '#themes', label: '主題' },
+  { href: '#download', label: '下載' },
+];
+
+const STATS = [
+  { value: '365', unit: '天', label: '一年進度，一天一章' },
+  { value: '1189', unit: '章', label: '完整讀完一本聖經' },
+  { value: '15', unit: '分鐘', label: '安靜下來就夠' },
+  { value: '5', unit: '款', label: '莫蘭迪紙感主題' },
+];
+
+const FEATURES = [
+  {
+    icon: CalendarDays,
+    title: '365 天進度',
+    desc: '開始後，每天一章，一年讀完整本聖經。進度好好存著，不會突然消失。',
+  },
+  {
+    icon: HeartHandshake,
+    title: '讀經小隊',
+    desc: '邀朋友組隊，互相提醒，也一起看見這一週誰先讀完。',
+  },
+  {
+    icon: CloudUpload,
+    title: 'LINE 雲端同步',
+    desc: '用 LINE 登入，換手機也不用從頭開始。',
+  },
+  {
+    icon: BellRing,
+    title: '溫柔提醒',
+    desc: '只在需要時輕輕說一聲，不打斷專注，也不會變成壓力。',
+  },
+  {
+    icon: ShieldCheck,
+    title: '進度安心保存',
+    desc: '每天的閱讀記錄都留在你的帳號裡，想繼續就隨時接上。',
+  },
+];
+
+const RHYTHM = [
+  {
+    icon: CalendarDays,
+    title: '閱讀日曆',
+    desc: '每天讀完一章，日曆上就亮起一格。回頭看，會發現自己已經走了很遠。',
+  },
+  {
+    icon: Users,
+    title: '小隊提醒',
+    desc: '朋友組隊後互相提醒，誰漏了、誰補上，讀經不再是一個人默默撐著。',
+  },
+  {
+    icon: Flame,
+    title: '連讀不中斷',
+    desc: '連續讀經會留下痕跡；中斷了也沒關係，補回來就好。',
+  },
+];
+
+const TEAM = [
+  { role: '產品與內容', name: '木子' },
+  { role: '介面與插畫', name: '小恩' },
+  { role: '工程與架構', name: '阿民' },
+];
+
+const THEMES = [
+  {
+    name: '晨曦',
+    img: '/covers/morning-light.png',
+    desc: '晨光裡的安靜開端',
+    tone: 'bg-[#D9B9A3]',
+    swatch: '#9B887A',
+  },
+  {
+    name: '灰藍',
+    img: '/covers/jp-overpass-dusk.png',
+    desc: '低飽和的紙感',
+    tone: 'bg-[#8B9AA6]',
+    swatch: '#66747A',
+  },
+  {
+    name: '大地',
+    img: '/covers/olive-garden.png',
+    desc: '泥土與葉子的色調',
+    tone: 'bg-[#9EA494]',
+    swatch: '#707A69',
+  },
+  {
+    name: '海風',
+    img: '/covers/jp-seaside-platform.png',
+    desc: '讓思緒慢慢沉澱',
+    tone: 'bg-[#7D8FA0]',
+    swatch: '#536875',
+  },
+  {
+    name: '雨夜',
+    img: '/covers/jp-vending-rain.png',
+    desc: '雨聲裡的一盞燈',
+    tone: 'bg-[#B7A696]',
+    swatch: '#8A796D',
+  },
+];
+
+const APP_SCREENSHOTS = [
+  {
+    title: '每日首頁',
+    desc: '從今日任務、登入同步到年度進度，首頁呈現 APP 的實際入口。',
+    img: '/screenshots-app-home.png',
+    alt: 'BibleDaily APP 首頁，顯示第 1 天今日任務與年度進度',
+  },
+  {
+    title: '讀經進度',
+    desc: '閱讀記錄會保留在日曆裡，今天要讀什麼一眼就能找到。',
+    img: '/screenshots-app-reading.png',
+    alt: 'BibleDaily APP 讀經進度頁，顯示八月閱讀日曆',
+  },
+  {
+    title: '今日經文',
+    desc: '實際閱讀流程直接呈現和合本經文與翻頁進度。',
+    img: '/screenshots-app-passage.png',
+    alt: 'BibleDaily APP 今日閱讀頁，顯示創世記第一章經文',
+  },
+  {
+    title: '查經書卷',
+    desc: '從書卷、章節到經文，查經頁面提供完整瀏覽入口。',
+    img: '/screenshots-app-bible.png',
+    alt: 'BibleDaily APP 查經頁，顯示舊約書卷清單',
+  },
+];
+
+function Reveal({ children, className = '', delay = 0, y = 24 }) {
+  const reduce = useReducedMotion();
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: -1, overflow: 'hidden', background: 'var(--bg)' }}>
-      <div style={{ position: 'absolute', top: '-10%', left: '-10%', width: '60vw', height: '60vw', borderRadius: '50%', background: 'radial-gradient(circle, rgba(156,122,109,0.15) 0%, rgba(255,255,255,0) 70%)', filter: 'blur(40px)', animation: 'swoosh 25s infinite alternate ease-in-out' }} />
-      <div style={{ position: 'absolute', top: '40%', right: '-15%', width: '60vw', height: '60vw', borderRadius: '50%', background: 'radial-gradient(circle, rgba(139,154,148,0.15) 0%, rgba(255,255,255,0) 70%)', filter: 'blur(60px)', animation: 'swoosh 30s infinite alternate-reverse ease-in-out', animationDelay: '-5s' }} />
-      <div style={{ position: 'absolute', bottom: '-20%', left: '10%', width: '70vw', height: '70vw', borderRadius: '50%', background: 'radial-gradient(circle, rgba(123,138,156,0.15) 0%, rgba(255,255,255,0) 70%)', filter: 'blur(50px)', animation: 'swoosh 28s infinite alternate ease-in-out', animationDelay: '-10s' }} />
-      <div style={{ position: 'fixed', inset: 0, opacity: 0.04, mixBlendMode: 'multiply', backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")` }} />
-    </div>
-  );
-}
-
-function Counter({ to, duration = 1.5 }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true });
-  const [val, setVal] = useState(0);
-  useEffect(() => {
-    if (!inView) return;
-    let start = 0;
-    const step = to / (duration * 60);
-    const t = setInterval(() => {
-      start = Math.min(start + step, to);
-      setVal(Math.floor(start));
-      if (start >= to) clearInterval(t);
-    }, 1000 / 60);
-    return () => clearInterval(t);
-  }, [inView, to, duration]);
-  return <span ref={ref}>{val.toLocaleString()}</span>;
-}
-
-// ── Phone Mockup (Light Glassmorphism) ────────────────────────────────────────
-function PhoneMockup({ activeTheme }) {
-  const themes = {
-    red: { bg: '#FDFBFB', grad: 'linear-gradient(135deg,#9C7A6D,#B8A29A)', text: '#2D1A22', fill: '#9C7A6D' },
-    morandi: { bg: '#FAFAF9', grad: 'linear-gradient(135deg,#B8A29A,#D4C9C3)', text: '#4A403C', fill: '#9C7A6D' },
-    earth: { bg: '#FFF8F0', grad: 'linear-gradient(135deg,#8C6239,#CEA072)', text: '#3E2A1A', fill: '#8C6239' },
-    blue: { bg: '#F0F9FF', grad: 'linear-gradient(135deg,#2464DC,#8AB5F5)', text: '#0B234F', fill: '#2464DC' },
-    dark: { bg: '#1A1A1A', grad: 'linear-gradient(135deg,#222,#111)', text: '#F5F5F5', fill: '#B8A29A' },
-  };
-  const t = themes[activeTheme] || themes.red;
-
-  return (
-    <div style={{
-      width: 280, height: 600, borderRadius: 44, border: '6px solid #FFF',
-      background: t.bg, boxShadow: '0 40px 80px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(0,0,0,0.05)',
-      overflow: 'hidden', position: 'relative', flexShrink: 0,
-    }}>
-      {/* Background Gradient matching the app */}
-      <div style={{ position: 'absolute', inset: 0, background: t.grad, opacity: activeTheme === 'dark' ? 0.4 : 1, zIndex: 0, transition: 'background 0.4s' }} />
-      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.9) 100%)', zIndex: 0, opacity: activeTheme === 'dark' ? 0.1 : 1 }} />
-
-      {/* Dynamic Island Notch */}
-      <div style={{ position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', width: 90, height: 26, background: '#111', borderRadius: 20, zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: 8 }}>
-        <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#222' }} />
-      </div>
-
-      <div style={{ position: 'relative', zIndex: 1, padding: '48px 16px 16px', display: 'flex', flexDirection: 'column', height: '100%', gap: 12 }}>
-        {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div>
-            <p style={{ fontSize: 10, color: '#FFF', opacity: 0.9, marginBottom: 4 }}>每日讀經</p>
-            <p style={{ fontSize: 24, fontWeight: 900, color: '#FFF', letterSpacing: 1 }}>一年讀完聖經</p>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
-            <div style={{ background: '#FFF', padding: '6px 14px', borderRadius: 16, boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
-              <span style={{ fontSize: 12, fontWeight: 800, color: t.fill }}>Day 22</span>
-            </div>
-            {/* Freeze ticket counter */}
-            <div style={{ background: `${t.fill}20`, border: `1px solid ${t.fill}40`, padding: '3px 10px', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 4 }}>
-              <Shield size={10} color={t.fill} />
-              <span style={{ fontSize: 11, fontWeight: 800, color: t.fill }}>×2</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Squad Status Bar */}
-        <div style={{ background: 'rgba(255,255,255,0.75)', backdropFilter: 'blur(10px)', borderRadius: 16, padding: '10px 14px', border: '1px solid rgba(255,255,255,0.7)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span style={{ fontSize: 9, fontWeight: 800, color: '#999', letterSpacing: 1.2, textTransform: 'uppercase' }}>讀經小隊</span>
-          <div style={{ display: 'flex', gap: 10 }}>
-            {[
-              { name: '木', done: true, color: '#9C7A6D', me: true },
-              { name: '恩', done: true, color: '#8B9A94' },
-              { name: '民', done: false, color: '#7B8A9C' },
-              { name: '雅', done: false, color: '#6366F1' },
-            ].map((m, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <div style={{ width: 6, height: 6, borderRadius: '50%', background: m.done ? '#22C55E' : '#D1D5DB' }} />
-                <div style={{ width: 24, height: 24, borderRadius: 6, background: `${m.color}22`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <span style={{ fontSize: 11, fontWeight: 800, color: m.color }}>{m.name}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Stats Card */}
-        <div style={{ background: '#FFF', borderRadius: 24, padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 8px 24px rgba(0,0,0,0.06)' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginBottom: 10 }}>
-              <span style={{ fontSize: 38, fontWeight: 900, color: '#111', lineHeight: 1 }}>22</span>
-              <span style={{ fontSize: 11, fontWeight: 800, color: t.fill }}>天連續閱讀</span>
-            </div>
-            <div style={{ display: 'flex', gap: 12 }}>
-              <div>
-                <span style={{ fontSize: 15, fontWeight: 800, color: '#111', display: 'block' }}>22</span>
-                <span style={{ fontSize: 10, color: '#999', fontWeight: 600 }}>完成</span>
-              </div>
-              <div style={{ width: 1, background: '#EEE' }} />
-              <div>
-                <span style={{ fontSize: 15, fontWeight: 800, color: '#111', display: 'block' }}>343</span>
-                <span style={{ fontSize: 10, color: '#999', fontWeight: 600 }}>剩餘</span>
-              </div>
-            </div>
-          </div>
-          {/* Ring */}
-          <div style={{ position: 'relative', width: 64, height: 64 }}>
-            <svg width="64" height="64" viewBox="0 0 100 100" style={{ transform: 'rotate(-90deg)' }}>
-              <circle cx="50" cy="50" r="40" fill="none" stroke="#F1F5F9" strokeWidth="12" />
-              <circle cx="50" cy="50" r="40" fill="none" stroke={t.fill} strokeWidth="12" strokeDasharray="251" strokeDashoffset={251 * (1 - 0.06)} strokeLinecap="round" />
-            </svg>
-            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ fontSize: 10, fontWeight: 800, color: t.fill }}>6.0%</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Heatmap Card */}
-        <div style={{ background: '#FFF', borderRadius: 20, padding: 14, flex: 1, boxShadow: '0 8px 24px rgba(0,0,0,0.06)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
-            <span style={{ fontSize: 13, fontWeight: 800, color: '#111' }}>年度進度</span>
-            <span style={{ fontSize: 11, color: '#999', fontWeight: 700 }}>22 / 365</span>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(14, 1fr)', gap: 3 }}>
-            {Array.from({ length: 14 * 6 }).map((_, i) => (
-              <div key={i} style={{ aspectRatio: '1/1', borderRadius: 2, background: i < 22 ? t.fill : i === 22 ? `${t.fill}88` : '#EBE6E1', opacity: i < 22 ? 1 : 0.7 }} />
-            ))}
-          </div>
-        </div>
-
-      </div>
-    </div>
-  );
-}
-
-// ── Typography ────────────────────────────────────────────────────────────────
-function Heading({ children, gradient = false }) {
-  return (
-    <motion.h2
-      initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}
-      style={{ fontFamily: "var(--serif)", fontSize: 'clamp(32px, 5vw, 56px)', fontWeight: 900, lineHeight: 1.15, marginBottom: 16 }}
-      className={gradient ? "text-gradient" : ""}
+    <Motion.div
+      className={className}
+      initial={reduce ? { opacity: 1 } : { opacity: 0, y }}
+      whileInView={reduce ? {} : { opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-70px' }}
+      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
-    </motion.h2>
+    </Motion.div>
   );
 }
 
-function SectionTag({ icon: Icon, text }) {
+function Eyebrow({ children }) {
   return (
-    <motion.div initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
-      style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#FFF', padding: '6px 14px', borderRadius: 999, fontSize: 13, fontWeight: 800, color: 'var(--primary)', boxShadow: '0 4px 12px rgba(156,122,109,0.06)', marginBottom: 20, border: '1px solid rgba(156,122,109,0.1)' }}>
-      <Icon size={14} strokeWidth={2.5} />
-      {text}
-    </motion.div>
+    <p className="flex items-center gap-3 text-[13px] font-bold tracking-[0.16em] text-accent-deep">
+      <span aria-hidden="true" className="h-px w-8 bg-accent" />
+      {children}
+    </p>
   );
 }
 
-// ── Sections ──────────────────────────────────────────────────────────────────
-
-function HeroSection() {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], ['0%', '30%']);
-  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-
-  return (
-    <section ref={ref} style={{ minHeight: '100svh', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 80 }}>
-      <motion.div style={{ y, opacity, zIndex: 1, maxWidth: 800, textAlign: 'center', padding: '0 24px' }}>
-
-        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.1, type: 'spring', damping: 15 }}
-          style={{ width: 100, height: 100, margin: '0 auto 32px', borderRadius: 25, boxShadow: '0 24px 60px rgba(156,122,109,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-          <img src="/icon.png" alt="App Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-        </motion.div>
-
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', border: '1px solid rgba(156,122,109,0.15)', padding: '6px 16px', borderRadius: 999, fontSize: 13, fontWeight: 700, color: 'var(--primary)', marginBottom: 24, boxShadow: '0 8px 16px rgba(156,122,109,0.05)' }}>
-          <Sparkles size={14} /> Android 正式版 · 免費下載
-        </motion.div>
-
-        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-          style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(56px, 10vw, 110px)', fontWeight: 500, lineHeight: 1.05, letterSpacing: 4, color: 'var(--text-main)', marginBottom: 24, whiteSpace: 'nowrap' }}>
-          讀經，也可以<br /><span className="text-gradient">很優雅</span>。
-        </motion.h1>
-
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
-          style={{ fontSize: 'clamp(18px, 2.5vw, 22px)', color: 'var(--text-muted)', lineHeight: 1.6, maxWidth: 540, margin: '0 auto 48px', fontWeight: 500 }}>
-          每天只需要 15 分鐘，一年內輕鬆讀完全本聖經。<br />設計精美的排版與團隊激勵機制，讓信仰成為習慣。
-        </motion.p>
-
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
-          style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <motion.a href={APK_URL} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 10, background: 'var(--text-main)', color: '#fff', padding: '18px 36px', borderRadius: 999, fontSize: 16, fontWeight: 800, textDecoration: 'none', boxShadow: '0 16px 32px rgba(0,0,0,0.15)' }}>
-            <DownloadCloud size={20} /> 立即下載 APK
-          </motion.a>
-          <motion.a href="#features" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 10, background: '#fff', color: 'var(--text-main)', border: '1px solid rgba(0,0,0,0.08)', padding: '18px 32px', borderRadius: 999, fontSize: 16, fontWeight: 700, textDecoration: 'none', boxShadow: '0 8px 16px rgba(0,0,0,0.03)' }}>
-            了解功能 <ArrowRight size={18} />
-          </motion.a>
-        </motion.div>
-      </motion.div>
-    </section>
-  );
-}
-
-function StatsBento() {
-  const stats = [
-    { n: 365, s: '', l: '完美天數', d: '一整年無縫接軌', icon: Calendar, grid: 'span 2' },
-    { n: 1189, s: '', l: '聖經全卷章數', d: '循序漸進', icon: BookOpen, grid: 'span 1' },
-    { n: 15, s: 'm', l: '每日平均時長', d: '點滴累積', icon: Zap, grid: 'span 1' },
-    { n: 5, s: '', l: '專屬視覺主題', d: '極致美學', icon: Palette, grid: 'span 2' },
-  ];
-  return (
-    <section style={{ padding: '60px 24px' }}>
-      <div style={{ maxWidth: 1000, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20 }}>
-        {stats.map((item, i) => (
-          <motion.div key={item.l} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: Math.max(0, i * 0.1) }}
-            className={`glass-card ${item.grid === 'span 2' ? 'bento-span-2' : ''}`} style={{ padding: '40px 32px', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden' }}>
-            <div style={{ position: 'absolute', top: -30, right: -20, opacity: 0.03, transform: 'scale(3)' }}><item.icon size={100} /></div>
-            <item.icon size={24} color="var(--primary)" style={{ marginBottom: 24 }} />
-            <div style={{ fontFamily: 'var(--serif)', fontSize: 56, fontWeight: 900, color: 'var(--text-main)', lineHeight: 1, marginBottom: 12 }}>
-              <Counter to={item.n} />{item.s && <span style={{ fontSize: 24, marginLeft: 4 }}>{item.s}</span>}
-            </div>
-            <p style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-main)' }}>{item.l}</p>
-            <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>{item.d}</p>
-          </motion.div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function FeatureGrid() {
-  const feats = [
-    { i: Calendar, c: '#9C7A6D', t: '365 天計劃', d: '自動運算的每日目標，消除讀經的壓力感，只需照著節奏前進。' },
-    { i: Flame, c: '#B8A29A', t: '連讀天數 (Streak)', d: '將信仰化為看得見的熱情，每一次連讀都是精神上的突破。' },
-    { i: Users, c: '#8B9A94', t: '團隊共讀', d: '陪伴是最長情的告白。建立小組，用視覺化的進度條互相鼓勵。' },
-    { i: Palette, c: '#7B8A9C', t: '五大美學佈景', d: '莫蘭迪的柔美、深邃藍的靜謐。每一天的心情，都有對應的色彩。' },
-    { i: Bell, c: '#9A8B94', t: '溫柔提醒', d: '不是煩人的破壞性通知，而是專屬時段的一聲輕喚。' },
-    { i: CloudUpload, c: '#8C7A72', t: '雲端同步', d: '透過 LINE 高安全等級登入，進度跟著你在各裝置間穿梭。' },
-  ];
-  return (
-    <section id="features" style={{ padding: '120px 24px', position: 'relative' }}>
-      <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-        <div style={{ textAlign: 'center', marginBottom: 80 }}>
-          <SectionTag icon={ShieldCheck} text="CORE EXPERIENCE" />
-          <Heading gradient>信仰與設計的融合</Heading>
-          <p style={{ fontSize: 18, color: 'var(--text-muted)', maxWidth: 600, margin: '0 auto', lineHeight: 1.7 }}>
-            每個像素、每道陰影，只為了讓你在每一天翻開聖經時，感受平靜與喜悅。
-          </p>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 24 }}>
-          {feats.map((f, i) => (
-            <motion.div key={f.t} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-              whileHover={{ y: -8, scale: 1.01 }}
-              className="glass-card" style={{ padding: '40px 32px', cursor: 'default', transition: 'box-shadow 0.3s' }}>
-              <div style={{ width: 56, height: 56, borderRadius: 16, background: `${f.c}1A`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 24 }}>
-                <f.i size={28} color={f.c} strokeWidth={2.5} />
-              </div>
-              <h3 style={{ fontSize: 20, fontWeight: 900, marginBottom: 12, color: 'var(--text-main)' }}>{f.t}</h3>
-              <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.7 }}>{f.d}</p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ── NEW: Retention Features Showcase ─────────────────────────────────────────
-function RetentionSection() {
-  const features = [
-    {
-      icon: Shield,
-      color: '#9C7A6D',
-      tag: '安息日券',
-      title: '中斷了？連勝依然燃燒',
-      desc: '連續讀經 7 天自動獲得一張「安息日券」（最多囤積 3 張）。某天太忙沒讀，隔天開啟 APP 時系統會溫柔提示：安息日券已替你保住連勝火把。',
-      flow: [
-        { step: '01', text: '連續完成 7 天讀經', color: '#9C7A6D' },
-        { step: '02', text: '系統彈出：獲得 1 張安息日券 🛡️', color: '#B8A29A' },
-        { step: '03', text: '某天忘記讀，隔天打開 APP', color: '#8B9A94' },
-        { step: '04', text: '系統告知：已為你保住連勝 🔥', color: '#9C7A6D' },
-      ],
-    },
-    {
-      icon: Users,
-      color: '#7B8A9C',
-      tag: '讀經小隊',
-      title: '戳一下隊友，讓他今天讀',
-      desc: '首頁加入兵乓球般的「小隊狀態列」，一眼看出隊友今天讀了沒。到了晚上還沒亮綠燈？點按頭像送出「戳一下」，讓對方手機收到友善提醒。',
-      flow: [
-        { step: '01', text: '首頁顯示隊友讀經燈號 🟢⚪', color: '#7B8A9C' },
-        { step: '02', text: '點按未讀隊友頭像送出 Nudge', color: '#6366F1' },
-        { step: '03', text: '對方收到：「你的隊友在等你！」', color: '#8B9A94' },
-        { step: '04', text: '全隊都亮綠燈 → 完美的一週 ⭐', color: '#F59E0B' },
-      ],
-    },
-  ];
-
-  return (
-    <section id="retention" style={{ padding: '120px 24px', background: 'linear-gradient(180deg, transparent 0%, rgba(156,122,109,0.03) 50%, transparent 100%)' }}>
-      <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-        <div style={{ textAlign: 'center', marginBottom: 80 }}>
-          <SectionTag icon={Zap} text="RETENTION SYSTEM" />
-          <Heading gradient>不再輕言放棄</Heading>
-          <p style={{ fontSize: 18, color: 'var(--text-muted)', maxWidth: 560, margin: '0 auto', lineHeight: 1.7 }}>
-            三道精心設計的心理安全網，讓每一次「差點放棄」都變成繼續前進的理由。
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
-          {features.map((f, fi) => (
-            <motion.div key={f.tag}
-              initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: fi * 0.2 }}
-              className="glass-card"
-              style={{ padding: '48px 40px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 48, alignItems: 'center' }}>
-
-              {/* Left — text */}
-              <div>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: `${f.color}15`, border: `1px solid ${f.color}30`, padding: '5px 14px', borderRadius: 999, marginBottom: 20 }}>
-                  <f.icon size={14} color={f.color} />
-                  <span style={{ fontSize: 12, fontWeight: 800, color: f.color, letterSpacing: 1 }}>{f.tag}</span>
-                </div>
-                <h3 style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(24px,3vw,32px)', fontWeight: 900, color: 'var(--text-main)', marginBottom: 16, lineHeight: 1.3 }}>{f.title}</h3>
-                <p style={{ fontSize: 16, color: 'var(--text-muted)', lineHeight: 1.8 }}>{f.desc}</p>
-              </div>
-
-              {/* Right — flow steps */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {f.flow.map((s, i) => (
-                  <motion.div key={i}
-                    initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: fi * 0.2 + i * 0.08 }}
-                    style={{ display: 'flex', alignItems: 'center', gap: 16, background: '#fff', borderRadius: 16, padding: '14px 20px', boxShadow: '0 4px 16px rgba(0,0,0,0.04)', border: '1px solid rgba(0,0,0,0.04)' }}>
-                    <div style={{ width: 32, height: 32, borderRadius: 10, background: `${s.color}18`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                      <span style={{ fontSize: 11, fontWeight: 900, color: s.color }}>{s.step}</span>
-                    </div>
-                    <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-main)' }}>{s.text}</span>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function FloatingCardsSection() {
-  const [nudged, setNudged] = useState(false);
-  const mockMembers = [
-    { name: '木子', day: 183, pct: 50.1, streak: 21, c: '#9C7A6D', me: true, done: true },
-    { name: '小恩', day: 170, pct: 46.6, streak: 14, c: '#8B9A94', me: false, done: true },
-    { name: '阿民', day: 155, pct: 42.5, streak: 8, c: '#7B8A9C', me: false, done: false },
-  ];
-
-  return (
-    <section id="team" style={{ padding: '120px 24px' }}>
-      <div style={{ maxWidth: 1100, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 80, alignItems: 'center' }}>
-        <div>
-          <SectionTag icon={Users} text="TEAM READING" />
-          <Heading>一個人的堅持<br />不如一群人的陪伴</Heading>
-          <p style={{ fontSize: 16, lineHeight: 1.8, color: 'var(--text-muted)', marginBottom: 32 }}>
-            建立或加入讀經小組。當你透過乾淨的介面看見朋友的「連讀火把」持續燃燒時，會成為你今天翻開這古老書卷最大的動力。
-          </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {['進度視覺化，互相激勵', '一鍵戳一下提醒隊友', '全隊完美一週獲得特殊徽章'].map((t, i) => (
-              <motion.div key={i} initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-                style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 15, fontWeight: 700, color: 'var(--text-main)' }}>
-                <CheckCircle2 color="var(--primary)" size={20} /> {t}
-              </motion.div>
-            ))}
-          </div>
-        </div>
-
-        {/* Interactive Team Card */}
-        <div style={{ position: 'relative' }}>
-          <div style={{ position: 'absolute', inset: -20, background: 'radial-gradient(circle, rgba(156,122,109,0.1) 0%, transparent 60%)', zIndex: -1 }} />
-          <div className="glass-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span style={{ fontSize: 18, fontWeight: 900 }}>恩典小組</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 12, background: 'rgba(156,122,109,0.1)', color: '#9C7A6D', padding: '4px 10px', borderRadius: 12, fontWeight: 800 }}>3 人</span>
-              </div>
-            </div>
-
-            {/* Today status dots */}
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '10px 14px', background: 'rgba(0,0,0,0.02)', borderRadius: 12 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, color: '#999', marginRight: 4 }}>今日</span>
-              {mockMembers.map((m, i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: m.done ? '#22C55E' : '#D1D5DB' }} />
-                  <span style={{ fontSize: 12, fontWeight: 600, color: m.done ? '#16A34A' : '#9CA3AF' }}>{m.name}</span>
-                </div>
-              ))}
-            </div>
-
-            {mockMembers.map((m, i) => (
-              <motion.div key={m.name} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.15 }}
-                style={{ background: '#fff', padding: 16, borderRadius: 20, display: 'flex', alignItems: 'center', gap: 16, boxShadow: m.me ? '0 12px 24px rgba(156,122,109,0.1)' : '0 4px 12px rgba(0,0,0,0.03)', border: m.me ? '2px solid rgba(156,122,109,0.3)' : '1px solid #f8f8f8' }}>
-                {/* Avatar with status dot */}
-                <div style={{ position: 'relative' }}>
-                  <div style={{ width: 44, height: 44, borderRadius: 14, background: `${m.c}22`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: m.c, fontSize: 18, fontWeight: 900 }}>
-                    {m.name[0]}
-                  </div>
-                  <div style={{ position: 'absolute', bottom: -2, right: -2, width: 12, height: 12, borderRadius: '50%', background: m.done ? '#22C55E' : '#D1D5DB', border: '2px solid #fff' }} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, alignItems: 'center' }}>
-                    <span style={{ fontSize: 14, fontWeight: 800 }}>{m.name} {m.me && <span style={{ color: '#9C7A6D' }}>(你)</span>}</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4, color: '#F5900B' }}><Flame size={14} /> {m.streak}天</span>
-                      {/* Nudge button for non-done, non-me */}
-                      {!m.done && !m.me && (
-                        <motion.button
-                          onClick={() => setNudged(true)}
-                          whileTap={{ scale: 0.9 }}
-                          style={{
-                            display: 'flex', alignItems: 'center', gap: 4,
-                            background: nudged ? '#F0FDF4' : 'rgba(99,102,241,0.1)',
-                            border: nudged ? '1px solid #22C55E' : '1px solid rgba(99,102,241,0.3)',
-                            color: nudged ? '#16A34A' : '#6366F1',
-                            borderRadius: 8, padding: '4px 8px', fontSize: 11, fontWeight: 700, cursor: 'pointer',
-                          }}>
-                          <Bell size={11} />
-                          {nudged ? '已戳！' : '戳一下'}
-                        </motion.button>
-                      )}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <div style={{ flex: 1, height: 6, background: '#f0f0f0', borderRadius: 3, overflow: 'hidden' }}>
-                      <motion.div initial={{ width: 0 }} whileInView={{ width: `${m.pct}%` }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.5 }}
-                        style={{ height: '100%', background: m.me ? `linear-gradient(90deg,#9C7A6D,#B8A29A)` : m.c, borderRadius: 3 }} />
-                    </div>
-                    <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 700, minWidth: 40, textAlign: 'right' }}>{m.pct}%</span>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-
-            {/* Perfect week hint */}
-            <AnimatePresence>
-              {nudged && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9, y: 10 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  style={{ background: '#FFFBEB', border: '1.5px solid #FCD34D', borderRadius: 14, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Star size={16} fill="#F59E0B" color="#F59E0B" />
-                  <span style={{ fontSize: 13, fontWeight: 700, color: '#92400E' }}>阿民已收到通知，完美一週快達成！</span>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ThemeShowcase() {
-  const [active, setActive] = useState('red');
-  const themes = [
-    { id: 'red', name: '晨曦暖赤', desc: '充滿溫度的經典設計，如初生的太陽。' },
-    { id: 'morandi', name: '莫蘭迪灰', desc: '高級且低飽和的色調，平靜每一刻的時光。' },
-    { id: 'earth', name: '大地之音', desc: '木質與泥土的溫潤，回歸最真實的本質。' },
-    { id: 'blue', name: '深海靜謐', desc: '如深海般的寧靜，專注於每一次的閱讀。' },
-    { id: 'dark', name: '午夜暗光', desc: '為夜晚準備的柔和暗色，不刺眼更舒適。' },
-  ];
-
-  return (
-    <section id="themes" style={{ padding: '120px 24px' }}>
-      <div className="glass-card" style={{ maxWidth: 1100, margin: '0 auto', padding: '60px 40px', display: 'flex', flexWrap: 'wrap', gap: 60, alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.8)' }}>
-        <div style={{ flex: '1 1 300px' }}>
-          <SectionTag icon={Palette} text="AESTHETIC THEMES" />
-          <Heading>主題。<br />隨心所欲</Heading>
-          <div style={{ marginTop: 40, display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {themes.map(t => (
-              <button key={t.id} onClick={() => setActive(t.id)}
-                style={{ textAlign: 'left', background: active === t.id ? '#FFF' : 'transparent', border: 'none', padding: '18px 24px', borderRadius: 20, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 16, boxShadow: active === t.id ? '0 12px 32px rgba(0,0,0,0.06)' : 'none', transition: 'all 0.3s' }}>
-                <div style={{ width: 20, height: 20, borderRadius: '50%', background: active === t.id ? '#9C7A6D' : '#E5E7EB', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: '0.3s' }}>
-                  {active === t.id && <Check size={12} color="#fff" strokeWidth={4} />}
-                </div>
-                <div>
-                  <div style={{ fontSize: 16, fontWeight: 800, color: active === t.id ? '#9C7A6D' : 'var(--text-main)', marginBottom: 4, transition: '0.3s' }}>{t.name}</div>
-                  <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t.desc}</div>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-        <PhoneMockup activeTheme={active} />
-      </div>
-    </section>
-  );
-}
-
-function DownloadBanner() {
-  return (
-    <section id="download" style={{ padding: '80px 24px 120px' }}>
-      <div style={{ maxWidth: 1000, margin: '0 auto', position: 'relative' }}>
-        <div className="glass-card" style={{ padding: '80px 40px', textAlign: 'center', background: 'linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.1))', border: '1px solid #fff', boxShadow: '0 32px 80px rgba(156,122,109,0.1)' }}>
-          <div style={{ width: 80, height: 80, borderRadius: 20, margin: '0 auto 32px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 16px 32px rgba(156,122,109,0.15)', overflow: 'hidden' }}>
-            <img src="/icon.png" style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="icon" />
-          </div>
-          <Heading>你的第一年讀經計劃</Heading>
-          <p style={{ fontSize: 18, color: 'var(--text-muted)', marginBottom: 40, fontWeight: 500 }}>立刻下載 Android 正式版，體驗前所未有的閱讀樂趣。</p>
-          <motion.a href={APK_URL} whileHover={{ scale: 1.05, y: -4 }} whileTap={{ scale: 0.95 }}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 12, background: 'linear-gradient(135deg, var(--primary), var(--primary-light))', color: '#fff', fontSize: 18, fontWeight: 900, padding: '20px 48px', borderRadius: 999, textDecoration: 'none', boxShadow: '0 20px 40px rgba(156,122,109,0.3)' }}>
-            <DownloadCloud size={24} /> 下載 APK
-          </motion.a>
-          <p style={{ marginTop: 24, fontSize: 13, color: 'var(--text-muted)', background: 'rgba(255,255,255,0.6)', padding: '6px 16px', borderRadius: 12, display: 'inline-block' }}>iOS 即將推出 · 支援 LINE 登入同步</p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ── Top Nav ───────────────────────────────────────────────────────────────────
 function Navbar() {
-  const { scrollY } = useScroll();
-  const [scrolled, setScrolled] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-  useEffect(() => scrollY.on('change', v => setScrolled(v > 40)), [scrollY]);
+  const [open, setOpen] = useState(false);
+  const reduce = useReducedMotion();
 
   return (
-    <motion.nav initial={{ y: -100, x: '-50%' }} animate={{ y: 0, x: '-50%' }} transition={{ duration: 0.6 }}
-      style={{
-        position: 'fixed', top: 16, left: '50%', zIndex: 100,
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        width: 'calc(100% - 32px)', maxWidth: 1000, padding: isMobile ? '12px 16px' : '12px 24px',
-        background: scrolled ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.5)',
-        backdropFilter: 'blur(24px)', border: '1px solid rgba(255,255,255,0.8)',
-        borderRadius: 999, boxShadow: scrolled ? '0 16px 32px rgba(0,0,0,0.06)' : 'none',
-        transition: 'background 0.4s, box-shadow 0.4s'
-      }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <img src="/icon.png" width={36} height={36} style={{ borderRadius: 10, objectFit: 'cover' }} alt="Logo" />
-        <span style={{ fontFamily: 'var(--serif)', fontWeight: 900, fontSize: 18, letterSpacing: 0.5 }}>BibleDaily</span>
-      </div>
-      <div style={{ display: 'flex', gap: isMobile ? 12 : 32, alignItems: 'center' }}>
-        {!isMobile && [['#features', '功能'], ['#retention', '留存機制'], ['#team', '團隊'], ['#themes', '主題']].map(([h, l]) => (
-          <a key={h} href={h} style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-muted)', textDecoration: 'none', transition: '0.2s' }}
-            onMouseEnter={e => e.target.style.color = 'var(--primary)'} onMouseLeave={e => e.target.style.color = 'var(--text-muted)'}>{l}</a>
-        ))}
-        <a href="#download" style={{ background: 'var(--text-main)', color: '#fff', padding: isMobile ? '8px 20px' : '10px 24px', borderRadius: 999, fontSize: 14, fontWeight: 800, textDecoration: 'none', transition: '0.2s', whiteSpace: 'nowrap' }}
-          onMouseEnter={e => e.target.style.transform = 'scale(1.05)'} onMouseLeave={e => e.target.style.transform = 'scale(1)'}>
-          下載
+    <Motion.header
+      initial={reduce ? { opacity: 1 } : { opacity: 0, y: -12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: 'easeOut' }}
+      className="sticky top-0 z-50 border-b border-line bg-paper/90 backdrop-blur-xl"
+    >
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+        <a href="#top" className="flex shrink-0 items-center gap-3">
+          <img src="/logo-mark.svg" alt="BibleDaily logo" width={40} height={40} className="h-10 w-10" />
+          <span className="leading-tight">
+            <span className="block text-[17px] font-bold text-ink">BibleDaily</span>
+            <span className="block text-[11px] font-bold tracking-[0.08em] text-ink-soft">
+              每日讀經
+            </span>
+          </span>
         </a>
+        <nav className="hidden items-center gap-8 md:flex" aria-label="主要導覽">
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="text-[15px] font-bold text-ink-soft transition-colors hover:text-accent-deep"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+        <div className="flex items-center gap-2">
+          <a
+            href="#download"
+            className="hidden h-10 items-center gap-2 rounded-lg border border-line bg-paper-soft px-5 text-[14px] font-bold text-ink transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98] sm:inline-flex"
+          >
+            <DownloadIcon size={16} strokeWidth={1.6} />
+            下載
+          </a>
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-label={open ? '關閉選單' : '開啟選單'}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-paper-soft text-ink md:hidden"
+          >
+            {open ? <X size={20} strokeWidth={1.6} /> : <Menu size={20} strokeWidth={1.6} />}
+          </button>
+        </div>
       </div>
-    </motion.nav>
+      {open && (
+        <nav
+          id="mobile-nav"
+          aria-label="手機版導覽"
+          className="border-t border-line bg-paper/95 px-4 pb-5 pt-2 backdrop-blur-xl md:hidden"
+        >
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              onClick={() => setOpen(false)}
+              className="block border-b border-line/70 py-3 text-[15px] font-bold text-ink-soft"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+      )}
+    </Motion.header>
   );
 }
 
-// ── App ───────────────────────────────────────────────────────────────────────
+function Hero() {
+  const ref = useRef(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const imgY = useTransform(scrollYProgress, [0, 1], [0, 48]);
+  const imgScale = useTransform(scrollYProgress, [0, 1], [1, 1.04]);
+
+  return (
+    <section
+      ref={ref}
+      id="top"
+      className="hero-section relative mx-auto grid min-h-[100dvh] max-w-6xl grid-cols-1 items-center gap-12 overflow-hidden px-4 pb-16 pt-24 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:px-8 lg:pb-24"
+    >
+      <div aria-hidden="true" className="hero-backdrop" />
+      <div className="relative z-10">
+        <Reveal>
+          <Eyebrow>BibleDaily 每日讀經</Eyebrow>
+        </Reveal>
+        <Reveal delay={0.08}>
+          <h1 className="mt-7 text-[44px] font-bold leading-[1.18] tracking-tight text-ink sm:text-6xl lg:text-[66px]">
+            把讀經，
+            <span className="text-accent-deep">放回每天</span>
+          </h1>
+        </Reveal>
+        <Reveal delay={0.16}>
+          <p className="mt-7 max-w-[46ch] text-[17px] font-medium leading-[1.85] text-ink-soft">
+            每天十五分鐘，讀一章。沒有追趕，不設壓力，一年後自然讀完整本聖經。
+            <span className="mt-2 block font-display text-[19px] font-normal text-accent-deep">
+              慢慢讀，也是讀。
+            </span>
+          </p>
+        </Reveal>
+        <Reveal delay={0.24}>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <a
+              href={APK_URL}
+              className="inline-flex h-12 items-center gap-2 rounded-lg bg-accent-deep px-7 text-[15px] font-bold text-ivory transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+            >
+              <DownloadIcon size={18} strokeWidth={1.6} />
+              下載 Android APK
+              <ArrowRight size={16} strokeWidth={1.6} />
+            </a>
+            <a
+              href="#features"
+              className="inline-flex h-12 items-center gap-2 rounded-lg border border-line bg-paper-soft px-6 text-[15px] font-bold text-ink transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+            >
+              看看怎麼讀
+            </a>
+          </div>
+        </Reveal>
+      </div>
+      <Motion.div style={reduce ? undefined : { y: imgY, scale: imgScale }} className="relative z-10">
+        <div className="relative">
+          <div
+            aria-hidden="true"
+            className="absolute -inset-3 -z-10 border border-accent/40 lg:-inset-4"
+          />
+          <div className="screenshot-frame hero-screenshot-window rounded-lg border border-line bg-paper-soft shadow-[0_26px_60px_rgba(92,94,86,0.16)]">
+            <img
+              src="/screenshots-app-home.png"
+              alt="BibleDaily APP 首頁，顯示第 1 天今日任務與年度進度"
+              className="app-shot mx-auto"
+              fetchPriority="high"
+              decoding="async"
+            />
+          </div>
+          <div className="mt-5 grid gap-4 rounded-lg border border-line bg-paper-soft/95 px-5 py-4 shadow-sm sm:grid-cols-[1fr_auto] sm:items-center">
+            <div className="flex items-center gap-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-deep">
+                <BookOpen size={18} strokeWidth={1.6} />
+              </span>
+              <div>
+                <p className="text-[13px] font-bold text-ink-soft">今日進度</p>
+                <p className="text-[15px] font-bold text-ink">第 1 天 · 今日任務</p>
+              </div>
+            </div>
+            <p className="font-display text-[15px] font-normal text-accent-deep sm:text-right">
+              開始今日讀經
+            </p>
+          </div>
+        </div>
+      </Motion.div>
+    </section>
+  );
+}
+
+function Stats() {
+  return (
+    <section className="stats-strip border-y border-line" aria-label="讀經數字">
+      <div className="grid grid-cols-2 gap-px bg-line/80 lg:grid-cols-4">
+        {STATS.map((item, index) => (
+          <Reveal key={item.label} delay={index * 0.05} className="h-full">
+            <div className="h-full bg-paper px-6 py-10 lg:px-8 lg:py-14">
+              <p className="font-display text-5xl font-normal leading-none text-accent-deep lg:text-6xl">
+                {item.value}
+                <span className="ml-1 align-middle text-[15px] font-bold text-ink-soft">
+                  {item.unit}
+                </span>
+              </p>
+              <p className="mt-4 text-[14px] font-bold text-ink-soft">{item.label}</p>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function FeatureBento() {
+  return (
+    <section id="features" className="features-section mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-[0.88fr_1.12fr] lg:gap-16">
+        <Reveal>
+          <div className="lg:sticky lg:top-24">
+            <p className="font-display text-[17px] font-normal text-accent-deep">
+              功能，是為了讓讀經繼續下去
+            </p>
+            <h2 className="mt-4 text-3xl font-bold leading-[1.25] tracking-tight text-ink sm:text-4xl lg:text-5xl">
+              不是逼自己，
+              <br />
+              而是每天自然回來
+            </h2>
+            <p className="mt-5 max-w-[46ch] text-[16px] font-medium leading-[1.8] text-ink-soft">
+              BibleDaily 不設計複雜任務，只讓讀經回到生活裡最安穩的位置。
+            </p>
+            <blockquote className="mt-8 border-l-2 border-accent pl-5">
+              <p className="font-display text-2xl font-normal leading-[1.5] text-ink lg:text-3xl">
+                「十五分鐘，一章，一天。」
+              </p>
+              <p className="mt-2 text-[13px] font-bold text-ink-soft">BibleDaily 的節奏</p>
+            </blockquote>
+          </div>
+        </Reveal>
+        <div className="divide-y divide-line border-y border-line">
+          {FEATURES.map((feature, index) => (
+            <Reveal key={feature.title} delay={index * 0.05}>
+              <div className="grid gap-4 py-6 sm:grid-cols-[auto_1fr] sm:items-start sm:gap-6 lg:py-7">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-deep">
+                  <feature.icon size={20} strokeWidth={1.6} />
+                </span>
+                <div>
+                  <h3 className="text-lg font-bold text-ink">{feature.title}</h3>
+                  <p className="mt-2 max-w-[52ch] text-[15px] font-medium leading-[1.75] text-ink-soft">
+                    {feature.desc}
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+      <Reveal className="mt-16">
+        <div className="grid overflow-hidden rounded-lg border border-line bg-paper-soft/70 md:grid-cols-[1.12fr_0.88fr]">
+          <div className="screenshot-frame feature-screenshot-window bg-paper-soft">
+            <img
+              src="/screenshots-app-reading.png"
+              alt="BibleDaily APP 讀經進度頁，顯示八月閱讀日曆"
+              className="app-shot mx-auto"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div className="flex flex-col justify-center gap-3 bg-accent-soft/60 p-7 lg:p-10">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-deep text-ivory">
+              <Clock3 size={18} strokeWidth={1.6} />
+            </span>
+            <h3 className="text-xl font-bold leading-[1.3] text-ink">一天只留十五分鐘</h3>
+            <p className="text-[15px] font-medium leading-[1.75] text-ink-soft">
+              讀一章，不需要空出一整個晚上。車上、午休、睡前，都能安靜讀完。
+            </p>
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+function Retention() {
+  return (
+    <section id="rhythm" className="border-y border-line bg-paper-soft/70">
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+          <Reveal>
+            <div>
+              <Eyebrow>留住讀經的節奏</Eyebrow>
+              <h2 className="mt-4 text-3xl font-bold leading-[1.25] tracking-tight text-ink sm:text-4xl lg:text-5xl">
+                漏掉一天，
+                <br />
+                不會歸零
+              </h2>
+              <p className="mt-5 max-w-[46ch] text-[16px] font-medium leading-[1.8] text-ink-soft">
+                讀經最難的不是開始，而是持續。BibleDaily 把每一天都當成可以重新接上的路。
+              </p>
+            </div>
+          </Reveal>
+          <div>
+            {RHYTHM.map((item, index) => (
+              <Reveal
+                key={item.title}
+                delay={index * 0.08}
+                className={index > 0 ? 'border-t border-line/80' : ''}
+              >
+                <div className="grid gap-5 py-7 sm:grid-cols-[auto_1fr]">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-accent-soft text-accent-deep">
+                    <item.icon size={20} strokeWidth={1.6} />
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-bold text-ink">{item.title}</h3>
+                    <p className="mt-2 max-w-[52ch] text-[15px] font-medium leading-[1.75] text-ink-soft">
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+        <Reveal className="mt-14">
+          <div className="grid overflow-hidden rounded-lg border border-line bg-paper-soft md:grid-cols-[1.05fr_0.95fr]">
+            <div className="screenshot-frame feature-screenshot-window bg-paper-soft">
+              <img
+                src="/screenshots-app-passage.png"
+                alt="BibleDaily APP 今日閱讀頁，顯示創世記第一章經文"
+                className="app-shot mx-auto"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div className="flex flex-col justify-center gap-4 bg-paper-soft p-7 lg:p-10">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-deep text-ivory">
+                <Check size={18} strokeWidth={1.6} />
+              </span>
+              <h3 className="text-xl font-bold leading-[1.3] text-ink">漏讀，可以補回來</h3>
+              <p className="text-[15px] font-medium leading-[1.75] text-ink-soft">
+                錯過一章，不代表中斷整個計畫。把空下來的日子補上，進度還是完整的。
+              </p>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function AppScreenshots() {
+  return (
+    <section id="app-screenshots" className="border-y border-line bg-ivory">
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <Reveal>
+          <div className="max-w-3xl">
+            <Eyebrow>APP 實際畫面</Eyebrow>
+            <h2 className="mt-4 text-3xl font-bold leading-[1.25] tracking-tight text-ink sm:text-4xl lg:text-5xl">
+              你看到的，就是實際使用中的 BibleDaily
+            </h2>
+            <p className="mt-5 max-w-[52ch] text-[16px] font-medium leading-[1.8] text-ink-soft">
+              以下畫面直接取自目前的 Expo APP build，包含首頁、閱讀進度、今日經文與查經書卷。沒有重新繪製，也沒有用宣傳 mockup 代替。
+            </p>
+          </div>
+        </Reveal>
+        <div className="app-screenshot-grid mt-12 grid grid-cols-2 gap-5 lg:grid-cols-4 lg:gap-6">
+          {APP_SCREENSHOTS.map((screen, index) => (
+            <Reveal key={screen.title} delay={index * 0.06}>
+              <article className="app-screenshot-card overflow-hidden rounded-lg border border-line bg-paper shadow-[0_16px_36px_rgba(0,0,0,0.22)]">
+                <div className="screenshot-frame app-screenshot-window bg-paper-soft px-3 pt-3">
+                  <img
+                    src={screen.img}
+                    alt={screen.alt}
+                    className="app-shot mx-auto"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div className="border-t border-line px-4 py-4">
+                  <h3 className="text-[15px] font-bold text-ink">{screen.title}</h3>
+                  <p className="mt-1.5 text-[13px] font-medium leading-[1.65] text-ink-soft">{screen.desc}</p>
+                  <a
+                    href={screen.img}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 inline-flex items-center gap-1 text-[12px] font-bold text-accent-deep transition-colors hover:text-ink"
+                  >
+                    開啟完整畫面
+                    <ArrowRight size={13} strokeWidth={1.8} />
+                  </a>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Team() {
+  return (
+    <section id="team" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1fr] lg:items-end lg:gap-20">
+        <Reveal>
+          <p className="font-display text-3xl font-normal leading-[1.5] text-accent-deep sm:text-4xl">
+            一本書，三個人，慢慢做
+          </p>
+        </Reveal>
+        <Reveal delay={0.08}>
+          <p className="text-[16px] font-medium leading-[1.8] text-ink-soft">
+            BibleDaily 由三個朋友一起製作，想把讀經變回生活裡一件安穩的小事。
+          </p>
+        </Reveal>
+      </div>
+      <div className="mt-12 grid grid-cols-1 border-y border-line sm:grid-cols-3 sm:divide-x sm:divide-line">
+        {TEAM.map((member) => (
+          <div
+            key={member.name}
+            className="flex items-center justify-between gap-4 border-b border-line px-2 py-6 last:border-b-0 sm:block sm:border-b-0 sm:py-10 sm:text-center"
+          >
+            <p className="text-[15px] font-bold text-ink">{member.name}</p>
+            <p className="text-[13px] font-bold text-ink-soft">{member.role}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Themes() {
+  return (
+    <section id="themes" className="themes-section border-t border-line bg-paper-soft/70">
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <Reveal>
+          <div className="max-w-3xl">
+            <Eyebrow>紙感主題</Eyebrow>
+            <h2 className="mt-4 text-3xl font-bold leading-[1.25] tracking-tight text-ink sm:text-4xl lg:text-5xl">
+              讀經，也可以換一種風景
+            </h2>
+            <p className="mt-5 max-w-[52ch] text-[16px] font-medium leading-[1.8] text-ink-soft">
+              五種莫蘭迪紙感主題，配合時間與心情切換，讓每天讀到的經文都有不同的氛圍。
+            </p>
+          </div>
+        </Reveal>
+        <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-5 lg:gap-5">
+          {THEMES.map((theme, index) => (
+            <Reveal
+              key={theme.name}
+              delay={(index % 5) * 0.05}
+              className={index === THEMES.length - 1 ? 'col-span-2 h-full md:col-span-1' : 'h-full'}
+            >
+              <article className="group h-full overflow-hidden rounded-lg border border-line bg-paper">
+                <div
+                  className="theme-swatch"
+                  style={{ '--theme-swatch': theme.swatch, '--theme-image': `url("${theme.img}")` }}
+                  role="img"
+                  aria-label={`${theme.name} 主題色`}
+                >
+                  <span aria-hidden="true" />
+                </div>
+                <div className="p-5">
+                  <div className="flex items-center gap-2">
+                    <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${theme.tone}`} />
+                    <h3 className="text-[15px] font-bold text-ink">{theme.name}</h3>
+                  </div>
+                  <p className="mt-1.5 text-[13px] font-medium leading-[1.6] text-ink-soft">
+                    {theme.desc}
+                  </p>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Download() {
+  return (
+    <section id="download" className="download-section mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+      <Reveal>
+        <div className="grid overflow-hidden rounded-lg border border-line bg-paper-soft/70 md:grid-cols-[1.05fr_0.95fr]">
+          <div className="flex flex-col justify-center p-7 lg:p-12">
+            <h2 className="mt-5 text-3xl font-bold leading-[1.25] tracking-tight text-ink sm:text-4xl">
+              準備好，就從今天開始
+            </h2>
+            <p className="mt-5 max-w-[46ch] text-[16px] font-medium leading-[1.8] text-ink-soft">
+              Android 版本下載 APK 後，用 LINE 登入，進度就會跟著你的帳號同步。
+            </p>
+            <a
+              href={APK_URL}
+              className="mt-8 inline-flex h-12 w-fit items-center gap-2 rounded-lg bg-accent-deep px-7 text-[15px] font-bold text-ivory transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+            >
+              <DownloadIcon size={18} strokeWidth={1.6} />
+              下載 Android APK
+              <ArrowRight size={16} strokeWidth={1.6} />
+            </a>
+            <details className="mt-8 max-w-[430px] rounded-lg border border-line bg-paper-soft p-5">
+              <summary className="cursor-pointer list-none text-[15px] font-bold text-ink">
+                查看 Android 安裝方式
+              </summary>
+              <ol className="mt-4 space-y-3 text-[14px] font-medium leading-[1.7] text-ink-soft">
+                <li className="flex gap-3">
+                  <span className="font-display text-accent-deep">一</span>
+                  下載 APK 檔案
+                </li>
+                <li className="flex gap-3">
+                  <span className="font-display text-accent-deep">二</span>
+                  允許安裝未知來源
+                </li>
+                <li className="flex gap-3">
+                  <span className="font-display text-accent-deep">三</span>
+                  用 LINE 登入，開始第一天
+                </li>
+              </ol>
+            </details>
+          </div>
+          <div className="feature-screenshot-window screenshot-frame bg-paper-soft">
+            <img
+              src="/screenshots-app-bible.png"
+              alt="BibleDaily APP 查經頁，顯示舊約書卷清單"
+              className="app-shot mx-auto"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="border-t border-line">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+        <a href="#top" className="flex items-center gap-3">
+          <img src="/logo-mark.svg" alt="BibleDaily logo" width={40} height={40} className="h-10 w-10" />
+          <div>
+            <p className="text-[15px] font-bold text-ink">BibleDaily</p>
+            <p className="text-[13px] font-medium text-ink-soft">每日讀經，一年讀完整本聖經</p>
+          </div>
+        </a>
+        <nav className="flex flex-wrap gap-5 text-[14px] font-bold" aria-label="頁尾導覽">
+          <a href="/privacy.html" className="text-ink-soft transition-colors hover:text-accent-deep">
+            隱私權政策
+          </a>
+          <a
+            href="/delete-account.html"
+            className="text-ink-soft transition-colors hover:text-accent-deep"
+          >
+            刪除帳號
+          </a>
+        </nav>
+        <p className="text-[13px] font-medium text-ink-soft">© 2026 BibleDaily</p>
+      </div>
+    </footer>
+  );
+}
+
 export default function App() {
   return (
-    <>
-      <WarmBackground />
+    <div className="min-h-[100dvh] bg-paper text-ink">
       <Navbar />
-      <HeroSection />
-      <StatsBento />
-      <FeatureGrid />
-      <RetentionSection />
-      <FloatingCardsSection />
-      <ThemeShowcase />
-      <DownloadBanner />
-
-      <footer style={{ padding: '60px 24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 14, borderTop: '1px solid rgba(0,0,0,0.03)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 16 }}>
-          <img src="/icon.png" width={24} height={24} style={{ borderRadius: 6, opacity: 0.6, objectFit: 'cover' }} alt="Logo" />
-          <span style={{ fontFamily: 'var(--serif)', fontWeight: 800, opacity: 0.6 }}>BibleDaily</span>
-        </div>
-        <p>© 2026 BibleDaily | Made with <Heart size={12} color="#9C7A6D" style={{ display: 'inline', verticalAlign: '-1px' }} /> in Taiwan</p>
-      </footer>
-    </>
+      <main>
+        <Hero />
+        <Stats />
+        <FeatureBento />
+        <Retention />
+        <AppScreenshots />
+        <Team />
+        <Themes />
+        <Download />
+      </main>
+      <Footer />
+    </div>
   );
 }

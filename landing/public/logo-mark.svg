@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BibleDaily logo">
+  <rect width="64" height="64" rx="14" fill="#F7F4EE"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#DED7CA" stroke-width="1.5"/>
+  <path d="M32 49.5c-7.9-4.4-15.8-5.8-22.8-4.9V24.3c7-.9 14.9.5 22.8 4.9v20.3Z" fill="#5F6F7D"/>
+  <path d="M32 49.5c7.9-4.4 15.8-5.8 22.8-4.9V24.3c-7-.9-14.9.5-22.8 4.9v20.3Z" fill="#8B9AA6"/>
+  <path d="M32 29.2v20.3" stroke="#F7F4EE" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M15 19.6c5.7-3.4 12-4.7 18.2-4.1 6.2-.6 12.5.7 18.2 4.1" fill="none" stroke="#B8C2C9" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5.5"/>
+  <circle cx="46" cy="16.4" r="3.2" fill="#5F6F7D"/>
+  <circle cx="29.5" cy="14.2" r="1.7" fill="#C9D1D6"/>
+</svg>

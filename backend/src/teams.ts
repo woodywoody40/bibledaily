@@ -99,11 +99,24 @@ teams.get('/:id', async (c) => {
     };
 
     const MS = 1000 * 60 * 60 * 24;
+
+    // The browser sends getTimezoneOffset() so "today" follows the viewer's
+    // calendar day instead of the Worker's UTC day.
+    const rawTzOffset = Number(c.req.query('tzOffset') ?? 0);
+    const tzOffset = Number.isFinite(rawTzOffset) && Math.abs(rawTzOffset) <= 840 ? rawTzOffset : 0;
+    const localNow = new Date(Date.now() - tzOffset * 60_000);
+    const todayUtc = Date.UTC(localNow.getUTCFullYear(), localNow.getUTCMonth(), localNow.getUTCDate());
+
     const members = results.map(m => {
-        const done = JSON.parse(m.completed_days ?? '[]') as number[];
-        const start = new Date(m.start_date ?? new Date().toISOString().slice(0, 10));
-        const today = new Date();
-        const elapsed = Math.max(0, Math.floor((today.getTime() - start.getTime()) / MS));
+        let done: number[] = [];
+        try {
+            done = JSON.parse(m.completed_days ?? '[]') as number[];
+        } catch {
+            done = [];
+        }
+        const startDate = m.start_date ?? new Date().toISOString().slice(0, 10);
+        const startUtc = Date.parse(`${startDate}T00:00:00Z`);
+        const elapsed = Number.isNaN(startUtc) ? 0 : Math.max(0, Math.floor((todayUtc - startUtc) / MS));
         const currentDay = Math.min(elapsed + 1, 365);
         return {
             id: m.id,
@@ -111,6 +124,7 @@ teams.get('/:id', async (c) => {
             avatar: m.picture_url,
             isMe: m.id === userId,
             currentDay,
+            doneToday: done.includes(currentDay),
             completedCount: done.length,
             streak: m.current_streak ?? 0,
         };

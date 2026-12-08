@@ -1,10 +1,10 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-// Lazy import scheduleDailyReminder to avoid Expo Go crash
-import { scheduleDailyReminder } from '../utils/notifications';
+import { deviceStorage } from '../utils/deviceStorage';
 
 interface SettingsState {
+    easyRead: boolean;
+    setEasyRead: (enabled: boolean) => void;
     remindersEnabled: boolean;
     remindHour: number;
     remindMinute: number;
@@ -15,27 +15,27 @@ interface SettingsState {
 export const useSettingsStore = create<SettingsState>()(
     persist(
         (set, get) => ({
-            remindersEnabled: true,
+            easyRead: false,
+            setEasyRead: easyRead => set({ easyRead }),
+            remindersEnabled: false,
             remindHour: 8,
             remindMinute: 0,
 
             setRemindersEnabled: (enabled) => {
                 set({ remindersEnabled: enabled });
-                if (enabled) {
-                    scheduleDailyReminder(get().remindHour, get().remindMinute).catch(() => { });
-                }
             },
 
             setRemindTime: (hour, minute) => {
-                set({ remindHour: hour, remindMinute: minute });
-                if (get().remindersEnabled) {
-                    scheduleDailyReminder(hour, minute).catch(() => { });
-                }
+                if (Number.isInteger(hour) && hour >= 0 && hour <= 23 && Number.isInteger(minute) && minute >= 0 && minute <= 59) set({ remindHour: hour, remindMinute: minute });
             },
         }),
         {
             name: 'settings-storage',
-            storage: createJSONStorage(() => AsyncStorage),
+            version: 1,
+            storage: createJSONStorage(() => deviceStorage),
+            // The old default true was an in-page timer, not push consent.
+            migrate: saved => ({ ...(saved as object), easyRead: false, remindersEnabled: false }),
+            partialize: ({ easyRead, remindersEnabled, remindHour, remindMinute }) => ({ easyRead, remindersEnabled, remindHour, remindMinute }),
         }
     )
 );
