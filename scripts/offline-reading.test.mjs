@@ -37,11 +37,12 @@ test('cached content stays usable even if downloading is unavailable', async () 
 });
 test('new service worker releases preserve durable scripture and other origin caches', async () => {
     const events = {}; const removed = [];
-    const sw = (await readFile(new URL('../web/sw.template.js', import.meta.url), 'utf8')).replace('__VERSION__', 'bibledaily-2').replace('__PRECACHE__', '[]');
+    const sw = (await readFile(new URL('../web/sw.template.js', import.meta.url), 'utf8')).replace('__VERSION__', 'bibledaily-3').replace('__PRECACHE__', '[]');
     vm.runInNewContext(sw, {
         self: { addEventListener: (name, cb) => { events[name] = cb; }, clients: { claim: async () => {} } },
-        caches: { keys: async () => ['bibledaily-1', 'bibledaily-2', `bibledaily-reading-content-${content.version}`, 'unrelated-cache'], delete: async key => removed.push(key) },
+        caches: { keys: async () => ['bibledaily-1', 'bibledaily-2', 'bibledaily-3', `bibledaily-reading-content-${content.version}`, 'unrelated-cache'], delete: async key => removed.push(key) },
     });
     let completed; events.activate({ waitUntil: p => { completed = p; } }); await completed;
+    // The newest previous release stays for pages that were open during the update.
     assert.deepEqual(removed, ['bibledaily-1']);
 });

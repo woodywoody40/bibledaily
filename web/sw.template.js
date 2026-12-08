@@ -24,7 +24,12 @@ self.addEventListener('activate', (event) => {
     event.waitUntil((async () => {
         const keys = await caches.keys();
         // Immutable scripture survives app releases; never delete unrelated origin caches.
-        await Promise.all(keys.filter((key) => /^bibledaily-\d+$/.test(key) && key !== VERSION).map((key) => caches.delete(key)));
+        // Keep the newest previous release too: a page that was already open when this
+        // worker took over may still lazy-load its own hashed chunks from that cache.
+        const releases = keys
+            .filter((key) => /^bibledaily-\d+$/.test(key) && key !== VERSION)
+            .sort((a, b) => Number(b.slice(11)) - Number(a.slice(11)));
+        await Promise.all(releases.slice(1).map((key) => caches.delete(key)));
         await self.clients.claim();
     })());
 });
@@ -109,6 +114,24 @@ self.addEventListener('notificationclick', (event) => {
     })());
 });
 
+// One marker is written per reminder day; drop markers older than a few days so the
+// cache does not grow for as long as the app stays installed.
+const REMINDER_SEEN_PREFIX = '/__reminder-seen/';
+const REMINDER_SEEN_KEEP_DAYS = 3;
+async function pruneReminderSeen(cache, currentDate) {
+    const cutoff = new Date(`${currentDate}T00:00:00Z`);
+    if (Number.isNaN(cutoff.getTime())) return;
+    cutoff.setUTCDate(cutoff.getUTCDate() - REMINDER_SEEN_KEEP_DAYS);
+    const oldest = cutoff.toISOString().slice(0, 10);
+    const requests = await cache.keys();
+    await Promise.all(requests.map((request) => {
+        const pathname = new URL(request.url).pathname;
+        if (!pathname.startsWith(REMINDER_SEEN_PREFIX)) return undefined;
+        const date = pathname.slice(REMINDER_SEEN_PREFIX.length);
+        return /^\d{4}-\d{2}-\d{2}$/.test(date) && date < oldest ? cache.delete(request) : undefined;
+    }));
+}
+
 self.addEventListener('push', (event) => {
     event.waitUntil((async () => {
         let data;
@@ -129,6 +152,10 @@ self.addEventListener('push', (event) => {
             tag, renotify: false,
             data: { url: '/read?today=1' },
         });
-        if (seenPath) await cache.put(seenPath, new Response('shown'));
+        if (seenPath) {
+            await cache.put(seenPath, new Response('shown'));
+            // Housekeeping only: never let it fail the notification that was just shown.
+            try { await pruneReminderSeen(cache, data.date); } catch (_) { /* ignore */ }
+        }
     })());
 });

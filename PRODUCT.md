@@ -12,7 +12,7 @@ web
 
 ## Operating Context
 
-主要交付與使用情境是 iPhone Safari 與 Android Chrome 安裝到主畫面的 PWA；既有 Expo / React Native 原生路徑保留相容。主要流程是首頁查看今日內容、閱讀、完成紀錄與取得經文分享卡。另有查經、小隊共讀、LINE 登入同步、主題和提醒設定。
+唯一交付形式是 iPhone Safari 與 Android Chrome 安裝到主畫面的 PWA；不再發布原生 App。程式碼仍以 Expo / React Native Web 撰寫並匯出為網頁，原生專案（android/）與 EAS 打包設定已移出版控。主要流程是首頁查看今日內容、閱讀、完成紀錄與取得經文分享卡。另有查經、小隊共讀、LINE 登入同步、主題和提醒設定。
 
 ## Capabilities and Constraints
 

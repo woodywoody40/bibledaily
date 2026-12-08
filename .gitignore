@@ -35,3 +35,6 @@ unpacked_apk/
 /.impeccable/review/
 __pycache__/
 *.pyc
+
+# Native Android project (PWA-only now; kept locally, not tracked)
+/android/

@@ -5,8 +5,7 @@
   "scripts": {
     "prestart": "node scripts/build-reading-days.mjs",
     "start": "expo start",
-    "android": "expo run:android",
-    "ios": "expo run:ios",
+    "test": "node --test \"scripts/*.test.mjs\"",
     "preweb": "node scripts/build-reading-days.mjs",
     "web": "expo start --web",
     "export:web": "expo export --platform web",
