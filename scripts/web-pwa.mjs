@@ -122,17 +122,8 @@ const shellStyles = `<style id="pwa-shell">
         text-rendering: optimizeLegibility;
         -webkit-font-smoothing: antialiased;
       }
-      #root {
-        width: 100%;
-        max-width: 640px;
-        margin: 0 auto;
-      }
-      @media (max-width: 640px) {
-        #root { max-width: none; }
-      }
-      @media (min-width: 641px) {
-        #root { box-shadow: 0 0 0 1px rgba(48,53,47,0.06); }
-      }
+      /* The app shell and individual screens each size their own content. */
+      #root { width: 100%; }
       button, a, [role="button"], input, textarea, select { touch-action: manipulation; }
       input, textarea, select { font-size: 16px; }
     </style>`;

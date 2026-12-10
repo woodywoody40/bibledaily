@@ -5,6 +5,7 @@ import { enableScreens } from 'react-native-screens';
 import AppIcon, { type AppIconName } from '../../src/components/AppIcon';
 import { useTheme, type ThemeColors } from '../../src/store/useThemeStore';
 import { useSettingsStore } from '../../src/store/useSettingsStore';
+import { READING_MAX_WIDTH } from '../../src/utils/responsiveLayout';
 
 // SDK 57 web tabs need the web screen implementation to detach inactive routes.
 if (Platform.OS === 'web') enableScreens(true);
@@ -35,7 +36,8 @@ export default function TabLayout() {
 
     return (
         <Tabs
-            screenOptions={{
+            screenOptions={({ route }) => ({
+                sceneStyle: Platform.OS === 'web' && route.name !== 'index' ? styles.readingScene : undefined,
                 headerShown: false,
                 tabBarShowLabel: true,
                 tabBarActiveTintColor: theme.ACC,
@@ -50,7 +52,7 @@ export default function TabLayout() {
                 tabBarItemStyle: { gap: 0 },
                 tabBarPosition: 'bottom',
                 tabBarLabelPosition: 'below-icon',
-            }}
+            })}
         >
             <Tabs.Screen
                 name="index"
@@ -97,6 +99,7 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
+    readingScene: { width: '100%', maxWidth: READING_MAX_WIDTH, alignSelf: 'center' },
     iconWrap: {
         width: 44,
         height: 31,
