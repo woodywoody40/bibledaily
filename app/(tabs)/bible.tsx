@@ -10,7 +10,8 @@ import AppIcon from '../../src/components/AppIcon';
 import FadeUp from '../../src/components/FadeUp';
 import { getLiftedStyle } from '../../src/utils/ui';
 import { useAppWidth } from '../../src/utils/layout';
-import { useThemedTabBarStyle } from '../../src/utils/tabBar';
+import { READING_MAX_WIDTH } from '../../src/utils/responsiveLayout';
+import { TAB_CONTENT_EDGES, useThemedTabBarStyle } from '../../src/utils/tabBar';
 import { useReaderStore } from '../../src/store/useReaderStore';
 import { READING_FONTS } from '../../src/utils/readingPosition';
 
@@ -66,7 +67,7 @@ export default function BibleScreen() {
     // ── Book list ──────────────────────────────────────────────────────────────
     if (screen.type === 'books') return (
         <View style={[styles.gradient, { backgroundColor: theme.BG }]}>
-            <SafeAreaView style={styles.safe}>
+            <SafeAreaView edges={TAB_CONTENT_EDGES} style={styles.safe}>
                 <Text style={styles.pageTitle}>查經</Text>
                 <FadeUp delay={0}>
                     <View style={[styles.searchWrap, lifted]}>
@@ -138,7 +139,7 @@ export default function BibleScreen() {
         const cellW = Math.floor((W - 40 - 32 - 8 * (COLS - 1)) / COLS);
         return (
             <View style={[styles.gradient, { backgroundColor: theme.BG }]}>
-                <SafeAreaView style={styles.safe}>
+                <SafeAreaView edges={TAB_CONTENT_EDGES} style={styles.safe}>
                     <View style={styles.subHeader}>
                         <TouchableOpacity onPress={back} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="返回書卷列表" hitSlop={8}>
                             <AppIcon name="chevron-left" color={TEXT} size={21} />
@@ -268,7 +269,7 @@ const createStyles = (t: ThemeColors) => StyleSheet.create({
     chGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 20, paddingTop: 4, paddingBottom: 104, gap: 8, justifyContent: 'center' },
     chCell: { backgroundColor: t.CARD, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
     chNum: { fontSize: 15, fontWeight: '700', color: t.TEXT },
-    textContent: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 104, gap: 16 },
+    textContent: { width: '100%', maxWidth: READING_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 4, paddingBottom: 104, gap: 16 },
     textCard: { paddingVertical: 24, paddingHorizontal: 4, gap: 18 },
     textRef: { fontSize: 11, fontWeight: '700', letterSpacing: 2, textTransform: 'uppercase', color: t.MUTED },
     textDivider: { height: 1, backgroundColor: t.BORDER },

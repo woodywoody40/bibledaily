@@ -43,5 +43,22 @@ test('generated PWA shell leaves the root at full viewport width', () => {
     const template = readFileSync(new URL('./web-pwa.mjs', import.meta.url), 'utf8');
     const style = template.match(/#root\s*\{([^}]+)\}/)?.[1] ?? '';
     assert.match(style, /width:\s*100%/);
+    assert.match(style, /position:\s*fixed/);
+    assert.match(style, /inset:\s*0/);
     assert.doesNotMatch(style, /max-width/);
+});
+
+test('public guides and chapter pages share the installed app navigation and manifest', () => {
+    for (const file of ['about/index.html', 'guides/index.html', 'scripture/index.html', 'reading-plan/index.html']) {
+        const html = readFileSync(new URL('../dist/' + file, import.meta.url), 'utf8');
+        assert.match(html, /viewport-fit=cover/);
+        assert.match(html, /apple-mobile-web-app-capable/);
+        assert.match(html, /\/manifest\.webmanifest\?v=/);
+        assert.match(html, /serviceWorker\.register\('\/sw\.js'\)/);
+        const nav = html.match(/<nav class="pwa-bottom-nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
+        for (const route of ['/', '/read', '/team', '/bible', '/profile']) {
+            assert.ok(nav.includes('href="' + route + '"'), file + ': ' + route);
+        }
+        assert.doesNotMatch(nav, /target="_blank"/);
+    }
 });

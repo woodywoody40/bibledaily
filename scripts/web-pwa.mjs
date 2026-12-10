@@ -123,7 +123,10 @@ const shellStyles = `<style id="pwa-shell">
         -webkit-font-smoothing: antialiased;
       }
       /* The app shell and individual screens each size their own content. */
-      #root { width: 100%; }
+      #root { position: fixed; inset: 0; width: 100%; height: auto; min-height: 0; }
+      @supports (height: 100dvh) {
+        #root { bottom: auto; height: 100dvh; }
+      }
       button, a, [role="button"], input, textarea, select { touch-action: manipulation; }
       input, textarea, select { font-size: 16px; }
     </style>`;
@@ -183,6 +186,6 @@ await writeFile(
     'utf8',
 );
 
-await buildSeo({root,dist,baseHtml:html,ogImagePath,appleIconPath,manifestPath,faviconPath:iconUrls.get('/icons/favicon-64.png')});
+await buildSeo({root,dist,baseHtml:html,registerScript,ogImagePath,appleIconPath,manifestPath,faviconPath:iconUrls.get('/icons/favicon-64.png')});
 console.log(`PWA build ready in dist/ (${version})`);
 console.log(`Precached ${precache.length} shell files.`);

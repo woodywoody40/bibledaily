@@ -1,5 +1,6 @@
 // Keep navigation responsive without stretching scripture lines across the screen.
 export const READING_MAX_WIDTH = 640;
+export const TAB_SCREEN_MAX_WIDTH = 840;
 export const WEB_SHELL_MAX_WIDTH = 1120;
 const TABLET_MIN_WIDTH = 700;
 const TWO_COLUMN_MIN_WIDTH = 960;

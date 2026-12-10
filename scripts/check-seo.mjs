@@ -53,7 +53,8 @@ for(const page of manifest.pages){
    }
   }catch(error){fail(page.path,`invalid structured data: ${error.message}`);}
  }
- if(page.kind!=='app'&&tags(html,'script').some(a=>a.type!=='application/ld+json'))fail(page.path,'public reading pages should not require runtime JavaScript');
+ // Public reading HTML stays usable without JS; only standalone detection and SW setup are optional.
+ if(page.kind!=='app'&&tags(html,'script').some(a=>a.type!=='application/ld+json'&&(a.src||!['pwa-display-mode','pwa-register'].includes(a.id))))fail(page.path,'public reading pages must not load a runtime bundle');
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  if(new Set(ids).size!==ids.length)fail(page.path,'duplicate element ID');
  for(const m of html.matchAll(/<(a|img|link|script)\b([^>]*?)>/g)){

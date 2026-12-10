@@ -1,3 +1,4 @@
+import { TAB_CONTENT_EDGES } from '../../src/utils/tabBar';
 import { Text, TextInput } from '../../src/components/ReadableText';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Platform, Animated, Share, ActivityIndicator } from 'react-native';
@@ -448,7 +449,7 @@ export default function TeamScreen() {
     if (!user) {
         return (
             <LinearGradient colors={GRAD as readonly [string, string, ...string[]]} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={s.gradient}>
-                <SafeAreaView style={[s.safe, { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 }]}>
+                <SafeAreaView edges={TAB_CONTENT_EDGES} style={[s.safe, { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 }]}>
                     <EditorialImage source={EDITORIAL.shared} style={{ width: '100%', height: 184, borderRadius: 12 }} resizeMode="cover" />
                     <Text style={[s.setupTitle, { marginTop: 24 }]}>一起讀，走得更遠</Text>
                     <Text style={[s.setupSub, { marginTop: 12, marginBottom: 32 }]}>
@@ -465,7 +466,7 @@ export default function TeamScreen() {
 
     return (
         <LinearGradient colors={[...GRAD] as [string, string, ...string[]]} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={s.gradient}>
-            <SafeAreaView style={s.safe}>
+            <SafeAreaView edges={TAB_CONTENT_EDGES} style={s.safe}>
                 <Text style={s.pageTitle}>團隊讀經</Text>
                 {teamId ? <TeamDashboard t={theme} s={s} lifted={liftedStyle} /> : <SetupView t={theme} s={s} lifted={liftedStyle} />}
             </SafeAreaView>

@@ -11,8 +11,9 @@ import CompletionModal from '../CompletionModal';
 import AppIcon from '../../src/components/AppIcon';
 import { getLiftedStyle } from '../../src/utils/ui';
 import { useAppWidth } from '../../src/utils/layout';
+import { READING_MAX_WIDTH } from '../../src/utils/responsiveLayout';
 import { useReducedMotion } from '../../src/utils/motion';
-import { useThemedTabBarStyle } from '../../src/utils/tabBar';
+import { TAB_CONTENT_EDGES, useThemedTabBarStyle } from '../../src/utils/tabBar';
 import { useReaderStore } from '../../src/store/useReaderStore';
 import { READING_FONTS } from '../../src/utils/readingPosition';
 import ReadingStatus from '../../src/components/ReadingStatus';
@@ -133,7 +134,7 @@ function CalendarView({ currentDay, completedDays, startDate, onSelectDay }: {
 
     return (
         <View style={{ flex: 1, backgroundColor: theme.BG }}>
-            <SafeAreaView style={{ flex: 1 }}>
+            <SafeAreaView edges={TAB_CONTENT_EDGES} style={{ flex: 1 }}>
                 <ScrollView contentContainerStyle={S.calScroll} showsVerticalScrollIndicator={false}>
 
                     {/* Title + Stats */}
@@ -292,7 +293,7 @@ function CalendarView({ currentDay, completedDays, startDate, onSelectDay }: {
 function ReadingSession({ day, isToday, onComplete, onBack }: {
     day: number; isToday: boolean; onComplete: () => void; onBack: () => void;
 }) {
-    const W = useAppWidth();
+    const W = useAppWidth(READING_MAX_WIDTH);
     const reducedMotion = useReducedMotion();
     const reducedMotionRef = useRef(reducedMotion);
     reducedMotionRef.current = reducedMotion;

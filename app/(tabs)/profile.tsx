@@ -1,3 +1,4 @@
+import { TAB_CONTENT_EDGES } from '../../src/utils/tabBar';
 import { Text } from '../../src/components/ReadableText';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Switch, Platform, Image, Animated, Linking } from 'react-native';
@@ -150,7 +151,7 @@ export default function ProfileScreen() {
 
     return (
         <LinearGradient colors={[...GRAD] as [string, string, ...string[]]} locations={GRAD_LOC} start={GRAD_START} end={GRAD_END} style={s.gradient}>
-            <SafeAreaView style={s.safe}>
+            <SafeAreaView edges={TAB_CONTENT_EDGES} style={s.safe}>
                 <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
 
                     <FadeUp delay={0}>

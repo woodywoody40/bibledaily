@@ -11,7 +11,7 @@ const digest=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,12)
 const jsonLd=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const require=createRequire(import.meta.url);
 
-export async function buildSeo({root=process.cwd(),dist=path.join(root,'dist'),baseHtml,ogImagePath,appleIconPath,manifestPath,faviconPath}){
+export async function buildSeo({root=process.cwd(),dist=path.join(root,'dist'),baseHtml,registerScript,ogImagePath,appleIconPath,manifestPath,faviconPath}){
  const site=JSON.parse(await readFile(path.join(root,'src/constants/seo.json'),'utf8'));
  const origin=site.origin;
  const absolute=route=>new URL(route,origin).href;
@@ -24,6 +24,8 @@ export async function buildSeo({root=process.cwd(),dist=path.join(root,'dist'),b
  const mark=await asset('assets/brand-symbol.svg','brand','svg');
  const photo=await asset('assets/editorial/quiet-morning.jpg','morning','jpg');
  const iconHead=`<link rel="icon" type="image/png" sizes="64x64" href="${faviconPath}"><link rel="apple-touch-icon" type="image/png" sizes="180x180" href="${appleIconPath}"><link rel="manifest" href="${manifestPath}">`;
+ const standaloneHead='<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="每日讀經"><script id="pwa-display-mode">if (navigator.standalone === true) document.documentElement.classList.add("pwa-standalone");</script>';
+ const pwaNav='<nav class="pwa-bottom-nav" aria-label="App 底部導覽"><div><a href="/">首頁</a><a href="/read">閱讀</a><a href="/team">小隊</a><a href="/bible">查經</a><a href="/profile">設定</a></div></nav>';
  const appSchema={"@type":"WebApplication","@id":`${origin}/#app`,name:site.name,url:`${origin}/`,description:site.description,inLanguage:site.language,applicationCategory:'ReferenceApplication',operatingSystem:'iOS, Android, Windows, macOS',featureList:['365 天讀經計畫','經文字級調整與好讀模式','裝置中文語音朗讀','讀經小隊','閱讀位置保存','已下載經文離線閱讀','自願訂閱每日提醒']};
  const website={"@type":"WebSite","@id":`${origin}/#website`,name:site.name,url:`${origin}/`,inLanguage:site.language};
  const graph=(route,title,description,breadcrumbs=[],extra=[])=>({"@context":"https://schema.org","@graph":[website,...extra,{"@type":"WebPage","@id":`${absolute(route)}#webpage`,url:absolute(route),name:title,description,inLanguage:site.language,isPartOf:{"@id":website['@id']}},...(breadcrumbs.length?[{"@type":"BreadcrumbList",itemListElement:breadcrumbs.map((c,i)=>({"@type":"ListItem",position:i+1,name:c[0],item:absolute(c[1])}))}]:[])]});
@@ -41,7 +43,7 @@ export async function buildSeo({root=process.cwd(),dist=path.join(root,'dist'),b
  async function page(route,title,description,body,{breadcrumbs=[['每日讀經','/about/'],[title,route]],wide=false,extra=[],index=true}={}){
   const file=path.join(dist,route==='/'?'index.html':`${route.replace(/^\//,'')}index.html`);
   const schema=graph(route,title,description,breadcrumbs,extra);
-  const html=`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${head({route,title,description,index,schema})}<meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#202420" media="(prefers-color-scheme:dark)">${iconHead}<link rel="stylesheet" href="${css}"></head><body>${header}<main class="layout${wide?' wide':''}" id="content">${crumbs(breadcrumbs)}${body}</main>${footer}</body></html>`;
+  const html=`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${head({route,title,description,index,schema})}<meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#202420" media="(prefers-color-scheme:dark)">${iconHead}${standaloneHead}<link rel="stylesheet" href="${css}"></head><body>${header}<main class="layout${wide?' wide':''}" id="content">${crumbs(breadcrumbs)}${body}</main>${footer}${pwaNav}${registerScript}</body></html>`;
   await mkdir(path.dirname(file),{recursive:true});await writeFile(file,html);
   if(index)pages.push({path:route,url:absolute(route),title,description,file:path.relative(dist,file).replaceAll('\\','/'),kind:route.startsWith('/scripture/')?'scripture':'guide'});
  }
@@ -92,7 +94,7 @@ export async function buildSeo({root=process.cwd(),dist=path.join(root,'dist'),b
  const planChunks=[];
  for(let start=0;start<plan.length;start+=30){const days=plan.slice(start,start+30);planChunks.push(`<details class="plan-block"${start===0?' open':''}><summary>第 ${start+1}–${start+days.length} 天</summary><ol class="plan-days" start="${start+1}">${days.map((day,i)=>`<li><a class="day-label" href="/read?day=${start+i+1}">第 ${start+i+1} 天</a><span class="passages">${day.passages.map(p=>`<a href="/scripture/${byName.get(p.book).slug}/${p.chapter}/">${escapeHtml(p.ref)}</a>`).join('')}</span></li>`).join('')}</ol></details>`);}
  await page('/reading-plan/','365 天讀經計畫｜一年閱讀和合本聖經的每日安排','查看 BibleDaily 完整 365 天讀經計畫，每一天對應實際書卷與章節。可直接閱讀公開經文，或在應用保存自己的完成紀錄。',`<h1>365 天讀經計畫</h1><p class="lead">一天一點，按自己的步調讀完整本聖經。這裡列出應用實際採用的每日書卷與章節，從選定的開始日期算起，不需要等到新年。</p><p>點章節名稱可直接讀公開經文；點天數會開啟應用中的當天閱讀。個人的完成紀錄以應用顯示為準。</p>${action()}${planChunks.join('')}<aside class="related"><h2>讓計畫陪你走得更久</h2><p><a href="/guides/teams/">和朋友組成讀經小隊</a>，或<a href="/guides/reminders/">設定適合自己的每日提醒</a>。偶爾中斷時，可以從今天開始，也能在日曆接回先前的閱讀。</p></aside>`);
- const notFound=`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>找不到這個頁面｜每日讀經</title><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="${css}">${iconHead}</head><body>${header}<main class="layout" id="content"><h1>找不到這個頁面</h1><p>這個網址可能已變更，或章節不存在。你可以回到聖經目錄，或開啟每日閱讀。</p><div class="actions"><a class="button" href="/scripture/">回聖經目錄</a><a href="/">開啟每日讀經</a></div></main>${footer}</body></html>`;
+ const notFound=`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>找不到這個頁面｜每日讀經</title><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="${css}">${iconHead}${standaloneHead}</head><body>${header}<main class="layout" id="content"><h1>找不到這個頁面</h1><p>這個網址可能已變更，或章節不存在。你可以回到聖經目錄，或開啟每日閱讀。</p><div class="actions"><a class="button" href="/scripture/">回聖經目錄</a><a href="/">開啟每日讀經</a></div></main>${footer}${pwaNav}${registerScript}</body></html>`;
  await writeFile(path.join(dist,'404.html'),notFound);
  await writeFile(path.join(dist,'robots.txt'),`User-agent: *\nAllow: /\nDisallow: /reading-days/\n\nSitemap: ${origin}/sitemap.xml\n`);
  await writeFile(path.join(dist,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(p=>`\n<url><loc>${escapeHtml(p.url)}</loc></url>`).join('')}\n</urlset>\n`);

@@ -1,15 +1,15 @@
 import { Dimensions, Platform, useWindowDimensions } from 'react-native';
 
-import { READING_MAX_WIDTH } from './responsiveLayout';
+import { TAB_SCREEN_MAX_WIDTH } from './responsiveLayout';
 
 // These measurements belong to the constrained non-home tab scenes.
 
-export function getAppWidth(): number {
+export function getAppWidth(maxWidth = TAB_SCREEN_MAX_WIDTH): number {
     const { width } = Dimensions.get('window');
-    return Platform.OS === 'web' ? Math.min(width, READING_MAX_WIDTH) : width;
+    return Platform.OS === 'web' ? Math.min(width, maxWidth) : width;
 }
 
-export function useAppWidth(): number {
+export function useAppWidth(maxWidth = TAB_SCREEN_MAX_WIDTH): number {
     const { width } = useWindowDimensions();
-    return Platform.OS === 'web' ? Math.min(width, READING_MAX_WIDTH) : width;
+    return Platform.OS === 'web' ? Math.min(width, maxWidth) : width;
 }
