@@ -15,6 +15,7 @@ import { useSettingsStore } from '../src/store/useSettingsStore';
 import { useListeningStore } from '../src/store/useListeningStore';
 import PushLifecycle from '../src/components/PushLifecycle';
 import SeoMetadata from '../src/components/SeoMetadata';
+import { WEB_SHELL_MAX_WIDTH } from '../src/utils/responsiveLayout';
 
 export default function RootLayout() {
     const [isReady, setIsReady] = useState(false);
@@ -107,6 +108,6 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
-    root: { flex: 1, width: '100%', ...(Platform.OS === 'web' ? { maxWidth: 640, alignSelf: 'center' as const } : {}) },
+    root: { flex: 1, width: '100%', ...(Platform.OS === 'web' ? { maxWidth: WEB_SHELL_MAX_WIDTH, alignSelf: 'center' as const } : {}) },
     loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

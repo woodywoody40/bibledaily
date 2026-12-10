@@ -1,8 +1,8 @@
 import { Text } from '../../src/components/ReadableText';
 import { useMemo, useState, useRef, useCallback } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBibleStore, dateToPlanDay } from '../../src/store/useBibleStore';
 import { useAuthStore } from '../../src/services/auth';
 import { useTheme, useThemeStore, type ThemeColors } from '../../src/store/useThemeStore';
@@ -13,7 +13,7 @@ import { GOLDEN_VERSES } from '../../src/constants/goldenVerses';
 import biblePlan from '../../src/constants/biblePlan.json';
 import AppIcon from '../../src/components/AppIcon';
 import BrandMark from '../../src/components/BrandMark';
-import { useAppWidth } from '../../src/utils/layout';
+import { getHomeLayout } from '../../src/utils/responsiveLayout';
 import { useReaderStore } from '../../src/store/useReaderStore';
 import ReadingStatus from '../../src/components/ReadingStatus';
 import ListenTodayButton from '../../src/components/ListenTodayButton';
@@ -30,7 +30,9 @@ export default function DashboardScreen() {
     const scrollRef = useRef<ScrollView>(null);
     useFocusEffect(useCallback(() => { scrollRef.current?.scrollTo({ y: 0, animated: false }); }, [easyRead]));
     const styles = useMemo(() => createStyles(theme), [theme]);
-    const width = useAppWidth();
+    const { width, height } = useWindowDimensions();
+    const insets = useSafeAreaInsets();
+    const layout = getHomeLayout(width, height, easyRead, insets.left + insets.right);
     const router = useRouter();
     const { currentStreak, completedDays, currentDay, startDate } = useBibleStore();
     const { user, login, loading } = useAuthStore();
@@ -52,11 +54,10 @@ export default function DashboardScreen() {
         const day = dateToPlanDay(date, startDate);
         return { date, day, isToday: date.toDateString() === today.toDateString(), isDone: day !== null && completed.has(day) };
     });
-    const cellSize = Math.max(5, Math.floor((width - 50 - 24 * 4) / 25));
 
     return (
         <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-            <ScrollView ref={scrollRef} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+            <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, { maxWidth: layout.width, paddingHorizontal: layout.padding }]} showsVerticalScrollIndicator={false}>
                 <View style={styles.appBar}>
                     <View style={styles.brand}>
                         <BrandMark size={26} color={theme.TEXT} />
@@ -64,79 +65,85 @@ export default function DashboardScreen() {
                     </View>
                     <TouchableOpacity accessibilityRole="button" accessibilityLabel={easyRead ? '關閉好讀模式' : '開啟好讀模式'} onPress={() => useSettingsStore.getState().setEasyRead(!easyRead)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}><Text style={{ fontSize: 16, color: theme.TEXT, textDecorationLine: 'underline' }}>{easyRead ? '一般字級' : '字大一點'}</Text></TouchableOpacity>
                 </View>
-                <View style={styles.welcome}>
-                    <Text style={styles.date}>{dateLabel}</Text>
-                    <Text accessibilityRole="header" style={styles.title}>{todayDone ? '今天，也與神靠近了一點。' : '把今天，留一點給神。'}</Text>
-                    <Text style={styles.subtitle}>{todayDone ? '讓讀過的話語，陪你走進生活。' : '放慢腳步，從一段經文開始。'}</Text>
-                </View>
-                {!easyRead && <EditorialImage source={homeEditorial(themeType)} style={styles.morningImage} resizeMode="cover" />}
-                {easyRead && <View style={{ gap: 12, paddingTop: 10, paddingBottom: 24 }}>
-                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="開始今日閱讀" onPress={() => router.push({ pathname: '/(tabs)/read', params: { day: String(currentDay) } })} style={styles.readButton}><AppIcon name="book-open" size={24} color={theme.ON_ACC} /><Text style={styles.readButtonText}>{bookmark ? '接續今日閱讀' : '開始今日閱讀'}</Text></TouchableOpacity>
-                    <ListenTodayButton />
-                    <Text style={styles.passage}>{passageLabel}</Text>
-                </View>}
-                <View style={styles.verseSection}>
-                    <Text style={styles.verseText}>{dailyVerse.text}</Text>
-                    <Text style={styles.verseReference}>{dailyVerse.ref}</Text>
-                </View>
-                {!easyRead && <View style={styles.readingSection}>
-                    <View style={styles.sectionHeader}>
-                        <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>今日讀經</Text>
-                        <Text style={styles.meta}>第 {currentDay} / 365 天</Text>
+                <View style={layout.twoColumns && [styles.columns, { gap: layout.gap }]}>
+                    <View style={layout.twoColumns && styles.dailyColumn}>
+                        <View style={styles.welcome}>
+                            <Text style={styles.date}>{dateLabel}</Text>
+                            <Text accessibilityRole="header" style={[styles.title, layout.isTablet && styles.tabletTitle]}>{todayDone ? '今天，也與神靠近了一點。' : '把今天，留一點給神。'}</Text>
+                            <Text style={styles.subtitle}>{todayDone ? '讓讀過的話語，陪你走進生活。' : '放慢腳步，從一段經文開始。'}</Text>
+                        </View>
+                        {!easyRead && <EditorialImage source={homeEditorial(themeType)} style={[styles.morningImage, layout.isTablet && styles.tabletImage]} resizeMode="cover" />}
+                        {easyRead && <View style={{ gap: 12, paddingTop: 10, paddingBottom: 24 }}>
+                            <TouchableOpacity accessibilityRole="button" accessibilityLabel="開始今日閱讀" onPress={() => router.push({ pathname: '/(tabs)/read', params: { day: String(currentDay) } })} style={styles.readButton}><AppIcon name="book-open" size={24} color={theme.ON_ACC} /><Text style={styles.readButtonText}>{bookmark ? '接續今日閱讀' : '開始今日閱讀'}</Text></TouchableOpacity>
+                            <ListenTodayButton />
+                            <Text style={styles.passage}>{passageLabel}</Text>
+                        </View>}
+                        <View style={styles.verseSection}>
+                            <Text style={[styles.verseText, layout.isTablet && styles.tabletVerse]}>{dailyVerse.text}</Text>
+                            <Text style={styles.verseReference}>{dailyVerse.ref}</Text>
+                        </View>
                     </View>
-                    <Text style={styles.passage}>{passageLabel}</Text>
-                    <TouchableOpacity onPress={() => router.push({ pathname: '/(tabs)/read', params: { day: String(currentDay) } })} activeOpacity={0.82} style={styles.readButton} accessibilityRole="button" accessibilityLabel={todayDone ? '重新閱讀今天的經文' : `${bookmark ? '接續' : '開始'}第 ${currentDay} 天閱讀`}>
-                        <AppIcon name={todayDone ? 'check' : 'book-open'} size={19} color={theme.ON_ACC} strokeWidth={1.8} />
-                        <Text style={styles.readButtonText}>{todayDone ? '今日已完成，再讀一次' : bookmark ? '接續今日閱讀' : '開始今日閱讀'}</Text>
-                        <AppIcon name="arrow-right" size={18} color={theme.ON_ACC} strokeWidth={1.7} />
-                    </TouchableOpacity>
-                    <ListenTodayButton />
-                    {!todayDone && bookmark && <Text style={styles.meta}>上次讀到 {bookmark.anchor.book} {bookmark.anchor.chapter} 章 {bookmark.anchor.verseNum.split(':').pop()} 節</Text>}
-                    {previous && <TouchableOpacity accessibilityRole="button" accessibilityLabel={`接續第 ${previous.day} 天未完成的閱讀`} onPress={() => router.push({ pathname: '/(tabs)/read', params: { day: String(previous.day) } })} style={{ minHeight: 44, justifyContent: 'center' }}>
-                        <Text style={styles.meta}>接續第 {previous.day} 天 · {previous.anchor.book} {previous.anchor.chapter} 章</Text>
-                    </TouchableOpacity>}
-                </View>}
-                {easyRead && <TouchableOpacity style={{ minHeight: 56, paddingVertical: 14 }} accessibilityRole="button" accessibilityState={{ expanded: showDetails }} onPress={() => setShowDetails(value => !value)}><Text style={styles.sectionTitle}>{showDetails ? '收起閱讀紀錄' : `查看閱讀紀錄 · 已讀 ${done} 天`}</Text></TouchableOpacity>}
-                {(!easyRead || showDetails) && <>
-                <View style={styles.weekSection}>
-                    <View style={styles.sectionHeader}>
-                        <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>慢慢讀，日日累積</Text>
-                        <Text style={styles.meta}>{currentStreak > 0 ? `已連續 ${currentStreak} 天` : '每一天，都是新的開始'}</Text>
-                    </View>
-                    <View style={styles.weekRow}>
-                        {week.map(({ date, isToday, isDone }) => (
-                            <View key={date.toDateString()} style={styles.weekDay} accessible accessibilityLabel={`星期${WEEKDAYS[date.getDay()]}，${isToday ? '今天，' : ''}${isDone ? '已閱讀' : '尚未閱讀'}`}>
-                                <Text style={[styles.weekLabel, isToday && { color: theme.TEXT }]}>{WEEKDAYS[date.getDay()]}</Text>
-                                <View style={[styles.weekCircle, isToday && { borderColor: theme.ACC }, isDone && { backgroundColor: theme.ACC, borderColor: theme.ACC }]}>
-                                    {isDone ? <AppIcon name="check" size={17} color={theme.ON_ACC} strokeWidth={1.8} /> : <Text style={[styles.weekDate, isToday && { color: theme.TEXT, fontWeight: '600' }]}>{date.getDate()}</Text>}
-                                </View>
-                                <View style={[styles.todayDot, { backgroundColor: isToday ? theme.ACC : 'transparent' }]} />
+                    <View style={layout.twoColumns && [styles.progressColumn, { width: layout.progressWidth }]}>
+                        {!easyRead && <View style={styles.readingSection}>
+                            <View style={styles.sectionHeader}>
+                                <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>今日讀經</Text>
+                                <Text style={styles.meta}>第 {currentDay} / 365 天</Text>
                             </View>
-                        ))}
+                            <Text style={styles.passage}>{passageLabel}</Text>
+                            <TouchableOpacity onPress={() => router.push({ pathname: '/(tabs)/read', params: { day: String(currentDay) } })} activeOpacity={0.82} style={styles.readButton} accessibilityRole="button" accessibilityLabel={todayDone ? '重新閱讀今天的經文' : `${bookmark ? '接續' : '開始'}第 ${currentDay} 天閱讀`}>
+                                <AppIcon name={todayDone ? 'check' : 'book-open'} size={19} color={theme.ON_ACC} strokeWidth={1.8} />
+                                <Text style={styles.readButtonText}>{todayDone ? '今日已完成，再讀一次' : bookmark ? '接續今日閱讀' : '開始今日閱讀'}</Text>
+                                <AppIcon name="arrow-right" size={18} color={theme.ON_ACC} strokeWidth={1.7} />
+                            </TouchableOpacity>
+                            <ListenTodayButton />
+                            {!todayDone && bookmark && <Text style={styles.meta}>上次讀到 {bookmark.anchor.book} {bookmark.anchor.chapter} 章 {bookmark.anchor.verseNum.split(':').pop()} 節</Text>}
+                            {previous && <TouchableOpacity accessibilityRole="button" accessibilityLabel={`接續第 ${previous.day} 天未完成的閱讀`} onPress={() => router.push({ pathname: '/(tabs)/read', params: { day: String(previous.day) } })} style={{ minHeight: 44, justifyContent: 'center' }}>
+                                <Text style={styles.meta}>接續第 {previous.day} 天 · {previous.anchor.book} {previous.anchor.chapter} 章</Text>
+                            </TouchableOpacity>}
+                        </View>}
+                        {easyRead && <TouchableOpacity style={{ minHeight: 56, paddingVertical: 14 }} accessibilityRole="button" accessibilityState={{ expanded: showDetails }} onPress={() => setShowDetails(value => !value)}><Text style={styles.sectionTitle}>{showDetails ? '收起閱讀紀錄' : `查看閱讀紀錄 · 已讀 ${done} 天`}</Text></TouchableOpacity>}
+                        {(!easyRead || showDetails) && <>
+                        <View style={styles.weekSection}>
+                            <View style={styles.sectionHeader}>
+                                <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>慢慢讀，日日累積</Text>
+                                <Text style={styles.meta}>{currentStreak > 0 ? `已連續 ${currentStreak} 天` : '每一天，都是新的開始'}</Text>
+                            </View>
+                            <View style={styles.weekRow}>
+                                {week.map(({ date, isToday, isDone }) => (
+                                    <View key={date.toDateString()} style={styles.weekDay} accessible accessibilityLabel={`星期${WEEKDAYS[date.getDay()]}，${isToday ? '今天，' : ''}${isDone ? '已閱讀' : '尚未閱讀'}`}>
+                                        <Text style={[styles.weekLabel, isToday && { color: theme.TEXT }]}>{WEEKDAYS[date.getDay()]}</Text>
+                                        <View style={[styles.weekCircle, isToday && { borderColor: theme.ACC }, isDone && { backgroundColor: theme.ACC, borderColor: theme.ACC }]}>
+                                            {isDone ? <AppIcon name="check" size={17} color={theme.ON_ACC} strokeWidth={1.8} /> : <Text style={[styles.weekDate, isToday && { color: theme.TEXT, fontWeight: '600' }]}>{date.getDate()}</Text>}
+                                        </View>
+                                        <View style={[styles.todayDot, { backgroundColor: isToday ? theme.ACC : 'transparent' }]} />
+                                    </View>
+                                ))}
+                            </View>
+                            <TouchableOpacity onPress={() => router.push('/(tabs)/read')} style={styles.progressLink} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="查看完整讀經日曆">
+                                <Text style={styles.meta}>已讀 {done} 天，讓每一次累積都有意義。</Text>
+                                <AppIcon name="chevron-right" size={16} color={theme.MUTED} />
+                            </TouchableOpacity>
+                        </View>
+                        {!!teamId && members.length > 0 && (
+                            <TouchableOpacity style={styles.teamRow} onPress={() => router.push('/(tabs)/team')} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="查看讀經小隊">
+                                <AppIcon name="users" size={20} color={theme.SUB} />
+                                <View style={{ flex: 1, gap: 4 }}><Text style={styles.sectionTitle}>有人與你一起讀</Text><Text style={styles.meta}>小隊今日已有 {members.filter(m => m.doneToday).length} 人完成閱讀</Text></View>
+                                <AppIcon name="chevron-right" size={17} color={theme.MUTED} />
+                            </TouchableOpacity>
+                        )}
+                        <View style={styles.yearSection}>
+                            <TouchableOpacity onPress={() => setShowYear(v => !v)} style={styles.yearToggle} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={showYear ? '收起年度足跡' : '展開年度足跡'} accessibilityState={{ expanded: showYear }}>
+                                <Text style={styles.sectionTitle}>這一年的足跡</Text>
+                                <View style={styles.yearValue}><Text style={styles.meta}>{done} / 365</Text><View style={{ transform: [{ rotate: showYear ? '90deg' : '0deg' }] }}><AppIcon name="chevron-right" size={16} color={theme.MUTED} /></View></View>
+                            </TouchableOpacity>
+                            <View style={styles.progressTrack}><View style={[styles.progressFill, { width: `${Math.min(done / 365 * 100, 100)}%` }]} /></View>
+                            {showYear && <View style={styles.yearGrid}>
+                                {Array.from({ length: 365 }, (_, i) => <View key={i} accessible accessibilityLabel={`第 ${i + 1} 天，${completed.has(i + 1) ? '已讀' : '未讀'}`} style={{ width: layout.yearCell, height: layout.yearCell, borderRadius: 2, backgroundColor: completed.has(i + 1) ? theme.ACC : i + 1 === currentDay ? theme.ACCM : theme.BORDER }} />)}
+                            </View>}
+                        </View>
+                        </>}
                     </View>
-                    <TouchableOpacity onPress={() => router.push('/(tabs)/read')} style={styles.progressLink} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="查看完整讀經日曆">
-                        <Text style={styles.meta}>已讀 {done} 天，讓每一次累積都有意義。</Text>
-                        <AppIcon name="chevron-right" size={16} color={theme.MUTED} />
-                    </TouchableOpacity>
                 </View>
-                {!!teamId && members.length > 0 && (
-                    <TouchableOpacity style={styles.teamRow} onPress={() => router.push('/(tabs)/team')} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="查看讀經小隊">
-                        <AppIcon name="users" size={20} color={theme.SUB} />
-                        <View style={{ flex: 1, gap: 4 }}><Text style={styles.sectionTitle}>有人與你一起讀</Text><Text style={styles.meta}>小隊今日已有 {members.filter(m => m.doneToday).length} 人完成閱讀</Text></View>
-                        <AppIcon name="chevron-right" size={17} color={theme.MUTED} />
-                    </TouchableOpacity>
-                )}
-                <View style={styles.yearSection}>
-                    <TouchableOpacity onPress={() => setShowYear(v => !v)} style={styles.yearToggle} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={showYear ? '收起年度足跡' : '展開年度足跡'} accessibilityState={{ expanded: showYear }}>
-                        <Text style={styles.sectionTitle}>這一年的足跡</Text>
-                        <View style={styles.yearValue}><Text style={styles.meta}>{done} / 365</Text><View style={{ transform: [{ rotate: showYear ? '90deg' : '0deg' }] }}><AppIcon name="chevron-right" size={16} color={theme.MUTED} /></View></View>
-                    </TouchableOpacity>
-                    <View style={styles.progressTrack}><View style={[styles.progressFill, { width: `${Math.min(done / 365 * 100, 100)}%` }]} /></View>
-                    {showYear && <View style={styles.yearGrid}>
-                        {Array.from({ length: 365 }, (_, i) => <View key={i} accessible accessibilityLabel={`第 ${i + 1} 天，${completed.has(i + 1) ? '已讀' : '未讀'}`} style={{ width: cellSize, height: cellSize, borderRadius: 2, backgroundColor: completed.has(i + 1) ? theme.ACC : i + 1 === currentDay ? theme.ACCM : theme.BORDER }} />)}
-                    </View>}
-                </View>
-                </>}
                 <ReadingStatus />
                 <TouchableOpacity onPress={user ? () => router.push('/(tabs)/profile') : login} disabled={loading} activeOpacity={0.7} style={styles.syncRow} accessibilityRole="button" accessibilityLabel={user ? '查看個人設定' : '使用 LINE 登入並同步閱讀進度'}>
                     <AppIcon name={user ? 'check' : 'user'} size={15} color={theme.MUTED} />
@@ -152,7 +159,13 @@ export default function DashboardScreen() {
 
 const createStyles = (t: ThemeColors) => StyleSheet.create({
     safe: { flex: 1, backgroundColor: t.BG },
-    scroll: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 32 },
+    scroll: { width: '100%', alignSelf: 'center', paddingTop: 20, paddingBottom: 32 },
+    columns: { flexDirection: 'row', alignItems: 'flex-start', paddingTop: 8 },
+    dailyColumn: { flex: 1, minWidth: 0 },
+    progressColumn: { flexShrink: 0, minWidth: 0 },
+    tabletTitle: { fontSize: 32, lineHeight: 44 },
+    tabletImage: { height: 224 },
+    tabletVerse: { fontSize: 19, lineHeight: 34, maxWidth: 700 },
     appBar: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
     brand: { flexDirection: 'row', alignItems: 'center', gap: 9 },
     brandName: { fontSize: 15, fontWeight: '600', letterSpacing: 1, color: t.TEXT },

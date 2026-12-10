@@ -17,7 +17,7 @@
       "themeColor": "#FAF7F2",
       "backgroundColor": "#FAF7F2",
       "display": "standalone",
-      "orientation": "portrait",
+      "orientation": "any",
       "startUrl": "/",
       "scope": "/",
       "barStyle": "black-translucent"
